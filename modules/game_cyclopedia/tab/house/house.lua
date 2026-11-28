@@ -641,7 +641,8 @@ function Cyclopedia.reloadHouseList(skipSelect)
                 else widget.status:setText(data.incomingTransfer and "Private transfer offer for you" or "Transfer pending at server restart")
                 end
 
-                widget.onClick = Cyclopedia.selectHouse
+                -- Native clicks include mousePos; it is not the hydrated flag.
+                widget.onClick = function(row) Cyclopedia.selectHouse(row) end
 
                 if data.isYourOwner then
                     local icon = g_ui.createWidget("HouseIcon", widget.icons)
@@ -760,8 +761,11 @@ end
 function Cyclopedia.selectHouse(widget,hydrated,d)
   if not UI or not widget then return end
   local value=widget.data
-  if not hydrated then
+  -- Reapply selection after detail replies and list rebuilds as well as clicks.
+  if mode=='houses' then
     for _,child in ipairs(UI.ListBase.AuctionList:getChildren())do child:setChecked(child==widget)end
+  end
+  if not hydrated then
     Cyclopedia.House.lastSelectedHouse=widget;Cyclopedia.House.selectedId=value.id
     Cyclopedia.clearHouseActions();resetSelectedInfo();preview(value)
     UI.LateralBase.AuctionLabel:show();UI.LateralBase.AuctionLabel:setText('House Information')

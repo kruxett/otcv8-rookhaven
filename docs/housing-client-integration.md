@@ -173,3 +173,21 @@ Current restored-UI evidence (2026-11-17):
   private agreement terms, a refreshed state behind an old confirmation, and
   guild input cleanup on logout. A confirmation sends its original house revision;
   a changed quote is refused rather than silently using a newer price.
+
+## House-row selection correction — 28 November 2026
+
+The native `UIWidget::onClick` passes mousePos after the widget. The house row
+previously bound this directly to `selectHouse(widget, hydrated, detail)`, so the
+mouse position was mistaken for the internal hydrated flag and rendering could
+index a missing detail response. The row callback now forwards only the widget.
+Selection is also reapplied for hydrated detail rendering/list reconstruction,
+so the checked border follows the chosen row rather than remaining on the first.
+Other row styles, house transactions and server data are unchanged.
+
+Focused regression: `luajit tools/account-service-tests/house-selection.lua`.
+Runs the real house controller with isolated UI/transport doubles: click with
+mouse position, exclusive selection, detail hydration, list reconstruction without
+an extra RPC, refresh, repeated click, switch back, page fallback and empty list.
+Both the unpatched source and a click-only partial fix fail the relevant checks;
+the complete fix passes with LuaJIT. This is controller verification, not a native
+rendering or live DEV test. No client release is included in this source change.
