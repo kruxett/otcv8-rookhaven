@@ -191,3 +191,6 @@ an extra RPC, refresh, repeated click, switch back, page fallback and empty list
 Both the unpatched source and a click-only partial fix fail the relevant checks;
 the complete fix passes with LuaJIT. This is controller verification, not a native
 rendering or live DEV test. No client release is included in this source change.
+
+The subsequent [DEV10112 release](dev10112-house-selection.md) publishes this
+source correction. See that receipt for artifact/live checks and GUI test limits.
