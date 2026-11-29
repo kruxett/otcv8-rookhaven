@@ -1,0 +1,98 @@
+[
+  {
+    "sid": 2455,
+    "cid": 3349,
+    "sprite": 506,
+    "name": "crossbow"
+  },
+  {
+    "sid": 2456,
+    "cid": 3350,
+    "sprite": 507,
+    "name": "bow"
+  },
+  {
+    "sid": 7438,
+    "cid": 7438,
+    "sprite": 11790,
+    "name": "elvish bow"
+  },
+  {
+    "sid": 5803,
+    "cid": 5803,
+    "sprite": 12484,
+    "name": "arbalest"
+  },
+  {
+    "sid": 12837,
+    "cid": 11874,
+    "sprite": 36671,
+    "name": "Wayfarer"
+  },
+  {
+    "sid": 12838,
+    "cid": 11875,
+    "sprite": 36672,
+    "name": "Deepforge Arbalest"
+  },
+  {
+    "sid": 12709,
+    "cid": 11748,
+    "sprite": 36408,
+    "name": "warden sword"
+  },
+  {
+    "sid": 12708,
+    "cid": 11747,
+    "sprite": 36405,
+    "name": "royal mace"
+  },
+  {
+    "sid": 12720,
+    "cid": 11759,
+    "sprite": 36420,
+    "name": "gilded axe"
+  },
+  {
+    "sid": 12725,
+    "cid": 11764,
+    "sprite": 36427,
+    "name": "tempered broadsword"
+  },
+  {
+    "sid": 12728,
+    "cid": 11768,
+    "sprite": 36432,
+    "name": "runed warclub"
+  },
+  {
+    "sid": 12732,
+    "cid": 11772,
+    "sprite": 36439,
+    "name": "great waraxe"
+  },
+  {
+    "sid": 2190,
+    "cid": 3074,
+    "sprite": 2502,
+    "name": "wand of vortex"
+  },
+  {
+    "sid": 2187,
+    "cid": 3071,
+    "sprite": 10932,
+    "name": "wand of inferno"
+  },
+  {
+    "sid": 2182,
+    "cid": 3066,
+    "sprite": 2501,
+    "name": "snakebite rod"
+  },
+  {
+    "sid": 2186,
+    "cid": 3070,
+    "sprite": 1873,
+    "name": "moonlight rod"
+  }
+]

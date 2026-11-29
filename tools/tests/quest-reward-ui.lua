@@ -11,6 +11,7 @@ local function widget()
   function w:setText(v)self.text=v end
   function w:setBorderColor(v)self.border=v end
   function w:setItemId(v)self.itemId=v end
+  function w:setVisible(v)self.visible=v end
   function w:show()end;function w:raise()end;function w:focus()end
   function w:grabKeyboard()self.grabbed=true end
   function w:ungrabKeyboard()self.grabbed=false end
@@ -38,14 +39,14 @@ end
 local first=offer('one')
 check(first.grabbed and not first:getChildById('confirm').enabled,'no implicit choice')
 first.onEnter();check(#sent==0,'enter without selection')
-first:getChildById('wand').onClick()
-check(first:getChildById('confirm').enabled and first:getChildById('wand').border=='#c8a456','wand selected')
-check(first:getChildById('wand'):getChildById('summary').text=='8-15 death','inline weapon details')
-check(first:getChildById('wand'):getChildById('bonuses').text:find('+6 death damage',1,true),'inline wand bonus')
-first:getChildById('rod').onClick()
-check(first:getChildById('rod'):getChildById('role').text:find('Earth'),'individual element shown')
-check(first:getChildById('rod'):getChildById('bonuses').text:find('+6 earth damage',1,true)and #sent==0,'inline rod bonus without claiming')
-first:getChildById('rod').onClick();first:getChildById('confirm').onClick()
+first:getChildById('choice1').onClick()
+check(first:getChildById('confirm').enabled and first:getChildById('choice1').border=='#c8a456','wand selected')
+check(first:getChildById('choice1'):getChildById('summary').text=='8-15 death','inline weapon details')
+check(first:getChildById('choice1'):getChildById('bonuses').text:find('+6 death damage',1,true),'inline wand bonus')
+first:getChildById('choice2').onClick()
+check(first:getChildById('choice2'):getChildById('role').text:find('Earth'),'individual element shown')
+check(first:getChildById('choice2'):getChildById('bonuses').text:find('+6 earth damage',1,true)and #sent==0,'inline rod bonus without claiming')
+first:getChildById('choice2').onClick();first:getChildById('confirm').onClick()
 check(sent[#sent].action=='choose'and sent[#sent].choice=='rod'and sent[#sent].token=='one','selected rod payload')
 local count=#sent;confirm();check(#sent==count and not first:getChildById('confirm').enabled,'double click disabled')
 handler(protocol,106,json.encode({action='result',token='stale',success=true,closed=true}))
@@ -65,5 +66,19 @@ local n=#windows
 handler(protocol,106,'not json');handler(protocol,106,json.encode({action='offer',token='bad',message='',choices={}}))
 check(#windows==n,'malformed offers ignored')
 local fourth=offer('five');gameEnd();check(fourth.destroyed,'logout closes')
+local mini={action='offer',token='mini:1',title='Mini Annihilator: Sword',message='Choose one reward for the entire quest.',choices={
+ {key='sword',name='Ashmarked Sword',clientId=11905,role='One-handed sword',element='',level=0,summary='Attack 24 | Defence 16 +1',bonuses='+1-2 fire damage'},
+ {key='greatsword',name='Ashmarked Greatsword',clientId=11910,role='Two-handed sword',element='',level=0,summary='Attack 27 | Defence 18',bonuses='+1-2 fire damage'}}}
+handler(protocol,106,json.encode(mini));local m=windows[#windows]
+check(m.text==mini.title,'quest title')
+check(m:getChildById('choice1'):getChildById('role').text=='One-handed sword','no false level or blank element')
+m:getChildById('choice1').onClick();m:getChildById('choice2').onClick()
+check(m:getChildById('choice1').border=='#555555' and m:getChildById('choice2').border=='#c8a456','single selected row')
+check(m:getChildById('choice2'):getChildById('title').text=='> Ashmarked Greatsword','selection has text cue')
+confirm();check(sent[#sent].choice=='greatsword','melee choice sent')
+mini.token='mini:2';mini.choices[1].bonuses='';mini.choices[2].bonuses=''
+handler(protocol,106,json.encode(mini));m=windows[#windows]
+check(m:getChildById('choice1'):getChildById('bonuses').visible==false,'empty bonus hidden')
+local oldWindows=#windows;mini.choices[1].level='bad';handler(protocol,106,json.encode(mini));check(#windows==oldWindows,'invalid level rejected')
 terminate();check(handler==nil and gameEnd==nil,'module cleanup')
 print('QUEST_REWARD_UI_CONTRACT_OK checks='..checks..' nativeRendering=false')

@@ -1,0 +1,15 @@
+{
+  "server_id": 12877,
+  "client_id": 11914,
+  "prototype_dat_server_id": 2376,
+  "prototype_otb_server_id": 2182,
+  "article": "an",
+  "name": "Ashmarked Rod",
+  "attributes": {
+    "description": "Marked by the fires of the trial.",
+    "weight": 2300,
+    "weaponType": "wand",
+    "shootType": "fire",
+    "range": 3
+  }
+}

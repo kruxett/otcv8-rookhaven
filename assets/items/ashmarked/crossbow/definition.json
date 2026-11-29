@@ -1,0 +1,18 @@
+{
+  "server_id": 12876,
+  "client_id": 11913,
+  "prototype_dat_server_id": 2455,
+  "prototype_otb_server_id": 2455,
+  "article": "an",
+  "name": "Ashmarked Crossbow",
+  "attributes": {
+    "description": "Marked by the fires of the trial.",
+    "weight": 4000,
+    "attack": 1,
+    "weaponType": "distance",
+    "slotType": "two-handed",
+    "ammoType": "bolt",
+    "range": 5,
+    "hitChance": 1
+  }
+}

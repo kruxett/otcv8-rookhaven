@@ -84,8 +84,8 @@ local function capacity()
 end
 local function rod()
   clickChest(function(w)
-    for _,key in ipairs({'wand','rod'})do
-      local row=w:getChildById(key)
+    for index,key in ipairs({'wand','rod'})do
+      local row=w:getChildById('choice'..index)
       assert(row:getChildById('role'):getText()==(key=='wand'and 'Wand'or 'Rod')..' | Death | Level 13','weapon type without implying class requirement')
       assert(row:getChildById('summary'):getText():find('8-15 death damage | 4 mana',1,true),'inline base damage and mana')
       assert(row:getChildById('bonuses'):getText()=='Epic: +6 death damage | +1 Mana Regen','inline actual reward bonuses')

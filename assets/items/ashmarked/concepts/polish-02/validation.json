@@ -1,0 +1,122 @@
+[
+  {
+    "slug": "sword",
+    "changedPixels": 61,
+    "bbox": [
+      2,
+      2,
+      31,
+      32
+    ],
+    "binaryAlpha": true,
+    "sameSilhouette": true
+  },
+  {
+    "slug": "mace",
+    "changedPixels": 44,
+    "bbox": [
+      2,
+      2,
+      31,
+      31
+    ],
+    "binaryAlpha": true,
+    "sameSilhouette": true
+  },
+  {
+    "slug": "axe",
+    "changedPixels": 78,
+    "bbox": [
+      2,
+      1,
+      31,
+      30
+    ],
+    "binaryAlpha": true,
+    "sameSilhouette": true
+  },
+  {
+    "slug": "bow",
+    "changedPixels": 20,
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "binaryAlpha": true,
+    "sameSilhouette": true
+  },
+  {
+    "slug": "wand",
+    "changedPixels": 34,
+    "bbox": [
+      2,
+      2,
+      30,
+      31
+    ],
+    "binaryAlpha": true,
+    "sameSilhouette": true
+  },
+  {
+    "slug": "greatsword",
+    "changedPixels": 84,
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "binaryAlpha": true,
+    "sameSilhouette": true
+  },
+  {
+    "slug": "maul",
+    "changedPixels": 10,
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "binaryAlpha": true,
+    "sameSilhouette": true
+  },
+  {
+    "slug": "greataxe",
+    "changedPixels": 77,
+    "bbox": [
+      1,
+      1,
+      32,
+      32
+    ],
+    "binaryAlpha": true,
+    "sameSilhouette": true
+  },
+  {
+    "slug": "crossbow",
+    "changedPixels": 284,
+    "bbox": [
+      3,
+      3,
+      31,
+      31
+    ],
+    "binaryAlpha": true,
+    "sameSilhouette": true
+  },
+  {
+    "slug": "rod",
+    "changedPixels": 60,
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "binaryAlpha": true,
+    "sameSilhouette": true
+  }
+]

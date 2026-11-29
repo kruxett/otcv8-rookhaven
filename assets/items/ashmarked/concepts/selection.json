@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "sword",
+    "name": "Sword",
+    "role": "One-handed",
+    "source": "refinement/source-frames/frame_00.png"
+  },
+  {
+    "slug": "mace",
+    "name": "Mace",
+    "role": "One-handed",
+    "source": "refinement/source-frames/frame_32.png"
+  },
+  {
+    "slug": "axe",
+    "name": "Axe",
+    "role": "One-handed",
+    "source": "edits/axe.png"
+  },
+  {
+    "slug": "bow",
+    "name": "Bow",
+    "role": "Two-handed",
+    "source": "refinement/source-frames/frame_56.png"
+  },
+  {
+    "slug": "wand",
+    "name": "Wand",
+    "role": "One-handed",
+    "source": "refinement/source-frames/frame_08.png"
+  },
+  {
+    "slug": "greatsword",
+    "name": "Greatsword",
+    "role": "Two-handed",
+    "source": "refinement/source-frames/frame_11.png"
+  },
+  {
+    "slug": "maul",
+    "name": "Maul",
+    "role": "Two-handed",
+    "source": "edits/maul.png"
+  },
+  {
+    "slug": "greataxe",
+    "name": "Greataxe",
+    "role": "Two-handed",
+    "source": "refinement/source-frames/frame_05.png"
+  },
+  {
+    "slug": "crossbow",
+    "name": "Crossbow",
+    "role": "Two-handed",
+    "source": "edits/crossbow.png"
+  },
+  {
+    "slug": "rod",
+    "name": "Rod",
+    "role": "One-handed",
+    "source": "refinement/source-frames/frame_19.png"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "server_id": 12873,
+  "client_id": 11910,
+  "prototype_dat_server_id": 2377,
+  "prototype_otb_server_id": 2377,
+  "article": "an",
+  "name": "Ashmarked Greatsword",
+  "attributes": {
+    "description": "Marked by the fires of the trial.",
+    "weight": 5000,
+    "attack": 27,
+    "defense": 18,
+    "weaponType": "sword",
+    "elementFire": 2,
+    "slotType": "two-handed"
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "status": "Visual proposal 01, awaiting user approval; not integrated",
+  "family": "Ashmarked",
+  "nativeSize": [
+    32,
+    32
+  ],
+  "generationCost": 23,
+  "firstPack": "4bc5d674-ebc2-4936-8e68-e0b0dc96825f",
+  "refinementPack": "dcf937d9-738b-43d4-b96c-e1e7acbfafc9",
+  "refinementRequest": {
+    "name": "Rookhaven Ashmarked — silhouette and ember refinement",
+    "description": "Cohesive ten-weapon Ashmarked inventory sprite family, native 32x32 pixel art for Tibia 8.60. Use supplied references for craft, selective dark outline, gray steel, bronze and dark wood; keep small but CLEAR orange ember details on EVERY weapon including bow/crossbow. Not legendary, restrained early-mid quest reward. Match palette and upper-left lighting. One-handed weapons are visibly SHORTER than two-handed weapons inside SAME 32x32 canvas. Do NOT enlarge compact weapons to fill frame. Longer weapons must retain transparent 1-pixel margin, no clipped tips or stray pixels. Sharp pixel clusters, no antialiasing, transparent background, no ground shadow, no pedestal, no text or border. Each image shows exactly one item specified.",
+    "item_descriptions": [
+      "ONE-HANDED SWORD, visibly compact 22-pixel total length INCLUDING hilt, leaves transparent margin. Short straight blade, short single-hand leather grip and small bronze crossguard. Diagonal tip upper-left, pommel lower-right. Thin bright orange ember inlay on lower blade.",
+      "TWO-HANDED GREATSWORD, 29-pixel total length, long straight broad blade and distinctive LONG two-hand grip occupying at least one-third of total length. Diagonal blade upper-left, handle lower-right. Bronze crossguard and narrow visible orange ember seam inside dark blade.",
+      "ONE-HANDED MACE, compact 22-pixel total length INCLUDING handle, leaves transparent margin. Small flanged iron head, short single-hand leather grip. Diagonal head upper-left, handle lower-right. Orange embers between dark iron flanges.",
+      "TWO-HANDED MAUL, 29-pixel total length, heavy rectangular steel hammer head and visibly LONG wooden shaft at least two-thirds of total weapon length. Head upper-left, shaft lower-right. Bronze collar and two bright orange pixels in head.",
+      "ONE-HANDED AXE, small 22-pixel total length, compact SINGLE crescent cutting edge and short single-hand grip, transparent margin. Diagonal head upper-left, handle lower-right. Bronze socket with visible orange ember inset.",
+      "TWO-HANDED GREATAXE, 29-pixel total length, substantial double-bladed head and very LONG narrow wooden two-hand handle occupying over half of weapon length. Diagonal head upper-left, handle lower-right. Bronze socket and bright orange ember seams inside head.",
+      "BOW, elegant curved charred gray wooden limbs, clearly visible black taut bowstring and open negative space. Two small bronze collars. VISIBLE thin orange ember inlay INSIDE EACH limb, not an arrow. Modest compact hunting bow not huge ornate legendary weapon. Entire silhouette has 1 pixel transparent margin.",
+      "CROSSBOW, sturdy charred gray wooden stock with bronze fittings, recognizable T silhouette with short horizontal bow limbs and taut string. Visible bright orange ember inset inside stock, faint orange line in bow limb. No loaded arrow, no scope. Entire weapon has 1 pixel transparent margin.",
+      "MAGIC WAND, compact straight 23-pixel staff, forked bronze prongs holding a small faceted bright red-orange ember crystal, single-hand charred wood grip. Diagonal tip upper-right, handle lower-left. Controlled small contained glow, no large flames. Slim wand not a mace.",
+      "MAGIC ROD, slender 29-pixel charred wood crook with distinctive curved open circular head surrounding a small bright orange-red ember orb. Long narrow wooden stem with bronze bindings. Different from straight forked wand. Diagonal head upper-right, handle lower-left.",
+      "ONE-HANDED SWORD, visibly compact 22-pixel total length INCLUDING hilt, leaves transparent margin. Short straight blade, short single-hand leather grip and small bronze crossguard. Diagonal tip upper-left, pommel lower-right. Thin bright orange ember inlay on lower blade.",
+      "TWO-HANDED GREATSWORD, 29-pixel total length, long straight broad blade and distinctive LONG two-hand grip occupying at least one-third of total length. Diagonal blade upper-left, handle lower-right. Bronze crossguard and narrow visible orange ember seam inside dark blade.",
+      "ONE-HANDED MACE, compact 22-pixel total length INCLUDING handle, leaves transparent margin. Small flanged iron head, short single-hand leather grip. Diagonal head upper-left, handle lower-right. Orange embers between dark iron flanges.",
+      "TWO-HANDED MAUL, 29-pixel total length, heavy rectangular steel hammer head and visibly LONG wooden shaft at least two-thirds of total weapon length. Head upper-left, shaft lower-right. Bronze collar and two bright orange pixels in head.",
+      "ONE-HANDED AXE, small 22-pixel total length, compact SINGLE crescent cutting edge and short single-hand grip, transparent margin. Diagonal head upper-left, handle lower-right. Bronze socket with visible orange ember inset.",
+      "TWO-HANDED GREATAXE, 29-pixel total length, substantial double-bladed head and very LONG narrow wooden two-hand handle occupying over half of weapon length. Diagonal head upper-left, handle lower-right. Bronze socket and bright orange ember seams inside head.",
+      "BOW, elegant curved charred gray wooden limbs, clearly visible black taut bowstring and open negative space. Two small bronze collars. VISIBLE thin orange ember inlay INSIDE EACH limb, not an arrow. Modest compact hunting bow not huge ornate legendary weapon. Entire silhouette has 1 pixel transparent margin.",
+      "CROSSBOW, sturdy charred gray wooden stock with bronze fittings, recognizable T silhouette with short horizontal bow limbs and taut string. Visible bright orange ember inset inside stock, faint orange line in bow limb. No loaded arrow, no scope. Entire weapon has 1 pixel transparent margin.",
+      "MAGIC WAND, compact straight 23-pixel staff, forked bronze prongs holding a small faceted bright red-orange ember crystal, single-hand charred wood grip. Diagonal tip upper-right, handle lower-left. Controlled small contained glow, no large flames. Slim wand not a mace.",
+      "MAGIC ROD, slender 29-pixel charred wood crook with distinctive curved open circular head surrounding a small bright orange-red ember orb. Long narrow wooden stem with bronze bindings. Different from straight forked wand. Diagonal head upper-right, handle lower-left.",
+      "ONE-HANDED SWORD, visibly compact 22-pixel total length INCLUDING hilt, leaves transparent margin. Short straight blade, short single-hand leather grip and small bronze crossguard. Diagonal tip upper-left, pommel lower-right. Thin bright orange ember inlay on lower blade.",
+      "TWO-HANDED GREATSWORD, 29-pixel total length, long straight broad blade and distinctive LONG two-hand grip occupying at least one-third of total length. Diagonal blade upper-left, handle lower-right. Bronze crossguard and narrow visible orange ember seam inside dark blade.",
+      "ONE-HANDED MACE, compact 22-pixel total length INCLUDING handle, leaves transparent margin. Small flanged iron head, short single-hand leather grip. Diagonal head upper-left, handle lower-right. Orange embers between dark iron flanges.",
+      "TWO-HANDED MAUL, 29-pixel total length, heavy rectangular steel hammer head and visibly LONG wooden shaft at least two-thirds of total weapon length. Head upper-left, shaft lower-right. Bronze collar and two bright orange pixels in head.",
+      "ONE-HANDED AXE, small 22-pixel total length, compact SINGLE crescent cutting edge and short single-hand grip, transparent margin. Diagonal head upper-left, handle lower-right. Bronze socket with visible orange ember inset.",
+      "TWO-HANDED GREATAXE, 29-pixel total length, substantial double-bladed head and very LONG narrow wooden two-hand handle occupying over half of weapon length. Diagonal head upper-left, handle lower-right. Bronze socket and bright orange ember seams inside head.",
+      "BOW, elegant curved charred gray wooden limbs, clearly visible black taut bowstring and open negative space. Two small bronze collars. VISIBLE thin orange ember inlay INSIDE EACH limb, not an arrow. Modest compact hunting bow not huge ornate legendary weapon. Entire silhouette has 1 pixel transparent margin.",
+      "CROSSBOW, sturdy charred gray wooden stock with bronze fittings, recognizable T silhouette with short horizontal bow limbs and taut string. Visible bright orange ember inset inside stock, faint orange line in bow limb. No loaded arrow, no scope. Entire weapon has 1 pixel transparent margin.",
+      "MAGIC WAND, compact straight 23-pixel staff, forked bronze prongs holding a small faceted bright red-orange ember crystal, single-hand charred wood grip. Diagonal tip upper-right, handle lower-left. Controlled small contained glow, no large flames. Slim wand not a mace.",
+      "MAGIC ROD, slender 29-pixel charred wood crook with distinctive curved open circular head surrounding a small bright orange-red ember orb. Long narrow wooden stem with bronze bindings. Different from straight forked wand. Diagonal head upper-right, handle lower-left.",
+      "ONE-HANDED SWORD, visibly compact 22-pixel total length INCLUDING hilt, leaves transparent margin. Short straight blade, short single-hand leather grip and small bronze crossguard. Diagonal tip upper-left, pommel lower-right. Thin bright orange ember inlay on lower blade.",
+      "TWO-HANDED GREATSWORD, 29-pixel total length, long straight broad blade and distinctive LONG two-hand grip occupying at least one-third of total length. Diagonal blade upper-left, handle lower-right. Bronze crossguard and narrow visible orange ember seam inside dark blade.",
+      "ONE-HANDED MACE, compact 22-pixel total length INCLUDING handle, leaves transparent margin. Small flanged iron head, short single-hand leather grip. Diagonal head upper-left, handle lower-right. Orange embers between dark iron flanges.",
+      "TWO-HANDED MAUL, 29-pixel total length, heavy rectangular steel hammer head and visibly LONG wooden shaft at least two-thirds of total weapon length. Head upper-left, shaft lower-right. Bronze collar and two bright orange pixels in head.",
+      "ONE-HANDED AXE, small 22-pixel total length, compact SINGLE crescent cutting edge and short single-hand grip, transparent margin. Diagonal head upper-left, handle lower-right. Bronze socket with visible orange ember inset.",
+      "TWO-HANDED GREATAXE, 29-pixel total length, substantial double-bladed head and very LONG narrow wooden two-hand handle occupying over half of weapon length. Diagonal head upper-left, handle lower-right. Bronze socket and bright orange ember seams inside head.",
+      "BOW, elegant curved charred gray wooden limbs, clearly visible black taut bowstring and open negative space. Two small bronze collars. VISIBLE thin orange ember inlay INSIDE EACH limb, not an arrow. Modest compact hunting bow not huge ornate legendary weapon. Entire silhouette has 1 pixel transparent margin.",
+      "CROSSBOW, sturdy charred gray wooden stock with bronze fittings, recognizable T silhouette with short horizontal bow limbs and taut string. Visible bright orange ember inset inside stock, faint orange line in bow limb. No loaded arrow, no scope. Entire weapon has 1 pixel transparent margin.",
+      "MAGIC WAND, compact straight 23-pixel staff, forked bronze prongs holding a small faceted bright red-orange ember crystal, single-hand charred wood grip. Diagonal tip upper-right, handle lower-left. Controlled small contained glow, no large flames. Slim wand not a mace.",
+      "MAGIC ROD, slender 29-pixel charred wood crook with distinctive curved open circular head surrounding a small bright orange-red ember orb. Long narrow wooden stem with bronze bindings. Different from straight forked wand. Diagonal head upper-right, handle lower-left.",
+      "ONE-HANDED SWORD, visibly compact 22-pixel total length INCLUDING hilt, leaves transparent margin. Short straight blade, short single-hand leather grip and small bronze crossguard. Diagonal tip upper-left, pommel lower-right. Thin bright orange ember inlay on lower blade.",
+      "TWO-HANDED GREATSWORD, 29-pixel total length, long straight broad blade and distinctive LONG two-hand grip occupying at least one-third of total length. Diagonal blade upper-left, handle lower-right. Bronze crossguard and narrow visible orange ember seam inside dark blade.",
+      "ONE-HANDED MACE, compact 22-pixel total length INCLUDING handle, leaves transparent margin. Small flanged iron head, short single-hand leather grip. Diagonal head upper-left, handle lower-right. Orange embers between dark iron flanges.",
+      "TWO-HANDED MAUL, 29-pixel total length, heavy rectangular steel hammer head and visibly LONG wooden shaft at least two-thirds of total weapon length. Head upper-left, shaft lower-right. Bronze collar and two bright orange pixels in head.",
+      "ONE-HANDED AXE, small 22-pixel total length, compact SINGLE crescent cutting edge and short single-hand grip, transparent margin. Diagonal head upper-left, handle lower-right. Bronze socket with visible orange ember inset.",
+      "TWO-HANDED GREATAXE, 29-pixel total length, substantial double-bladed head and very LONG narrow wooden two-hand handle occupying over half of weapon length. Diagonal head upper-left, handle lower-right. Bronze socket and bright orange ember seams inside head.",
+      "BOW, elegant curved charred gray wooden limbs, clearly visible black taut bowstring and open negative space. Two small bronze collars. VISIBLE thin orange ember inlay INSIDE EACH limb, not an arrow. Modest compact hunting bow not huge ornate legendary weapon. Entire silhouette has 1 pixel transparent margin.",
+      "CROSSBOW, sturdy charred gray wooden stock with bronze fittings, recognizable T silhouette with short horizontal bow limbs and taut string. Visible bright orange ember inset inside stock, faint orange line in bow limb. No loaded arrow, no scope. Entire weapon has 1 pixel transparent margin.",
+      "MAGIC WAND, compact straight 23-pixel staff, forked bronze prongs holding a small faceted bright red-orange ember crystal, single-hand charred wood grip. Diagonal tip upper-right, handle lower-left. Controlled small contained glow, no large flames. Slim wand not a mace.",
+      "MAGIC ROD, slender 29-pixel charred wood crook with distinctive curved open circular head surrounding a small bright orange-red ember orb. Long narrow wooden stem with bronze bindings. Different from straight forked wand. Diagonal head upper-right, handle lower-left.",
+      "ONE-HANDED SWORD, visibly compact 22-pixel total length INCLUDING hilt, leaves transparent margin. Short straight blade, short single-hand leather grip and small bronze crossguard. Diagonal tip upper-left, pommel lower-right. Thin bright orange ember inlay on lower blade.",
+      "TWO-HANDED GREATSWORD, 29-pixel total length, long straight broad blade and distinctive LONG two-hand grip occupying at least one-third of total length. Diagonal blade upper-left, handle lower-right. Bronze crossguard and narrow visible orange ember seam inside dark blade.",
+      "ONE-HANDED MACE, compact 22-pixel total length INCLUDING handle, leaves transparent margin. Small flanged iron head, short single-hand leather grip. Diagonal head upper-left, handle lower-right. Orange embers between dark iron flanges.",
+      "TWO-HANDED MAUL, 29-pixel total length, heavy rectangular steel hammer head and visibly LONG wooden shaft at least two-thirds of total weapon length. Head upper-left, shaft lower-right. Bronze collar and two bright orange pixels in head.",
+      "ONE-HANDED AXE, small 22-pixel total length, compact SINGLE crescent cutting edge and short single-hand grip, transparent margin. Diagonal head upper-left, handle lower-right. Bronze socket with visible orange ember inset.",
+      "TWO-HANDED GREATAXE, 29-pixel total length, substantial double-bladed head and very LONG narrow wooden two-hand handle occupying over half of weapon length. Diagonal head upper-left, handle lower-right. Bronze socket and bright orange ember seams inside head.",
+      "BOW, elegant curved charred gray wooden limbs, clearly visible black taut bowstring and open negative space. Two small bronze collars. VISIBLE thin orange ember inlay INSIDE EACH limb, not an arrow. Modest compact hunting bow not huge ornate legendary weapon. Entire silhouette has 1 pixel transparent margin.",
+      "CROSSBOW, sturdy charred gray wooden stock with bronze fittings, recognizable T silhouette with short horizontal bow limbs and taut string. Visible bright orange ember inset inside stock, faint orange line in bow limb. No loaded arrow, no scope. Entire weapon has 1 pixel transparent margin.",
+      "MAGIC WAND, compact straight 23-pixel staff, forked bronze prongs holding a small faceted bright red-orange ember crystal, single-hand charred wood grip. Diagonal tip upper-right, handle lower-left. Controlled small contained glow, no large flames. Slim wand not a mace.",
+      "MAGIC ROD, slender 29-pixel charred wood crook with distinctive curved open circular head surrounding a small bright orange-red ember orb. Long narrow wooden stem with bronze bindings. Different from straight forked wand. Diagonal head upper-right, handle lower-left.",
+      "ONE-HANDED SWORD, visibly compact 22-pixel total length INCLUDING hilt, leaves transparent margin. Short straight blade, short single-hand leather grip and small bronze crossguard. Diagonal tip upper-left, pommel lower-right. Thin bright orange ember inlay on lower blade.",
+      "TWO-HANDED GREATSWORD, 29-pixel total length, long straight broad blade and distinctive LONG two-hand grip occupying at least one-third of total length. Diagonal blade upper-left, handle lower-right. Bronze crossguard and narrow visible orange ember seam inside dark blade.",
+      "ONE-HANDED MACE, compact 22-pixel total length INCLUDING handle, leaves transparent margin. Small flanged iron head, short single-hand leather grip. Diagonal head upper-left, handle lower-right. Orange embers between dark iron flanges.",
+      "TWO-HANDED MAUL, 29-pixel total length, heavy rectangular steel hammer head and visibly LONG wooden shaft at least two-thirds of total weapon length. Head upper-left, shaft lower-right. Bronze collar and two bright orange pixels in head."
+    ],
+    "palette": [
+      "#0b0b0e",
+      "#171819",
+      "#2a2d2f",
+      "#454b4d",
+      "#62696a",
+      "#879090",
+      "#b6bdbc",
+      "#e2ddd2",
+      "#2b1f1a",
+      "#49352b",
+      "#6a4b36",
+      "#94683f",
+      "#c59452",
+      "#e0b875",
+      "#332e2b",
+      "#54483e",
+      "#73665a",
+      "#991c15",
+      "#cc3820",
+      "#ef6d2c",
+      "#ff9e48",
+      "#ffd27a",
+      "#fff0b0",
+      "#d7d1bf"
+    ],
+    "palette_name": "Ashmarked soot bronze embers",
+    "max_colors": 24,
+    "view": "top-down"
+  },
+  "targetedEdits": [
+    {
+      "key": "maul",
+      "index": 13,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "id: c0e668f6-5eb4-4533-a67f-23ee0b3a4ade\njob_id: c0e668f6-5eb4-4533-a67f-23ee0b3a4ade\nmodel: pixen\nedit: Keep this exact 32x32 pixel art maul silhouette, pose, long shaft and charcoal metal. Add a small vivid orange-red ember crack INSIDE the gray hammer head. Keep bronze details, 1px dark outline and transparent background. No external flames, no glow halo. Do not enlarge or crop the weapon.\nsource: 32x32px\nsize: 32x32px\ntransparent: True\nasset_id: d95631a0-edaa-58a9-82db-25db9209bd9e\nasset_status: pending (saved when generation completes)\ncost: 1 generation\nstatus: processing (~10-40s)\n\nhint: get_image(job_id=\"c0e668f6-5eb4-4533-a67f-23ee0b3a4ade\")\nwithout get_image: GET https://api.pixellab.ai/mcp/images/c0e668f6-5eb4-4533-a67f-23ee0b3a4ade/download (423 + Retry-After until ready; ?index=N for the Nth of several images)"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "key": "axe",
+      "index": 24,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "id: 7c3b90a8-ca12-42b2-90ed-0f2ff370f3cf\njob_id: 7c3b90a8-ca12-42b2-90ed-0f2ff370f3cf\nmodel: pixen\nedit: Keep this exact compact one-handed single-bladed axe silhouette, pose, wood grip and steel edge. Add a tiny orange-red ember inset INSIDE the metal socket near the blade. Native 32x32 crisp pixel art, transparent background. No external flames or aura. Do not turn it into a double axe.\nsource: 32x32px\nsize: 32x32px\ntransparent: True\nasset_id: c7450316-63ad-5a3a-a22b-5ccbe3a345e6\nasset_status: pending (saved when generation completes)\ncost: 1 generation\nstatus: processing (~10-40s)\n\nhint: get_image(job_id=\"7c3b90a8-ca12-42b2-90ed-0f2ff370f3cf\")\nwithout get_image: GET https://api.pixellab.ai/mcp/images/7c3b90a8-ca12-42b2-90ed-0f2ff370f3cf/download (423 + Retry-After until ready; ?index=N for the Nth of several images)"
+          }
+        ],
+        "isError": false
+      }
+    },
+    {
+      "key": "crossbow",
+      "index": 7,
+      "result": {
+        "content": [
+          {
+            "type": "text",
+            "text": "id: adaee87c-6677-48dc-aa0d-fdf9c1adcedc\njob_id: adaee87c-6677-48dc-aa0d-fdf9c1adcedc\nmodel: pixen\nedit: Keep this exact crossbow silhouette, string, T shape, pose and bronze/charred wood style. Add a small vivid orange-red glowing inset INSIDE the central stock and a couple orange ember pixels inside bow limbs. Native 32x32 pixel art, transparent background. No arrow, no external flame or aura. Do not enlarge or crop.\nsource: 32x32px\nsize: 32x32px\ntransparent: True\nasset_id: eb4493c7-0de7-5102-851f-fbf441b40261\nasset_status: pending (saved when generation completes)\ncost: 1 generation\nstatus: processing (~10-40s)\n\nhint: get_image(job_id=\"adaee87c-6677-48dc-aa0d-fdf9c1adcedc\")\nwithout get_image: GET https://api.pixellab.ai/mcp/images/adaee87c-6677-48dc-aa0d-fdf9c1adcedc/download (423 + Retry-After until ready; ?index=N for the Nth of several images)"
+          }
+        ],
+        "isError": false
+      }
+    }
+  ],
+  "retainedObjects": {
+    "content": [
+      {
+        "type": "text",
+        "text": "created 7 object(s) from selected frames\nsource: dcf937d9-738b-43d4-b96c-e1e7acbfafc9\ntag: rookhaven-ashmarked-proposal\nnew_ids: cf3fa77f-eae6-4729-bc44-20f1120874fc, ff58000f-6cb4-4751-83e2-30d80c5815d3, 28a10a4b-eefc-4afe-9fe0-30ef2a4f8f5e, b0dbc922-63f1-47ef-831c-d1c3d715bf57, 78ee839f-bdb4-4c08-bc9a-2918070d11c8, 15110e0b-d42e-4492-8ea4-bfc2c92b0c80, 32dd64b3-7476-4551-adc6-0eb6f5b014f6\nhint: get_object(object_id=\"cf3fa77f-eae6-4729-bc44-20f1120874fc\")\nif frames remain in review (it is deleted once every frame is selected), dismiss_review(object_id=\"dcf937d9-738b-43d4-b96c-e1e7acbfafc9\") discards them"
+      }
+    ],
+    "isError": false
+  },
+  "localProcessing": "Downloaded PixelLab's own lossless joined sheet exports; extracted exact 32x32 cells. Contact sheet uses nearest-neighbour enlargement for presentation only. Source sprites not rescaled or retouched locally."
+}

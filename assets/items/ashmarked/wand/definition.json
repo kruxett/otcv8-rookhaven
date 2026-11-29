@@ -1,0 +1,15 @@
+{
+  "server_id": 12872,
+  "client_id": 11909,
+  "prototype_dat_server_id": 2376,
+  "prototype_otb_server_id": 2190,
+  "article": "an",
+  "name": "Ashmarked Wand",
+  "attributes": {
+    "description": "Marked by the fires of the trial.",
+    "weight": 2300,
+    "weaponType": "wand",
+    "shootType": "fire",
+    "range": 3
+  }
+}

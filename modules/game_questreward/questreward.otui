@@ -1,4 +1,4 @@
-SsythariRewardButton < Button
+QuestRewardButton < Button
   height: 86
   border-width: 1
   border-color: #555555
@@ -70,23 +70,23 @@ MainWindow
     height: 18
     text-wrap: true
 
-  SsythariRewardButton
-    id: wand
+  QuestRewardButton
+    id: choice1
     anchors.top: description.bottom
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 6
 
-  SsythariRewardButton
-    id: rod
-    anchors.top: wand.bottom
+  QuestRewardButton
+    id: choice2
+    anchors.top: choice1.bottom
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 6
 
   Label
     id: notice
-    anchors.top: rod.bottom
+    anchors.top: choice2.bottom
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 6
@@ -114,7 +114,7 @@ MainWindow
 
     Button
       id: confirm
-      !text: tr('Choose')
+      !text: tr('Claim')
       width: 80
       anchors.right: cancel.left
       margin-right: 8

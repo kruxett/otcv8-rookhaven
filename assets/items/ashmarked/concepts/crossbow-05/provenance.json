@@ -1,0 +1,101 @@
+{
+  "source": "proposal-01/crossbow.png",
+  "changes": [
+    {
+      "operation": "map_colors",
+      "layer": "image",
+      "frames": [
+        1
+      ],
+      "region": [
+        0,
+        0,
+        31,
+        31
+      ],
+      "colors": {
+        "#2d1e17": "#49352b"
+      },
+      "reason": "Slightly clarify original dark brown cord without making it bright beige"
+    },
+    {
+      "operation": "patch_pixels",
+      "layer": "image",
+      "frames": [
+        1
+      ],
+      "pixels": [
+        [
+          10,
+          5,
+          "#2d2a27",
+          "#51463a"
+        ],
+        [
+          11,
+          5,
+          "#2d2a27",
+          "#51463a"
+        ],
+        [
+          13,
+          5,
+          "#2d2a27",
+          "#51463a"
+        ],
+        [
+          14,
+          5,
+          "#2d2a27",
+          "#51463a"
+        ],
+        [
+          17,
+          5,
+          "#2d2a27",
+          "#443d34"
+        ],
+        [
+          24,
+          10,
+          "#2d2a27",
+          "#494640"
+        ],
+        [
+          25,
+          11,
+          "#2d2a27",
+          "#494640"
+        ],
+        [
+          26,
+          13,
+          "#2d2a27",
+          "#443d34"
+        ],
+        [
+          27,
+          15,
+          "#2d2a27",
+          "#443d34"
+        ]
+      ],
+      "reason": "Restrained warm edge highlights on original bow limbs; keep original fire, stock and outline"
+    }
+  ],
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "image_id: e9f150e6-6018-4359-bc05-a9bbbec32633\ncanvas: 32x32, 1 frame(s)\n1. map_colors: 16 px changed\n2. patch_pixels: 9 px changed\nsheet rows: frames [1]\npalette (20): #000207ff x129, #2d2a27ff x33, #2a1d16ff x27, #463025ff x24, #49352bff x16, #181818ff x10, #ff5806ff x9, #d39b4cff x7, #653523ff x5, #51463aff x4, #ff3405ff x4, #443d34ff x3, #96683aff x3, #543325ff x2, #fa0d0aff x2, #494640ff x2, … +4 more\ndownload https://api.pixellab.ai/mcp/pixel-tools/e9f150e6-6018-4359-bc05-a9bbbec32633/: image.png, frames.png, animation.gif\nnext: edit e9f150e6-6018-4359-bc05-a9bbbec32633 --changes […]"
+      },
+      {
+        "type": "image",
+        "data": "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",
+        "mimeType": "image/png"
+      }
+    ],
+    "isError": false
+  },
+  "status": "Original Before with minimal polish; awaiting approval"
+}

@@ -1,0 +1,17 @@
+{
+  "server_id": 12874,
+  "client_id": 11911,
+  "prototype_dat_server_id": 2452,
+  "prototype_otb_server_id": 2452,
+  "article": "an",
+  "name": "Ashmarked Maul",
+  "attributes": {
+    "description": "Marked by the fires of the trial.",
+    "weight": 6500,
+    "attack": 28,
+    "defense": 12,
+    "weaponType": "club",
+    "elementFire": 2,
+    "slotType": "two-handed"
+  }
+}

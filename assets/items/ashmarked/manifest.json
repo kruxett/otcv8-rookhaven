@@ -1,0 +1,142 @@
+[
+  {
+    "slug": "sword",
+    "name": "Sword",
+    "role": "One-handed",
+    "source": "polish-02/sword.png",
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\sword\\sprite.png",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "6e793379bbe2ba72fedadfee76d5ee0ad8382cec7c711f16407e8cb8eb64551c",
+    "status": "visual artwork approved by Marcus 2026-11-29; not integrated or deployed",
+    "approved_date": "2026-11-29"
+  },
+  {
+    "slug": "mace",
+    "name": "Mace",
+    "role": "One-handed",
+    "source": "polish-02/mace.png",
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\mace\\sprite.png",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "490fed82e7a646917f9b4489a91ba8d02bccadb29c21011972e0101a35efe6d5",
+    "status": "visual artwork approved by Marcus 2026-11-29; not integrated or deployed",
+    "approved_date": "2026-11-29"
+  },
+  {
+    "slug": "axe",
+    "name": "Axe",
+    "role": "One-handed",
+    "source": "polish-02/axe.png",
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\axe\\sprite.png",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "a3ccfa76f847254e686be48946cef53a34f2c8270ffaa31896d29aadc4f51670",
+    "status": "visual artwork approved by Marcus 2026-11-29; not integrated or deployed",
+    "approved_date": "2026-11-29"
+  },
+  {
+    "slug": "bow",
+    "name": "Bow",
+    "role": "Two-handed",
+    "source": "polish-02/bow.png",
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\bow\\sprite.png",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "090bb9db2e32266de85f4b42030b2c745f959678bedbd4d8b355a08ef602dff0",
+    "status": "visual artwork approved by Marcus 2026-11-29; not integrated or deployed",
+    "approved_date": "2026-11-29"
+  },
+  {
+    "slug": "wand",
+    "name": "Wand",
+    "role": "One-handed",
+    "source": "polish-02/wand.png",
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\wand\\sprite.png",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "9fa0a164dbd36d4dd4e1bf4e92dd7afe316c23639bbcf9677171a45a8057af2a",
+    "status": "visual artwork approved by Marcus 2026-11-29; not integrated or deployed",
+    "approved_date": "2026-11-29"
+  },
+  {
+    "slug": "greatsword",
+    "name": "Greatsword",
+    "role": "Two-handed",
+    "source": "polish-02/greatsword.png",
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\greatsword\\sprite.png",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "f8410b5c5549918b6280db5bc9abd8048205edde21291a41affd5e6d76a20626",
+    "status": "visual artwork approved by Marcus 2026-11-29; not integrated or deployed",
+    "approved_date": "2026-11-29"
+  },
+  {
+    "slug": "maul",
+    "name": "Maul",
+    "role": "Two-handed",
+    "source": "polish-02/maul.png",
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\maul\\sprite.png",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "f7da47adb83fd9deacde123351163dbe4e27a614d876611bb53ba13bd650688b",
+    "status": "visual artwork approved by Marcus 2026-11-29; not integrated or deployed",
+    "approved_date": "2026-11-29"
+  },
+  {
+    "slug": "greataxe",
+    "name": "Greataxe",
+    "role": "Two-handed",
+    "source": "polish-02/greataxe.png",
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\greataxe\\sprite.png",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "449b0bc6cef2f605aedc8c0d4f473c2c16df00e94b61566fc0a7fbd8f00412d5",
+    "status": "visual artwork approved by Marcus 2026-11-29; not integrated or deployed",
+    "approved_date": "2026-11-29"
+  },
+  {
+    "slug": "crossbow",
+    "name": "Crossbow",
+    "role": "Two-handed",
+    "source": "crossbow-05/crossbow.png",
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\crossbow\\sprite.png",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "2c3b8c1f9b986d7b7934b5a62a5667b76f2c948ae19ef4db7e47b5a365c8fdca",
+    "status": "visual artwork approved by Marcus 2026-11-29; not integrated or deployed",
+    "approved_date": "2026-11-29"
+  },
+  {
+    "slug": "rod",
+    "name": "Rod",
+    "role": "One-handed",
+    "source": "polish-02/rod.png",
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\rod\\sprite.png",
+    "size": [
+      32,
+      32
+    ],
+    "sha256": "28d9ac097803b672b08957b4c598fcea8351ad2e0caa363076ecd7ca301bb750",
+    "status": "visual artwork approved by Marcus 2026-11-29; not integrated or deployed",
+    "approved_date": "2026-11-29"
+  }
+]

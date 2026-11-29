@@ -1,0 +1,16 @@
+{
+  "server_id": 12870,
+  "client_id": 11907,
+  "prototype_dat_server_id": 2386,
+  "prototype_otb_server_id": 2386,
+  "article": "an",
+  "name": "Ashmarked Axe",
+  "attributes": {
+    "description": "Marked by the fires of the trial.",
+    "weight": 3600,
+    "attack": 26,
+    "defense": 14,
+    "weaponType": "axe",
+    "elementFire": 2
+  }
+}

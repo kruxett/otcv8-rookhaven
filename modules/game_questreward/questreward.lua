@@ -1,10 +1,12 @@
 local OPCODE = 106
 local window, token, selected, busy
+local offeredChoices = {}
 
 local function child(id) return window:recursiveGetChildById(id) end
 local function destroy()
   if window then window:ungrabKeyboard(); window:destroy() end
   window, token, selected, busy = nil, nil, nil, false
+  offeredChoices = {}
 end
 local function send(message)
   local protocol = g_game.getProtocolGame()
@@ -13,15 +15,19 @@ local function send(message)
   return true
 end
 local function updateButtons()
-  child('wand'):setEnabled(not busy)
-  child('rod'):setEnabled(not busy)
   child('confirm'):setEnabled(selected ~= nil and not busy)
-  for _, key in ipairs({'wand','rod'}) do
-    child(key):setBorderColor(selected == key and '#c8a456' or '#555555')
+  for index, choice in ipairs(offeredChoices) do
+    local row = child('choice' .. index)
+    row:setEnabled(not busy)
+    row:setBorderColor(selected == choice.key and '#c8a456' or '#555555')
+    row:getChildById('title'):setText((selected == choice.key and '> ' or '') .. choice.name)
   end
 end
 function selectChoice(key)
-  if not window or busy or (key ~= 'wand' and key ~= 'rod') then return end
+  if not window or busy then return end
+  local valid = false
+  for _, choice in ipairs(offeredChoices) do if choice.key == key then valid = true end end
+  if not valid then return end
   selected = key
   child('status'):setText('')
   updateButtons()
@@ -45,28 +51,35 @@ local function onOpcode(protocol, opcode, buffer)
     if type(data.choices) ~= 'table' or #data.choices ~= 2 or type(data.message) ~= 'string' or #data.message > 512 then return end
     local offered = {}
     for _, choice in ipairs(data.choices) do
-      if type(choice) ~= 'table' or (choice.key ~= 'wand' and choice.key ~= 'rod') or offered[choice.key]
+      if type(choice) ~= 'table' or (type(choice.key) ~= 'string' or not choice.key:match('^[a-z]+$') or #choice.key > 16) or offered[choice.key]
           or type(choice.name) ~= 'string' or #choice.name > 64 or type(choice.clientId) ~= 'number'
           or choice.clientId < 1 or choice.clientId > 65535 or choice.clientId % 1 ~= 0
           or type(choice.role) ~= 'string' or #choice.role > 64
           or type(choice.element) ~= 'string' or #choice.element > 32
           or type(choice.summary) ~= 'string' or #choice.summary > 160
-          or type(choice.bonuses) ~= 'string' or #choice.bonuses > 160 then return end
+          or type(choice.bonuses) ~= 'string' or #choice.bonuses > 160
+          or (choice.level ~= nil and (type(choice.level) ~= 'number' or choice.level < 0 or choice.level > 65535 or choice.level % 1 ~= 0)) then return end
       offered[choice.key] = choice
     end
-    if not offered.wand or not offered.rod then return end
+    if data.title ~= nil and (type(data.title) ~= 'string' or #data.title > 80) then return end
     destroy()
     window = g_ui.displayUI('questreward', rootWidget)
     if not window then return end
     token, busy = data.token, false
+    offeredChoices = data.choices
+    window:setText(data.title or tr("The Ssythari's Hoard"))
     child('description'):setText(data.message)
-    for _, key in ipairs({'wand','rod'}) do
-      local row, choice = child(key), offered[key]
+    for index, choice in ipairs(offeredChoices) do
+      local row, key = child('choice' .. index), choice.key
       row:getChildById('icon'):setItemId(choice.clientId)
       row:getChildById('title'):setText(choice.name)
-      row:getChildById('role'):setText(choice.role .. ' | ' .. choice.element .. ' | ' .. tr('Level') .. ' ' .. tostring(choice.level or 13))
+      local detail = choice.role
+      if choice.element ~= '' then detail = detail .. ' | ' .. choice.element end
+      if (choice.level or 0) > 0 then detail = detail .. ' | ' .. tr('Level') .. ' ' .. choice.level end
+      row:getChildById('role'):setText(detail)
       row:getChildById('summary'):setText(choice.summary)
       row:getChildById('bonuses'):setText(choice.bonuses)
+      row:getChildById('bonuses'):setVisible(choice.bonuses ~= '')
       row.onClick = function() selectChoice(key) end
     end
     child('confirm').onClick = confirm

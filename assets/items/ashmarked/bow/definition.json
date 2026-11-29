@@ -1,0 +1,18 @@
+{
+  "server_id": 12871,
+  "client_id": 11908,
+  "prototype_dat_server_id": 2456,
+  "prototype_otb_server_id": 2456,
+  "article": "an",
+  "name": "Ashmarked Bow",
+  "attributes": {
+    "description": "Marked by the fires of the trial.",
+    "weight": 3100,
+    "attack": 1,
+    "weaponType": "distance",
+    "slotType": "two-handed",
+    "ammoType": "arrow",
+    "range": 6,
+    "hitChance": 5
+  }
+}

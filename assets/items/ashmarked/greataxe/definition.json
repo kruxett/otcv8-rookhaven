@@ -1,0 +1,17 @@
+{
+  "server_id": 12875,
+  "client_id": 11912,
+  "prototype_dat_server_id": 2415,
+  "prototype_otb_server_id": 2415,
+  "article": "an",
+  "name": "Ashmarked Greataxe",
+  "attributes": {
+    "description": "Marked by the fires of the trial.",
+    "weight": 6000,
+    "attack": 29,
+    "defense": 8,
+    "weaponType": "axe",
+    "elementFire": 2,
+    "slotType": "two-handed"
+  }
+}

@@ -1,0 +1,1282 @@
+[
+  {
+    "index": 0,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_00.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_0.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      2,
+      31,
+      32
+    ],
+    "sha256": "46e545240f6b3a15b2a1fa63fee9ce9b91fb57a53729818fbdbe169fb424bc8b"
+  },
+  {
+    "index": 1,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_01.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_1.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      32,
+      32
+    ],
+    "sha256": "c069f9e8eda7382ce03cddab97de8c2b984edc9a0f1cd80d6f3ac978f7a12127"
+  },
+  {
+    "index": 2,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_02.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_2.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      2,
+      31,
+      31
+    ],
+    "sha256": "7d156a9e6e9f5b0a58fc10521ee523ee4059c4defbe3866840bb4cc88042d2b3"
+  },
+  {
+    "index": 3,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_03.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_3.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "3330a15fac6874d3edd9d6c0afee0a30a669ecb654e2755b99b1a6cfe5ed63ca"
+  },
+  {
+    "index": 4,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_04.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_4.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      4,
+      31,
+      30
+    ],
+    "sha256": "7f723397f56fb050bd80fb49de65a5511895820ae2588a1f1fe111fb86100fae"
+  },
+  {
+    "index": 5,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_05.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_5.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      32,
+      32
+    ],
+    "sha256": "c09e59cf7eedba15d7d27238a78129f9b2d9675f2a45ed605966273945275fa8"
+  },
+  {
+    "index": 6,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_06.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_6.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      2,
+      31,
+      32
+    ],
+    "sha256": "29d5f67fb83046199caf14ea9b5079deb3f0ddf65fd297abcab0bd8af49bc96d"
+  },
+  {
+    "index": 7,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_07.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_7.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      3,
+      3,
+      31,
+      31
+    ],
+    "sha256": "9617011101306dd3a8dc869f894fb97d5af14246e9004e3401c40b1b87fc6a5b"
+  },
+  {
+    "index": 8,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_08.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_8.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      2,
+      30,
+      31
+    ],
+    "sha256": "2531fca0aa5a4d6510158400dba6b333d06634324cda7230c7363bcaa35205e7"
+  },
+  {
+    "index": 9,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_09.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_9.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      31
+    ],
+    "sha256": "1b7e2f3bc0410267028c38dfcaefab0080c276a54a6e3dcb921282f682474f82"
+  },
+  {
+    "index": 10,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_10.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_10.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      2,
+      30,
+      32
+    ],
+    "sha256": "be6d5760eae93ee259a9117af4722b1b076a0c2403591744dd975ae7f70b5c38"
+  },
+  {
+    "index": 11,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_11.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_11.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "b0c07a63582a0f07e3997ce5f2527e1ecfeb88403e720b89aed73a8cd0d3f9a6"
+  },
+  {
+    "index": 12,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_12.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_12.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      3,
+      2,
+      31,
+      31
+    ],
+    "sha256": "a347a39ea48956b2464e49b4f8701a52eabecefb23e1ee1e0acf61edf691df05"
+  },
+  {
+    "index": 13,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_13.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_13.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "9593ee58b97ddd28bccdba569664523c9a37da4f5c0713885e01af2538a1a7ad"
+  },
+  {
+    "index": 14,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_14.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_14.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      2,
+      31,
+      31
+    ],
+    "sha256": "862776b07f6bf41aa26f63e5eff1919bb7f383376266eb47c783887c4424f2c8"
+  },
+  {
+    "index": 15,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_15.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_15.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "9aa47718dbfc54d95cf8d19fd0fe716b3a2875a9a0d1377371f64b77950efafc"
+  },
+  {
+    "index": 16,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_16.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_16.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      2,
+      31,
+      32
+    ],
+    "sha256": "34c27aea87da84655da99e04577493dd85db44eb4061374dfb8886c8c5fec6d8"
+  },
+  {
+    "index": 17,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_17.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_17.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      3,
+      3,
+      31,
+      31
+    ],
+    "sha256": "a2ac8e7e7eb0717e42347e05ddd6a6c3e11c30e98fd40f516f5cf6d1bf3f0301"
+  },
+  {
+    "index": 18,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_18.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_18.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      2,
+      31,
+      31
+    ],
+    "sha256": "ff1dbd95dd0757871892546b5d3eb71de98f1e18b742442bb38fa152dd8aada7"
+  },
+  {
+    "index": 19,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_19.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_19.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "3b420202d1724acf7d0d4bf60c1213bbd3a29775f1c58735212f4092641ee3dd"
+  },
+  {
+    "index": 20,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_20.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_20.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      3,
+      30,
+      32
+    ],
+    "sha256": "c86db35687e439e0bddf0dd1f409058f1392612194adb652c63018c5e2f6ba4b"
+  },
+  {
+    "index": 21,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_21.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_21.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "955fff067f65e09d92e3b2945d68a99c891c6cfff68679196010d223715964c4"
+  },
+  {
+    "index": 22,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_22.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_22.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      2,
+      31,
+      32
+    ],
+    "sha256": "c99913f5c99410ddfa4da27baeb74ab3f141b2999a2e3eb11a3c0357810bb8ba"
+  },
+  {
+    "index": 23,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_23.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_23.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      32,
+      32
+    ],
+    "sha256": "9cbe0a27b2fadf6987005c68a5d6f794cd25053e43687be3dac9099eb9c31762"
+  },
+  {
+    "index": 24,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_24.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_24.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      6,
+      31,
+      30
+    ],
+    "sha256": "852ed81e964520a33af34ad5dd198543e07a414a304ab2cea30cec027e8a456c"
+  },
+  {
+    "index": 25,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_25.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_25.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      1,
+      31,
+      32
+    ],
+    "sha256": "f012475c56a6b78e97b6de9b07853e7394b8ffba0d09cf09bc538ddc52ff2424"
+  },
+  {
+    "index": 26,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_26.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_26.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      2,
+      31,
+      30
+    ],
+    "sha256": "1680172aa8502873f8475efe0a5d758797f92254a0c81c713433d93493206714"
+  },
+  {
+    "index": 27,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_27.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_27.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      2,
+      31,
+      31
+    ],
+    "sha256": "ec3d0fc050b8474689165fc608edebb6196ee447adaa4218d2519b00767af1c5"
+  },
+  {
+    "index": 28,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_28.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_28.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      2,
+      30,
+      32
+    ],
+    "sha256": "7d65856ab989a2a563e990893f5a3932a8d87d05d1acaf472f24de08636fff5a"
+  },
+  {
+    "index": 29,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_29.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_29.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "c9aced731e8e49bc7f7093d0e72235905d084e5783246cd96ed954070e2bcc2e"
+  },
+  {
+    "index": 30,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_30.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_30.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      4,
+      4,
+      31,
+      32
+    ],
+    "sha256": "57b54c37547a6dcff7a11c186ec921f6a0bcab99fd11db1dfea049a5ed4a4baa"
+  },
+  {
+    "index": 31,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_31.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_31.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "b3244c6dccdc4c8c1674bbaa530c9f6ce7a9bbb6740bfa943696541048f09d1f"
+  },
+  {
+    "index": 32,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_32.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_32.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      2,
+      31,
+      31
+    ],
+    "sha256": "a79ac4a535d0ca41db4d9c94ee6386226fc8f8639934b6ce052bdfb0f181b0d6"
+  },
+  {
+    "index": 33,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_33.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_33.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      31
+    ],
+    "sha256": "0aeea13450776417e375fb25aa9cb3fecb8f06475c68dd6a7986bfe3cf896788"
+  },
+  {
+    "index": 34,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_34.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_34.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      3,
+      31,
+      31
+    ],
+    "sha256": "c5d62818e1aeb46f148b1958db40975470d5fb4fb3a57c9d825f6bd8010d40c5"
+  },
+  {
+    "index": 35,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_35.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_35.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      31
+    ],
+    "sha256": "dc51b03a19a4bcf244dd7a354257b8957afc59bfe1916878f606eaba34878891"
+  },
+  {
+    "index": 36,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_36.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_36.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      31
+    ],
+    "sha256": "66d7e6b40f9e8cf72597e6d0ef46660b98beb4b2f9e92a0f0ad12c63c9553281"
+  },
+  {
+    "index": 37,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_37.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_37.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      2,
+      31,
+      30
+    ],
+    "sha256": "a48892882f3c27e884fca01e8cd3fd4a258c510b294b6196595150b914c36089"
+  },
+  {
+    "index": 38,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_38.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_38.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      3,
+      29,
+      31
+    ],
+    "sha256": "e4c020a130170b3772c06e2557e647e9720dbfa780acfdba5469ebfcae23b1b1"
+  },
+  {
+    "index": 39,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_39.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_39.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      31
+    ],
+    "sha256": "3b3bcd676c4c1b5c6aaf14f4deaa7abfef823af7fa7a6a2d90153a5f84ba303e"
+  },
+  {
+    "index": 40,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_40.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_40.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "8e0f1b12a0bf1bf401ac21f81b442381325c66d59036ed58f4ab42c88450b954"
+  },
+  {
+    "index": 41,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_41.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_41.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "2f8dff62c80d8e4e818c0b9c9766c3847cc997909c8e0c7c578ee0e40172c22a"
+  },
+  {
+    "index": 42,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_42.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_42.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      3,
+      31,
+      32
+    ],
+    "sha256": "589913b4f0b851f294ffaa2e76ac631a3b85100d948eb6d4cb4f8abe493d95a1"
+  },
+  {
+    "index": 43,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_43.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_43.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "2f2e12b8101aa8a3d82ded86d8ed9a48836af1ab22fd849a538d1088a1d3b9f9"
+  },
+  {
+    "index": 44,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_44.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_44.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      3,
+      31,
+      30
+    ],
+    "sha256": "714863b8bd10a3f641a551c54450a0459a1dd51af50b253646c0f0794e4e6f05"
+  },
+  {
+    "index": 45,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_45.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_45.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "efb7fcf8e0dd1e652bce03d5fd26bf3c34f8d218cd89d90ff6dfb214d813e369"
+  },
+  {
+    "index": 46,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_46.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_46.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "46e356790a861dfc583e981fb5601adbefc22f3f2e96381dd6f1a2cef44d69c2"
+  },
+  {
+    "index": 47,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_47.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_47.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      1,
+      31,
+      31
+    ],
+    "sha256": "c11536edbdb3c778c4ec825994a86ebefe67e83ee4b144c9a03eca5b1bf427e8"
+  },
+  {
+    "index": 48,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_48.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_48.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      2,
+      31,
+      31
+    ],
+    "sha256": "768fa23bac582d0fd8d4f94b2988d49954448020df83c76840ee8001b27ac321"
+  },
+  {
+    "index": 49,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_49.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_49.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "29b4e1627556f2ae2267f78a6395bebcb91c5291026885db34bc6fe0b07e540a"
+  },
+  {
+    "index": 50,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_50.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_50.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "32f45be43f34a944c45528d4e1042869a03e4f7a869f6ab794311e10bfdc4218"
+  },
+  {
+    "index": 51,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_51.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_51.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      2,
+      31,
+      32
+    ],
+    "sha256": "10bb32cea2f1015b165d3a565d97fc3304eeb5a132f68df9b8f97150640c44fe"
+  },
+  {
+    "index": 52,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_52.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_52.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      32,
+      31
+    ],
+    "sha256": "b128721dfe7cbe102d3bd1fe4afd7deb2884d8f2cf57af3738a6c5b637a01847"
+  },
+  {
+    "index": 53,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_53.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_53.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "4260f3a2e25561b4af359a8c83970a1b6250a2292769c15ea444f6d6afeb69ab"
+  },
+  {
+    "index": 54,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_54.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_54.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      2,
+      31,
+      31
+    ],
+    "sha256": "67fbe5bfc706b0da68d27f7c85671c9d7c8ba286a5fd8d7f6ca777f04a1cbc20"
+  },
+  {
+    "index": 55,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_55.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_55.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "25f9e395ea20e2fc578a93891ca86d44d4037b74ff13b492e5d28dbd5b14022d"
+  },
+  {
+    "index": 56,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_56.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_56.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "db9d3a614a75599cedee62d744fd79b6a8bfca0128ff382b6b5b77d3804e43a3"
+  },
+  {
+    "index": 57,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_57.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_57.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      2,
+      1,
+      31,
+      31
+    ],
+    "sha256": "6d8d5c7bbafa7fa0af234cacafcbacd26932aa1d2f6d5d6076c04aa85d51babb"
+  },
+  {
+    "index": 58,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_58.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_58.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      4,
+      4,
+      28,
+      28
+    ],
+    "sha256": "0b93d9d79d9c44877536fea1827b5d40b35d012887c305a3a3a80bbc9674fe06"
+  },
+  {
+    "index": 59,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_59.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_59.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "924305a137f902977b924375f6e8b1bb070cf70ce94bed83bc0e0b4a4216c70f"
+  },
+  {
+    "index": 60,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_60.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_60.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      4,
+      4,
+      31,
+      31
+    ],
+    "sha256": "4acde76e44267340aea495696531c8768696b7b588bd414622e71674e97e97e0"
+  },
+  {
+    "index": 61,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_61.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_61.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "eb1f685bcb99dd6c999a1ba1064c339db9316a7aa2310072249d9f8694ba0801"
+  },
+  {
+    "index": 62,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_62.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_62.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      1,
+      1,
+      31,
+      32
+    ],
+    "sha256": "a17357c039deac490abe73e9f45e539ab36b1f013bd9bd5da62f19dbf96492ae"
+  },
+  {
+    "index": 63,
+    "file": "C:\\GitRepos\\kruxett\\otcv8-rookhaven\\assets\\items\\ashmarked\\concepts\\refinement\\source-frames\\frame_63.png",
+    "url": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_63.png",
+    "size": [
+      32,
+      32
+    ],
+    "alphaValues": [
+      0,
+      255
+    ],
+    "bbox": [
+      0,
+      1,
+      31,
+      32
+    ],
+    "sha256": "265d94c8c03c2c7ad7720c59537976792a774bee0e4aaabc1c481f92d63d53a4"
+  }
+]

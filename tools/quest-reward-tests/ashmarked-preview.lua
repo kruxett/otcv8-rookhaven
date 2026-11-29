@@ -1,0 +1,31 @@
+-- Native rendering of captured server offers, isolated QA client only.
+scheduleEvent(function()
+  assert(LOCAL_PASSIVES_TEST and Services.updater=='','QA profile required')
+  EnterGame.hide()
+  g_game.setClientVersion(860)
+  g_game.setProtocolVersion(860)
+  assert(g_things.loadDat('/things/860/Tibia'))
+  assert(g_sprites.loadSpr('/things/860/Tibia'))
+  g_window.resize({width=800,height=640})
+  local offers=json.decode([==[__OFFERS__]==])
+  local index=1
+  local function nextOffer()
+    local offer=offers[index]
+    if not offer then print('ASHMARKED_UI_NATIVE_OK');g_app.exit();return end
+    ProtocolGame.onExtendedOpcode({},106,json.encode(offer))
+    local w=rootWidget:recursiveGetChildById('questRewardWindow');assert(w,'reward window')
+    assert(w:getText()==offer.title)
+    local first,second=w:getChildById('choice1'),w:getChildById('choice2')
+    assert(first:getChildById('icon'):getItemId()==offer.choices[1].clientId)
+    assert(second:getChildById('icon'):getItemId()==offer.choices[2].clientId)
+    modules.game_questreward.selectChoice(offer.choices[1].key)
+    modules.game_questreward.selectChoice(offer.choices[2].key)
+    assert(first:getChildById('title'):getText()==offer.choices[1].name)
+    assert(second:getChildById('title'):getText()=='> '..offer.choices[2].name)
+    scheduleEvent(function()
+      g_app.doScreenshot('/ashmarked-choice-'..index..'.png')
+      modules.game_questreward.cancel();index=index+1;scheduleEvent(nextOffer,400)
+    end,800)
+  end
+  nextOffer()
+end,1000)

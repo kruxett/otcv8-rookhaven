@@ -1,0 +1,14 @@
+{
+  "objectId": "dcf937d9-738b-43d4-b96c-e1e7acbfafc9",
+  "frameUrlTemplate": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/9d4453a2-4f80-49cc-9967-19fb06cfe328/dcf937d9-738b-43d4-b96c-e1e7acbfafc9/rotations/frame_{}.png",
+  "exports": [
+    {
+      "file": "sheet-00.png",
+      "url": "https://api.pixellab.ai/mcp/pixel-tools/266254d9-94e6-4a70-a109-5c6db3a59a00/image.png"
+    },
+    {
+      "file": "sheet-32.png",
+      "url": "https://api.pixellab.ai/mcp/pixel-tools/3388d14f-0f8c-42bc-bf4f-72acb2f90e29/image.png"
+    }
+  ]
+}
