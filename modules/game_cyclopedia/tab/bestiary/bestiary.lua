@@ -450,22 +450,12 @@ function Cyclopedia.SetBestiaryProgress(fit, firstBar, secondBar, thirdBar, kill
         isVisible = isVisible and width > 0
         bar:setVisible(isVisible)
         if isVisible then
-            -- Use fill image only when bestiary is completed, otherwise use orange progress bar
-            if isCompleted then
-                bar:setImageRect({
-                    height = 12,
-                    x = 0,
-                    y = 0,
-                    width = width
-                })
-                bar:setImageSource("/game_cyclopedia/images/bestiary/fill")
-            else
-                -- For orange progress bar, set the widget width and use image as background
-                bar:setWidth(width)
-                bar:setImageSource("/game_cyclopedia/images/bestiary/progressbar-orange-small")
-                -- Clear any image rect to use the full image as background
-                bar:setImageRect({})
-            end
+            bar:setImageSource(isCompleted and "/game_cyclopedia/images/bestiary/fill"
+                or "/game_cyclopedia/images/bestiary/progressbar-orange-small")
+            -- Both states need a drawable image rectangle. Also reset the widget
+            -- width after loading the texture, including completed -> active refreshes.
+            bar:setWidth(width)
+            bar:setImageRect({x = 0, y = 0, width = width, height = 12})
         end
     end
 
@@ -1738,19 +1728,26 @@ function Cyclopedia.onParseTaskTracker(data)
             })
         end
         widget.label:setText(taskName:len() > 18 and taskName:sub(1, 15) .. "..." or taskName)
+        -- Reserve room for progress, including decimal party credit and Completed.
+        -- The full task name remains available in the row tooltip.
+        widget.label:setTextHorizontalAutoResize(false)
+        widget.label:setTextAlign(AlignLeft)
+        widget.label:addAnchor(AnchorRight, "kills", AnchorLeft)
+        widget.label:setMarginRight(4)
+        local progressText = progress % 1 == 0 and string.format("%d", progress) or string.format("%.1f", progress)
         if completed then
             widget.kills:setText("Completed")
             widget.kills:setColor("#7BD77A")
         else
-            widget.kills:setText(progress .. "/" .. required)
+            widget.kills:setText(progressText .. "/" .. required)
             widget.kills:setColor("#ffffff")
         end
 
         local creaturesBlock = buildTaskCreaturesTooltipLines(creatures, creatureName)
         if completed then
-            widget:setTooltip(string.format("%s\nStatus: Completed (turn in reward)\nCreatures:\n%s\nProgress: %d/%d", taskName, creaturesBlock, progress, required))
+            widget:setTooltip(string.format("%s\nStatus: Completed (turn in reward)\nCreatures:\n%s\nProgress: %s/%d", taskName, creaturesBlock, progressText, required))
         else
-            widget:setTooltip(string.format("%s\nCreatures:\n%s\nProgress: %d/%d", taskName, creaturesBlock, progress, required))
+            widget:setTooltip(string.format("%s\nCreatures:\n%s\nProgress: %s/%d", taskName, creaturesBlock, progressText, required))
         end
 
         Cyclopedia.SetBestiaryProgress(54, widget.killsBar2, widget.ProgressBack33, widget.ProgressBack55,

@@ -78,7 +78,7 @@ local function resetState()
     pending = nil, pendingRequest = nil, openRequested = false, runtime = {}, mode = 'test',
     initialTreeScroll = true,
     respecCost = nil, respecCount = 0, classLocked = false, classId = nil,
-    classCatalog = {}, classHint = 'Visit The Nameless to choose your class.' }
+    canChooseClass = false, classCatalog = {}, classHint = 'Visit The Nameless to choose your class.' }
   retiredSessions, retiredSessionOrder = {}, {}
 end
 
@@ -128,7 +128,7 @@ local function removeReopenButton()
 end
 
 local function updateReopenButton()
-  local available = state.ready and state.active and isPermanent() and state.tree ~= nil
+  local available = state.ready and (state.canChooseClass or (state.active and isPermanent() and state.tree ~= nil))
   if not available then
     removeReopenButton()
     return
@@ -141,7 +141,8 @@ local function updateReopenButton()
   end
   if reopenButton then
     reopenButton:setOn(window ~= nil and window:isVisible())
-    reopenButton:setTooltip((state.tree.name or 'Class') .. ' - passive talents')
+    reopenButton:setTooltip(state.canChooseClass and 'Passive talents - choose your class' or
+      ((state.tree and state.tree.name or 'Class') .. ' - passive talents'))
   end
 end
 
@@ -1448,6 +1449,7 @@ local function handleMessage(data)
     if LOCAL_PASSIVES_TEST ~= true and (data.capable ~= true or data.schemaVersion ~= 2 or
       data.catalogVersion ~= 2 or data.nodeCount ~= 29) then return false end
     state.ready = true
+    state.canChooseClass = data.canChooseClass == true
     if type(data.classId) == 'string' and (#data.classId == 0 or treeCaps[data.classId]) then state.classId = data.classId end
     if type(data.classHint) == 'string' and #data.classHint <= 160 then state.classHint = data.classHint end
     if type(data.classCatalog) == 'table' and #data.classCatalog <= 6 then
