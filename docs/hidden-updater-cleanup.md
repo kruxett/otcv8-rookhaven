@@ -97,3 +97,9 @@ Release evidence is under the primary client checkout's
 client-export-validation.json, archive-delta.json, status-job.json,
 job-receipts.json, final-remote-verification.json, public-updater-check.json,
 private-desktop-launch.json and updater-tests/run-01/result.json.
+
+Startup log readback still contains the pre-existing database error in expired
+character cleanup (`houses` trigger/table conflict). It was confirmed in the
+previous05:00 server startup log as well; this client-only release neither
+introduces nor fixes it. Current stderr is empty and the deployment is SUCCEEDED.
+Evidence: startup-log-summary.json and preexisting-startup-warning.json.
