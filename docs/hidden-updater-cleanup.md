@@ -45,10 +45,55 @@ Tested source SHA256:
 Built executable SHA256:
 `ccd9eb9e468634b0b72b87774e0d2ad8c0639c8a15532412974948b894895603`.
 
-## Delivery state
+## Published DEV10114 — 30 November 2026
 
-Implemented and tested on `codex/hidden-updater-cleanup`, based on the DEV10113
-client release. Mirrored into the primary working copy after checking that the
-affected source was unchanged. No client version bump, updater publication,
-server pin change or deployment. The fix takes effect in the next matching
-protected client release. Full HTTP updater/restart was not repeated here.
+Published at Marcus's request. Client code/version commit `b638495b` includes
+fix `af5ae2ef`; matching server pins are commit
+`a738050b80ec248f3a15c809f9fad27986b6b7e7`. These remain separate codex branches.
+
+- Full static native Release build, encrypted packaging and native resource
+  verification passed. All 25,188 cached build inputs were checked before the
+  delta; only resourcemanager.cpp and init.lua changed semantically.
+- 717 selected resource/source comparisons passed. Three questreward source
+  files required the previous package's CRLF convention for exact comparison;
+  their LF-normalized contents are identical to the committed source. The
+  temporary working-copy line endings were restored after validation.
+- Comparing complete encrypted archives against published10113 found exactly
+  one changed entry, init.luac. No gameplay/resource or dependency DLL changes.
+- Coordinated short/auto deployment
+  `dad2a05b-e1c9-40bd-ac63-808de1206390` reached SUCCEEDED. Old PID5148 exited with
+  the matching successful native save receipt (no errors), database backup was
+  verified, and client cutover receipt is VERIFIED. New PID5928 owns7173/7174
+  and passed the required60-second stable period. Native server binary reused.
+- Fresh readback verified all six publication artifacts, unchanged runtime
+  config, deployment engine, map/items/quest definitions, database schema39 and
+  PROD artifacts/manifest. Client integrity enforcement remains enabled.
+- Public HTTP API offers10114 to10113 and reports10114 up to date. Downloaded
+  EXE/data bytes match the verified package.
+- Real retail10113 client performed the actual public HTTP update to10114,
+  exited normally (code0), and started the matching replacement client. The
+  replacement stayed stable, and versioned EXE/bridge/CMD helper disappeared
+  through native cleanup; no manual deletion or injected Lua was used.
+- That native test ran on a separate Windows desktop without SwitchDesktop,
+  mouse or keyboard input. The user's input desktop remained Default. Both
+  existing client profile trees were restored with matching byte/ACL fingerprints;
+  no test clients remain. Native test PASS_REAL_UPDATER10113_TO10114.
+- Initial background wrapper attempts stopped before profile mutation because
+  Windows PowerShell inherited an incompatible PSModulePath. Explicit built-in
+  module discovery corrected the harness; production code was unchanged.
+
+Published EXE SHA256:
+`9e322e616d0fb783a4b7c3bbc8ff69c1ffa69d10d5f5209968248a87ab391164`.
+Published data.zip SHA256:
+`2e835900e384ab26e04f927f01ba8d0b145a0cc2f79d80c3abbbdc31e2ece5e2`.
+
+The no-console property is established by the focused native probe above;
+no foreground visual inspection was performed. Gameplay/login and passive
+suites were not repeated: this release changes only updater process creation
+and version/pins. Existing unrelated working changes were not published.
+
+Release evidence is under the primary client checkout's
+`out/updater-cleanup-dev10114-20261130/`: build-receipt.json,
+client-export-validation.json, archive-delta.json, status-job.json,
+job-receipts.json, final-remote-verification.json, public-updater-check.json,
+private-desktop-launch.json and updater-tests/run-01/result.json.
