@@ -39,6 +39,9 @@
 
 #if !(defined(ANDROID) || defined(FREE_VERSION))
 #include <boost/process/v1.hpp>
+#if defined(WIN32)
+#include <boost/process/v1/windows.hpp>
+#endif
 #endif
 #include <locale>
 #include <zlib.h>
@@ -138,7 +141,10 @@ bool ResourceManager::launchCorrect(const std::string& product, const std::strin
             "ping 127.0.0.1 -n 2 >nul"
             ")";
         // CMD syntax needs its raw command line, not Boost's argv quoting.
+        // Detaching only releases our process handle; prevent a console window
+        // from being created for this background cleanup process as well.
         boost::process::v1::child deleter(boost::process::v1::cmd = "cmd.exe /C " + cmd,
+                                        boost::process::v1::windows::create_no_window,
                                         boost::process::v1::start_dir = dir.string());
         deleter.detach();
     };
