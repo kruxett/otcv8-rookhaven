@@ -37,8 +37,9 @@ ReportInbox < MainWindow
 
   VerticalScrollBar
     id: bar
-    anchors.top: items.top
-    anchors.bottom: items.bottom
+    anchors.top: heading.bottom
+    anchors.bottom: hint.top
+    margin-bottom: 4
     anchors.right: parent.right
     step: 20
 
