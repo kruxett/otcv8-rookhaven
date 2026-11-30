@@ -1,8 +1,8 @@
 # Player command UI migration — 30 November 2026
 
-Implemented locally on client `codex/player-command-ui` and server
-`codex/player-command-cleanup`. Not pushed or deployed. Release the client and
-server together, with fresh client version/integrity pins, after approval.
+Published together as DEV10115 from client `codex/player-command-ui` and server
+`codex/player-command-cleanup`. See [release verification](dev10115-player-command-ui.md)
+for the exact runtime commits, client pins, updater test and limitations.
 The existing player-command cleanup remains part of the server branch.
 
 ## Passive talents and class choice
@@ -88,9 +88,9 @@ contains the old-renderer negative control. Earlier attempts are retained.
 Reusable tests: server `tools/tests/task-tracker.lua <client-checkout>` and
 client `tools/tests/task-tracker-native.lua` (private-desktop QA fixture).
 
-These fixes are local, not pushed or deployed. Real online party hunting and
-DEV updater verification have not been run for this patch. No broad passive
-suite is selected: this change affects tracker serialization and rendering.
+These fixes were subsequently published as DEV10115 with a real native updater
+test; see the release report above. Real online party hunting was not run. No
+broad passive suite is selected: this change affects tracker serialization and rendering.
 
 ## Earlier player-command UI verification
 
