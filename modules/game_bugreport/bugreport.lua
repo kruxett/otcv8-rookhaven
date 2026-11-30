@@ -58,10 +58,15 @@ end
 function show(target)
   if not g_game.isOnline() then return end
   if draft then
-    if not draft.capturing then showForm() end
+    if draft.sending then
+      modules.game_textmessage.displayGameMessage('Your report is pending.')
+    elseif not draft.capturing then
+      showForm()
+    end
     return
   end
-  draft = {id = g_crypt.genUUID():gsub('-', ''), capturing = true}
+  draft = {id = g_crypt.genUUID():gsub('-', ''), capturing = true,
+    character=g_game.getCharacterName(), world=g_game.getWorldName()}
   window.kind:setCurrentOptionByData(target and 'player' or 'bug')
   visibility()
   window.subject:setText(target or '')
@@ -85,6 +90,23 @@ local function failed(message)
   draft.sending = false
   edit(true)
   status(message)
+  modules.game_textmessage.displayGameMessage('Report not confirmed. Open Report to retry.')
+end
+
+local function onGameEnd()
+  if not draft or not (draft.sending or draft.submitted) then return discard() end
+  removeEvent(timeout)
+  removeEvent(nextChunk)
+  draft.sending = false
+  window:hide()
+end
+
+local function onGameStart()
+  if not draft then return end
+  if draft.character ~= g_game.getCharacterName() or draft.world ~= g_game.getWorldName() then
+    return discard()
+  end
+  failed('Connection interrupted. Press Send to retry.')
 end
 
 local function armTimeout()
@@ -105,8 +127,10 @@ function submit()
   local image = window.attach:isChecked() and draft.image or ''
   draft.payload = image
   draft.sending = true
+  draft.submitted = true
   edit(false)
-  status('Sending report...')
+  window:hide()
+  modules.game_interface.getRootPanel():focus()
   armTimeout()
   send({action='begin', kind=window.kind:getCurrentOption().data, subject=subject, details=details,
     size=#image, build=tostring(APP_VERSION), renderer=g_graphics.getRenderer():sub(1,96),
@@ -120,7 +144,6 @@ local function onReply(_, _, raw)
     local receipt = r.receipt
     discard()
     modules.game_textmessage.displayGameMessage('Report received. Reference: ' .. receipt)
-    displayInfoBox('Report received', 'Your report has been queued for TaskWarden.\nReference: ' .. receipt)
   elseif r.state == 'error' then
     failed(r.message)
   elseif r.state == 'next' and type(r.offset) == 'number' and r.offset >= 0 and r.offset <= #draft.payload then
@@ -130,7 +153,6 @@ local function onReply(_, _, raw)
     if offset == #draft.payload then
       send({action='finish'})
     else
-      status(string.format('Sending screenshot... %d%%', math.floor(100 * offset / #draft.payload)))
       nextChunk = scheduleEvent(function()
         if draft and draft.sending then
           send({action='chunk', offset=offset, data=draft.payload:sub(offset + 1, offset + CHUNK)})
@@ -159,11 +181,11 @@ function init()
     '/images/icons/show_gui_help_grey', show, false, 20)
   ProtocolGame.registerExtendedOpcode(OPCODE, onReply)
   connect(g_app, {onReportImage=imageReady})
-  connect(g_game, {onGameEnd=discard})
+  connect(g_game, {onGameEnd=onGameEnd, onGameStart=onGameStart})
 end
 
 function terminate()
-  disconnect(g_game, {onGameEnd=discard})
+  disconnect(g_game, {onGameEnd=onGameEnd, onGameStart=onGameStart})
   disconnect(g_app, {onReportImage=imageReady})
   ProtocolGame.unregisterExtendedOpcode(OPCODE)
   discard()
