@@ -481,6 +481,8 @@ function Cyclopedia.onExtendedOpcode(protocol, opcode, buffer)
         Cyclopedia.parseAndLoadCombatStats(data)
     elseif action == "character.recentKills" then
         Cyclopedia.parseAndLoadRecentKills(data)
+    elseif action == "character.killStatus" then
+        Cyclopedia.parseAndLoadKillStatus(data)
     elseif action == "character.itemSummary" then
         Cyclopedia.parseAndLoadItemSummary(data)
     elseif action == "character.appearances" then
@@ -1095,7 +1097,16 @@ function Cyclopedia.parseAndLoadRecentDeaths(data)
     Cyclopedia.loadCharacterRecentDeaths(deaths)
 end
 
--- Currently returns empty (no PvP kill tracking)
+-- Independent of the paged PvP history; the server owns the current penalty timer.
+function Cyclopedia.parseAndLoadKillStatus(data)
+    if not Cyclopedia.loadCharacterKillStatus then return end
+    local kills, remaining = tostring(data or ''):match('^(%d+),(%d+)$')
+    kills, remaining = tonumber(kills), tonumber(remaining)
+    if not kills or not remaining or kills > 2147483647 or remaining > 2147483647 then return end
+    Cyclopedia.loadCharacterKillStatus(kills, remaining)
+end
+
+-- Recent PvP history is separate from the current unjustified-kill count.
 function Cyclopedia.parseAndLoadRecentKills(data)
     if not Cyclopedia.loadCharacterRecentKills then return end
     local kills = {}

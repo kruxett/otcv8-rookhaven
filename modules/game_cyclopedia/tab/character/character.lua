@@ -43,6 +43,7 @@ local function shouldRefreshCharacterStatsLive()
         or selected == "OffenceStats"
         or selected == "DeffenceStats"
         or selected == "MiscStats"
+        or selected == "RecentKills"
 end
 
 local function refreshSelectedCharacterStatsNow()
@@ -53,6 +54,8 @@ local function refreshSelectedCharacterStatsNow()
     local selected = UI.selectedOption
     if selected == "InfoBase" then
         Cyclopedia.sendCyclopediaRequest("character.baseInfo", "")
+    elseif selected == "RecentKills" then
+        Cyclopedia.sendCyclopediaRequest("character.killStatus", "")
     elseif selected == "PassiveStats" then
         Cyclopedia.sendCyclopediaRequest("character.combatStats", "")
     elseif selected == "CharacterStats" then
@@ -726,7 +729,21 @@ function Cyclopedia.achievementSort(option)
     Cyclopedia.Character.Achievements.lastSort = option
 end
 
+function Cyclopedia.loadCharacterKillStatus(kills, remaining)
+    if not UI or not UI.RecentKills then return end
+    UI.RecentKills.UnjustifiedCount:setText('Unjustified kills: ' .. kills)
+    if kills == 0 then
+        UI.RecentKills.KillReduction:setText('No unjustified kills to clear.')
+    else
+        local hours = math.floor(remaining / 3600)
+        local minutes = math.floor((remaining % 3600) / 60)
+        local seconds = remaining % 60
+        UI.RecentKills.KillReduction:setText(string.format('Next reduction: %dh %02dm %02ds', hours, minutes, seconds))
+    end
+end
+
 function Cyclopedia.loadCharacterRecentKills(data)
+    if not UI or not UI.RecentKills then return end
     UI.RecentKills.ListBase.List:destroyChildren()
 
     if not table.empty(data) then
@@ -2253,6 +2270,9 @@ function Cyclopedia.configureCharacterCategories()
                     elseif subWidget.open == "RecentDeaths" then
                         g_game.requestCharacterInfo(0, CyclopediaCharacterInfoTypes.RecentDeaths, 23, 1)
                     elseif subWidget.open == "RecentKills" then
+                        UI.RecentKills.UnjustifiedCount:setText("Unjustified kills: loading...")
+                        UI.RecentKills.KillReduction:setText("Waiting for server status.")
+                        Cyclopedia.sendCyclopediaRequest("character.killStatus", "")
                         g_game.requestCharacterInfo(0, CyclopediaCharacterInfoTypes.RecentPVPKills, 23, 1)
                     end
 

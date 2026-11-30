@@ -1172,10 +1172,27 @@ UIWidget
     anchors.right: parent.right
     margin-left: 10
     visible: false
+    Label
+      id: UnjustifiedCount
+      text: Unjustified kills: loading...
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 16
+      color: #C0C0C0
+    Label
+      id: KillReduction
+      text: Waiting for server status.
+      anchors.top: UnjustifiedCount.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 16
+      color: #C0C0C0
     BorderBox
       id: ListBase
-      size: 494 380
-      anchors.top: parent.top
+      size: 494 340
+      margin-top: 8
+      anchors.top: KillReduction.bottom
       anchors.left: parent.left
       UIWidget
         height: 16
