@@ -12,7 +12,7 @@
     32,
     32
   ],
-  "status": "Awaiting user approval; no import",
+  "status": "Candidate08 approved by Marcus and imported as SID12878/CID11915",
   "candidates": [
     {
       "index": 0,
@@ -912,5 +912,5 @@
     }
   ],
   "proposedCandidate": 8,
-  "nativePreview": "Client UIImage rendering of PNG, not an imported/equipped item; isolated private desktop, exit0, original QA profile restored"
+  "nativePreview": "native-preview.png: actual UIItem render from final DAT/SPR; screenshot crop0,90 to620,480; isolated client, not live login"
 }
