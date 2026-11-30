@@ -27,11 +27,10 @@ Its ordinary Spellbook drop remains500/100000. Ordinary rarity rules apply.
 payloads,12326 DAT records and12778 OTB records. Original files are backed up in
 this checkout's `out/geomancer-spellbook-20261130/originals/`.
 
-Status: implemented and locally tested, not published. These DAT/SPR files must
-ship with the paired server OTB/XML and a newly built protected client package.
-Current live client pins/checksums/version are intentionally not overwritten by
-local QA. Follow the normal paired release and final-package checksum procedure
-before DEV installation; do not deploy only the server half.
+Published with the paired server OTB/XML and protected DEV10116 client on
+2026-11-30. The coordinated release verified matching final-package checksums,
+RH2 pins, server startup and a real 10115-to-10116 updater restart. See
+[the release report](../../../docs/dev10116-geomancer-ranger-loot.md).
 
 Native server evidence is in the primary client's
 `out/caster-offhand-20261130/integration-04/`:49 item/equip/loot checks, ordinary
