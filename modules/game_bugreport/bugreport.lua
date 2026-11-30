@@ -2,9 +2,14 @@ local OPCODE = 119
 local CHUNK = 4000
 local window, button, draft, captureTimer, timeout, nextChunk
 local categories = {
-  {'Bug - tester forum', 'bug'}, {'Bug - private', 'private_bug'},
+  {'Bug', 'private_bug'},
   {'Suspected bot', 'bot'}, {'Player conduct', 'player'}, {'Other - private', 'other'}
 }
+local dev = UPDATER_CHANNEL == 'dev'
+if dev then
+  categories[1][1] = 'Bug - private'
+  table.insert(categories, 1, {'Bug - tester forum', 'bug'})
+end
 
 local function status(text)
   window.status:setText(text)
@@ -67,7 +72,7 @@ function show(target)
   end
   draft = {id = g_crypt.genUUID():gsub('-', ''), capturing = true,
     character=g_game.getCharacterName(), world=g_game.getWorldName()}
-  window.kind:setCurrentOptionByData(target and 'player' or 'bug')
+  window.kind:setCurrentOptionByData(target and 'player' or (dev and 'bug' or 'private_bug'))
   visibility()
   window.subject:setText(target or '')
   window.details:setText('')
