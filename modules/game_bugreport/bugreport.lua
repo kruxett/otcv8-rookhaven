@@ -5,12 +5,6 @@ local categories = {
   {'Bug', 'private_bug'},
   {'Suspected bot', 'bot'}, {'Player conduct', 'player'}, {'Other - private', 'other'}
 }
-local dev = UPDATER_CHANNEL == 'dev'
-if dev then
-  categories[1][1] = 'Bug - private'
-  table.insert(categories, 1, {'Bug - tester forum', 'bug'})
-end
-
 local function status(text)
   window.status:setText(text)
 end
@@ -54,12 +48,6 @@ local function imageReady(id, image)
   showForm()
 end
 
-local function visibility()
-  local option = window.kind:getCurrentOption()
-  window.audience:setText(option and option.data == 'bug' and
-    'Visible to DEV testers and staff.' or 'Private. Only authorized staff can read this report.')
-end
-
 function show(target)
   if not g_game.isOnline() then return end
   if draft then
@@ -72,8 +60,7 @@ function show(target)
   end
   draft = {id = g_crypt.genUUID():gsub('-', ''), capturing = true,
     character=g_game.getCharacterName(), world=g_game.getWorldName()}
-  window.kind:setCurrentOptionByData(target and 'player' or (dev and 'bug' or 'private_bug'))
-  visibility()
+  window.kind:setCurrentOptionByData(target and 'player' or 'private_bug')
   window.subject:setText(target or '')
   window.details:setText('')
   window.attach:setChecked(false)
@@ -172,7 +159,7 @@ function init()
   window = g_ui.createWidget('BugReportWindow', rootWidget)
   window:hide()
   for _, entry in ipairs(categories) do window.kind:addOption(entry[1], entry[2]) end
-  window.kind.onOptionChange = visibility
+  window.audience:setText('Private. Only authorized staff can read this report.')
   window.subject:setMaxLength(80)
   window.details:setMaxLength(1200)
   window.attach.onCheckChange = function(_, checked)
