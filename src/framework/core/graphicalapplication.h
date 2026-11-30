@@ -58,6 +58,7 @@ public:
     }
 
     void doScreenshot(std::string file);
+    void captureReportImage(const std::string& draft);
     void scaleUp();
     void scaleDown();
     void scale(float value);

@@ -36,6 +36,8 @@
 #include <framework/graphics/fontmanager.h>
 #include <framework/graphics/atlas.h>
 #include <framework/graphics/image.h>
+#include <framework/graphics/apngloader.h>
+#include <framework/util/crypt.h>
 #include <framework/graphics/textrender.h>
 #include <framework/graphics/shadermanager.h>
 #include <framework/input/mouse.h>
@@ -443,6 +445,49 @@ void GraphicalApplication::doScreenshot(std::string file)
         } catch (stdext::exception& e) {
             g_logger.error(std::string("Can't do screenshot: ") + e.what());
         }
+    });
+}
+
+void GraphicalApplication::captureReportImage(const std::string& draft)
+{
+    if (g_mainThreadId != std::this_thread::get_id()) {
+        g_graphicsDispatcher.addEvent([this, draft] { captureReportImage(draft); });
+        return;
+    }
+    const auto viewport = g_graphics.getViewportSize();
+    const int w = viewport.width(), h = viewport.height();
+    if (w < 1 || h < 1 || static_cast<int64_t>(w) * h > 32 * 1024 * 1024) {
+        g_dispatcher.addEvent([draft] { g_lua.callGlobalField("g_app", "onReportImage", draft, std::string()); });
+        return;
+    }
+    auto pixels = std::make_shared<std::vector<uint8_t>>(static_cast<size_t>(w) * h * 4);
+    glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, pixels->data());
+    g_asyncDispatcher.dispatch([pixels, w, h, draft] {
+        const double scale = std::min({1.0, 1280.0 / w, 800.0 / h});
+        int width = std::max(1, static_cast<int>(w * scale));
+        int height = std::max(1, static_cast<int>(h * scale));
+        std::string encoded;
+        // Bound both the evidence size and transfer time on the game connection.
+        while (encoded.empty()) {
+            std::vector<uint8_t> rgba(static_cast<size_t>(width) * height * 4);
+            for (int y = 0; y < height; ++y) {
+                for (int x = 0; x < width; ++x) {
+                    const size_t src = (static_cast<size_t>(h - 1 - y * h / height) * w + x * w / width) * 4;
+                    std::copy_n(pixels->data() + src, 4, rgba.data() + (y * width + x) * 4);
+                }
+            }
+            std::stringstream png;
+            save_png(png, width, height, 4, rgba.data());
+            const auto bytes = png.str();
+            if (bytes.empty()) break;
+            if (bytes.size() <= 768 * 1024) {
+                encoded = g_crypt.base64Encode(bytes);
+                break;
+            }
+            width = std::max(1, width * 3 / 4);
+            height = std::max(1, height * 3 / 4);
+        }
+        g_dispatcher.addEvent([draft, encoded] { g_lua.callGlobalField("g_app", "onReportImage", draft, encoded); });
     });
 }
 

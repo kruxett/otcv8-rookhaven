@@ -788,6 +788,10 @@ function createThingMenu(menuPosition, lookThing, useThing, creatureThing)
       end
     end
 
+    if creatureThing:isPlayer() and creatureThing ~= localPlayer and modules.game_bugreport then
+      local reportName = creatureThing:getName()
+      menu:addOption(tr('Report player'), function() modules.game_bugreport.show(reportName) end)
+    end
     if modules.game_ruleviolation.hasWindowAccess() and creatureThing:isPlayer() then
       menu:addSeparator()
       menu:addOption(tr('Rule Violation'), function() modules.game_ruleviolation.show(creatureThing:getName()) end)

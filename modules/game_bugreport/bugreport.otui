@@ -1,39 +1,92 @@
 BugReportWindow < MainWindow
-  !text: tr('Report Bug')
-  size: 280 250
-  @onEscape: self:hide()
+  text: Report an issue
+  size: 426 411
 
   Label
-    id: bugLabel
-    !text: tr('Please use this dialog to only report bugs. Do not report rule violations here!')
-    text-wrap: true
-    text-auto-resize: true
+    id: kindLabel
+    text: Report type
     anchors.top: parent.top
     anchors.left: parent.left
+
+  ComboBox
+    id: kind
+    width: 194
+    anchors.top: parent.top
     anchors.right: parent.right
 
-  MultilineTextEdit
-    id: bugTextEdit
-    anchors.top: bugLabel.bottom
+  Label
+    id: audience
+    anchors.left: parent.left
+    anchors.top: kind.bottom
+    margin-top: 6
+    text-auto-resize: true
+
+  Label
+    id: subjectLabel
+    text: Subject or player name
+    anchors.left: parent.left
+    anchors.top: audience.bottom
+    margin-top: 8
+
+  TextEdit
+    id: subject
     anchors.left: parent.left
     anchors.right: parent.right
-    anchors.bottom: sendButton.top
-    margin-top: 4
-    margin-bottom: 8
+    anchors.top: subjectLabel.bottom
+    margin-top: 3
 
-  Button
-    id: sendButton
-    !text: tr('Send')
-    anchors.bottom: cancelButton.bottom
-    anchors.right: cancelButton.left
-    margin-right: 10
-    width: 80
-    &onClick: doReport
+  Label
+    id: detailLabel
+    text: What happened? Include any steps that help us see it.
+    anchors.left: parent.left
+    anchors.top: subject.bottom
+    margin-top: 7
+
+  MultilineTextEdit
+    id: details
+    height: 75
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.top: detailLabel.bottom
+    margin-top: 3
+
+  CheckBox
+    id: attach
+    text: Include this game window (visible chat and interface)
+    width: 360
+    anchors.left: parent.left
+    anchors.top: details.bottom
+    margin-top: 8
+
+  UIWidget
+    id: preview
+    anchors.top: attach.bottom
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: 5
+    size: 245 91
+    image-fixed-ratio: true
+    image-smooth: true
+    phantom: true
+
+  Label
+    id: status
+    anchors.bottom: sendButton.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-bottom: 6
+    height: 26
+    text-wrap: true
 
   Button
     id: cancelButton
-    !text: tr('Cancel')
+    text: Cancel
+    width: 72
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: sendButton
+    text: Send report
+    width: 94
     anchors.bottom: parent.bottom
     anchors.right: parent.right
-    width: 80
-    @onClick: self:getParent():hide()
