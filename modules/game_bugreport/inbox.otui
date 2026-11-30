@@ -1,0 +1,97 @@
+ReportMessage < Label
+  text-wrap: true
+  text-align: topLeft
+  text-vertical-auto-resize: true
+  margin-bottom: 6
+
+ReportRow < Button
+  height: 29
+  text-align: left
+  padding-left: 7
+
+ReportInbox < MainWindow
+  text: My reports
+  size: 454 392
+
+  Label
+    id: heading
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    text-wrap: true
+    height: 32
+
+  ScrollablePanel
+    id: items
+    anchors.left: parent.left
+    anchors.right: bar.left
+    anchors.top: heading.bottom
+    anchors.bottom: hint.top
+    margin-bottom: 4
+    padding: 4
+    background-color: #363636
+    vertical-scrollbar: bar
+    layout:
+      type: verticalBox
+      spacing: 3
+
+  VerticalScrollBar
+    id: bar
+    anchors.top: items.top
+    anchors.bottom: items.bottom
+    anchors.right: parent.right
+    step: 20
+
+  Label
+    id: hint
+    anchors.bottom: replyBox.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 25
+    text-wrap: true
+
+  MultilineTextEdit
+    id: replyBox
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: closeButton.top
+    margin-bottom: 6
+    height: 42
+
+  Button
+    id: closeButton
+    text: Close
+    width: 52
+    anchors.bottom: parent.bottom
+    anchors.left: parent.left
+
+  Button
+    id: newer
+    text: Newer
+    width: 56
+    anchors.bottom: parent.bottom
+    anchors.left: closeButton.right
+    margin-left: 4
+
+  Button
+    id: older
+    text: Older
+    width: 56
+    anchors.bottom: parent.bottom
+    anchors.left: newer.right
+    margin-left: 3
+
+  Button
+    id: reload
+    text: Refresh
+    width: 60
+    anchors.bottom: parent.bottom
+    anchors.left: older.right
+    margin-left: 4
+
+  Button
+    id: primary
+    text: New report
+    width: 89
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom

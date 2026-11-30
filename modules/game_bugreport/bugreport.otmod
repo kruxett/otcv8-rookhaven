@@ -3,7 +3,7 @@ Module
   description: In-game reports and optional screenshot evidence (Ctrl+R)
   author: edubart
   website: https://github.com/edubart/otclient
-  scripts: [ bugreport ]
+  scripts: [ inbox, bugreport ]
   sandboxed: true
   @onLoad: init()
   @onUnload: terminate()

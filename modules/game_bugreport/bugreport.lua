@@ -86,6 +86,7 @@ local function failed(message)
 end
 
 local function onGameEnd()
+  ReportInbox.offline()
   if not draft or not (draft.sending or draft.submitted) then return discard() end
   removeEvent(timeout)
   removeEvent(nextChunk)
@@ -94,6 +95,7 @@ local function onGameEnd()
 end
 
 local function onGameStart()
+  ReportInbox.online()
   if not draft then return end
   if draft.character ~= g_game.getCharacterName() or draft.world ~= g_game.getWorldName() then
     return discard()
@@ -131,6 +133,7 @@ end
 
 local function onReply(_, _, raw)
   local ok, r = pcall(json.decode, raw)
+  if ok and type(r) == "table" and r.view then return ReportInbox.receive(r) end
   if not ok or not draft or not draft.sending or r.id ~= draft.id then return end
   if r.state == 'saved' then
     local receipt = r.receipt
@@ -169,8 +172,9 @@ function init()
   window.cancelButton.onClick = discard
   window.sendButton.onClick = submit
   window.onEscape = discard
-  button = modules.client_topmenu.addRightGameButton('reportButton', 'Report an issue (Ctrl+R)',
-    '/images/icons/show_gui_help_grey', show, false, 20)
+  button = modules.client_topmenu.addRightGameButton('reportButton', 'My reports (Ctrl+R to report an issue)',
+    '/images/icons/show_gui_help_grey', ReportInbox.open, false, 20)
+  ReportInbox.start(button)
   ProtocolGame.registerExtendedOpcode(OPCODE, onReply)
   connect(g_app, {onReportImage=imageReady})
   connect(g_game, {onGameEnd=onGameEnd, onGameStart=onGameStart})
@@ -181,6 +185,7 @@ function terminate()
   disconnect(g_app, {onReportImage=imageReady})
   ProtocolGame.unregisterExtendedOpcode(OPCODE)
   discard()
+  ReportInbox.stop()
   button:destroy()
   window:destroy()
 end
