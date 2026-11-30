@@ -1,0 +1,37 @@
+{
+  "mode": "add",
+  "name": "Geomancer's Spellbook",
+  "server_id": 12878,
+  "client_id": 11915,
+  "sprite_id": 46273,
+  "definition": {
+    "server_id": 12878,
+    "prototype_dat_server_id": 2175,
+    "prototype_otb_server_id": 2175,
+    "article": "a",
+    "name": "Geomancer's Spellbook",
+    "attributes": {
+      "description": "Dwarven earth runes line its worn pages.",
+      "weight": "1800",
+      "defense": "14",
+      "magiclevelpoints": "1",
+      "weaponType": "shield"
+    }
+  },
+  "image_sha256": "9c39fb6dcd6082b80f2bccb982474207a8fe8bc6196d34c0547964edf8adb0d3",
+  "source_files": {
+    "client/data/things/860/Tibia.dat": "0bf3258200537c0d69f9a97572436833d8436363043ddf691702919d4ab3b8a1",
+    "client/data/things/860/Tibia.spr": "3a354421786f4fc37421beb81f881684c0ab741833af7eadeefb75a2e9d8db8c",
+    "server/data/items/items.otb": "84c86a5a0b99e8c13453081bbea1a8e4a30fd44e5b9087f11d5ebc38f50e4254",
+    "server/data/items/items.xml": "c3effb7475dd97ffd6bbd7e878b8cff3e9cedcbc2bdbfced136c8526c8720147"
+  },
+  "files": {
+    "client/data/things/860/Tibia.dat": "d2d9552c130cfbf579a0a74cd03c53ae277074693e863bc258c190027b586b32",
+    "client/data/things/860/Tibia.spr": "21fade233eb00e09d89517c14ffee30798cc44b9614b3c4bc50e1f2e8e7329e4",
+    "server/data/items/items.otb": "868a0eb262bc740430f7d7dabc93bc1ceaa11237b7d0010d9a53bd9eb2db86f7",
+    "server/data/items/items.xml": "fd83731ede4ce50fe8dc186cede1103d3c9de06a0982eb351c4c4571166c8550"
+  },
+  "validated_existing_sprites": 46272,
+  "validated_existing_dat_records": 12326,
+  "validated_existing_otb_records": 12778
+}

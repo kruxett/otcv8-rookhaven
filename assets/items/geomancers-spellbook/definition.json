@@ -1,0 +1,14 @@
+{
+  "server_id": 12878,
+  "prototype_dat_server_id": 2175,
+  "prototype_otb_server_id": 2175,
+  "article": "a",
+  "name": "Geomancer's Spellbook",
+  "attributes": {
+    "description": "Dwarven earth runes line its worn pages.",
+    "weight": "1800",
+    "defense": "14",
+    "magiclevelpoints": "1",
+    "weaponType": "shield"
+  }
+}
