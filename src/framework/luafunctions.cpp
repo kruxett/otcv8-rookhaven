@@ -35,6 +35,9 @@
 #include <framework/graphics/texturemanager.h>
 #include <framework/stdext/net.h>
 #include <framework/platform/platform.h>
+#ifdef __EMSCRIPTEN__
+#include <framework/platform/sdlwindow.h>
+#endif
 #include <framework/util/stats.h>
 #include <framework/util/discordrpc.h>
 #include <regex>
@@ -394,6 +397,10 @@ void Application::registerLuaFunctions()
     g_lua.bindSingletonFunction("g_window", "isMaximized", &PlatformWindow::isMaximized, &g_window);
     g_lua.bindSingletonFunction("g_window", "hasFocus", &PlatformWindow::hasFocus, &g_window);
     g_lua.bindSingletonFunction("g_window", "showTextEditor", &PlatformWindow::showTextEditor, &g_window);
+#ifdef __EMSCRIPTEN__
+    g_lua.bindSingletonFunction("g_window", "setBrowserLoginField", setBrowserLoginField);
+    g_lua.bindSingletonFunction("g_window", "setBrowserLoginVisible", setBrowserLoginVisible);
+#endif
     g_lua.bindSingletonFunction("g_window", "flash", &PlatformWindow::flash, &g_window);
     
     // Input

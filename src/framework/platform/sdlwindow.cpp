@@ -5,6 +5,7 @@
 #include <framework/core/eventdispatcher.h>
 #include <framework/core/logger.h>
 #include <framework/graphics/image.h>
+#include <framework/luaengine/luainterface.h>
 #include <emscripten.h>
 #include <memory>
 
@@ -24,6 +25,28 @@ extern "C" EMSCRIPTEN_KEEPALIVE void rookhavenPaste(const char* text)
     event.user.data1 = content.get();
     if (SDL_PushEvent(&event) == 1)
         content.release();
+}
+
+void setBrowserLoginField(int index, const Rect& rect, const Size& rootSize, const std::string& value)
+{
+    if (rootSize.isEmpty())
+        return;
+    MAIN_THREAD_EM_ASM({
+        window.rookhavenSetLoginField($0, $1, $2, $3, $4, UTF8ToString($5));
+    }, index, double(rect.x()) / rootSize.width(), double(rect.y()) / rootSize.height(),
+       double(rect.width()) / rootSize.width(), double(rect.height()) / rootSize.height(), value.c_str());
+}
+
+void setBrowserLoginVisible(bool visible)
+{
+    MAIN_THREAD_EM_ASM({ window.rookhavenSetLoginVisible($0 !== 0); }, static_cast<int>(visible));
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void rookhavenLoginInput(int index, const char* text)
+{
+    g_dispatcher.addEvent([index, value = std::string(text)] {
+        g_lua.callGlobalField("EnterGame", "setBrowserLoginText", index, value);
+    });
 }
 
 namespace {

@@ -19,6 +19,27 @@ local DEFAULT_CLIENT_VERSION = 860
 local checkedByUpdater = {}
 local waitingForHttpResults = 0
 
+local browserLoginFields = {'accountNameTextEdit', 'accountPasswordTextEdit', 'authenticatorCode'}
+
+local function syncBrowserLoginFields()
+  local visible = enterGame:isVisible() and enterGame:isFocused()
+  if visible then
+    local rootSize = g_ui.getRootWidget():getSize()
+    for index, id in ipairs(browserLoginFields) do
+      local field = enterGame:getChildById(id)
+      g_window.setBrowserLoginField(index, field:getRect(), rootSize, field:getText())
+    end
+  end
+  g_window.setBrowserLoginVisible(visible)
+end
+
+function EnterGame.setBrowserLoginText(index, value)
+  local id = browserLoginFields[index]
+  if BROWSER_CLIENT and enterGame and id and enterGame:isVisible() and enterGame:isFocused() then
+    enterGame:getChildById(id):setText(value)
+  end
+end
+
 local function getSavedClientVersion()
   local saved = tonumber(g_settings.get('client-version'))
   if saved and saved > 0 then
@@ -372,6 +393,16 @@ end
   enterGame:getChildById('accountNameTextEdit'):setText(account)
   rememberPasswordBox:setChecked(#account > 0)
 
+  if BROWSER_CLIENT then
+    connect(enterGame, { onFocusChange = syncBrowserLoginFields, onVisibilityChange = syncBrowserLoginFields })
+    for _, id in ipairs(browserLoginFields) do
+      connect(enterGame:getChildById(id), {
+        onGeometryChange = syncBrowserLoginFields, onTextChange = syncBrowserLoginFields
+      })
+    end
+    syncBrowserLoginFields()
+  end
+
   g_keyboard.bindKeyDown('Ctrl+G', EnterGame.openWindow)
 
   if g_game.isOnline() then
@@ -385,6 +416,7 @@ end
 
 function EnterGame.terminate()
   if not enterGame then return end
+  if BROWSER_CLIENT then g_window.setBrowserLoginVisible(false) end
   g_keyboard.unbindKeyDown('Ctrl+G')
   
   enterGame:destroy()

@@ -4,6 +4,9 @@
 #include "platformwindow.h"
 #include <SDL.h>
 
+void setBrowserLoginField(int index, const Rect& rect, const Size& rootSize, const std::string& value);
+void setBrowserLoginVisible(bool visible);
+
 class SDLWindow final : public PlatformWindow {
 public:
     void init() override;

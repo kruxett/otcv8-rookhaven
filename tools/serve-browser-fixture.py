@@ -25,6 +25,11 @@ INDEX = """<!doctype html>
 <title>Rookhaven</title><link rel="stylesheet" href="play.css"></head>
 <body>
 <canvas id="canvas" tabindex="0" aria-label="Rookhaven game"></canvas>
+<form id="mobile-login" aria-label="Game sign-in fields" hidden>
+  <input aria-label="Account name" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="256" enterkeyhint="next">
+  <input aria-label="Password" name="password" type="password" autocomplete="current-password" maxlength="256" enterkeyhint="done">
+  <input aria-label="Authenticator code" name="otp" autocomplete="one-time-code" inputmode="numeric" maxlength="6" enterkeyhint="done">
+</form>
 <section id="loading" aria-label="Game startup">
   <div class="loading-panel">
     <h1>Entering Rookhaven</h1>
@@ -43,6 +48,11 @@ INDEX = """<!doctype html>
 STYLE = """body { margin: 0; overflow: hidden; background: #101217; color: #eee4cf; font: 16px Verdana, sans-serif; }
 canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; outline-offset: -2px; }
 canvas:focus-visible { outline: 2px solid #9a8b61; }
+#mobile-login { position: fixed; inset: 0; pointer-events: none; }
+#mobile-login input { position: absolute; box-sizing: border-box; pointer-events: auto;
+    background: #272727; color: #eee; border: 1px solid #626262; border-radius: 0;
+    padding: 0 5px; font: 16px Verdana, sans-serif; }
+#mobile-login input:focus { outline: 1px solid #ba9d65; }
 #loading { position: fixed; z-index: 1; inset: 0; display: grid; align-items: end; justify-items: center;
     box-sizing: border-box; padding: 1rem 1rem clamp(2rem, 11vh, 7rem);
     background: linear-gradient(180deg, #1012170a 40%, #101217e6 100%),
@@ -78,8 +88,44 @@ const status = document.getElementById('status');
 const retry = document.getElementById('retry');
 const progress = document.getElementById('progress');
 const percentage = document.getElementById('percentage');
+const mobileLogin = document.getElementById('mobile-login');
+const loginFields = Array.from(mobileLogin.querySelectorAll('input'));
+const touchLogin = matchMedia('(pointer: coarse)').matches;
+let loginVisible = false;
 let started = false;
 let failed = false;
+
+function updateMobileLogin() {
+    mobileLogin.hidden = !(touchLogin && started && !failed && loginVisible);
+    if (mobileLogin.hidden) {
+        for (const field of loginFields) field.value = '';
+    }
+}
+window.rookhavenSetLoginVisible = visible => {
+    loginVisible = visible;
+    updateMobileLogin();
+};
+window.rookhavenSetLoginField = (index, x, y, width, height, value) => {
+    if (!touchLogin) return;
+    const field = loginFields[index - 1];
+    field.style.left = x * 100 + '%';
+    field.style.top = y * 100 + '%';
+    field.style.width = width * 100 + '%';
+    field.style.height = height * 100 + '%';
+    if (document.activeElement !== field && field.value !== value) field.value = value;
+};
+for (const [index, field] of loginFields.entries()) {
+    field.addEventListener('input', () => {
+        Module.ccall('rookhavenLoginInput', null, ['number', 'string'], [index + 1, field.value]);
+    });
+    field.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' || event.isComposing) return;
+        event.preventDefault();
+        if (index === 0) loginFields[1].focus();
+        else field.blur();
+    });
+}
+mobileLogin.addEventListener('submit', event => event.preventDefault());
 function setLoadingPhase(message, value) {
     if (failed || started) return;
     if (status.textContent !== message) status.textContent = message;
@@ -90,6 +136,7 @@ function setLoadingPhase(message, value) {
 function showStartupError(message) {
     if (failed) return;
     failed = true;
+    updateMobileLogin();
     status.hidden = false;
     status.textContent = message;
     progress.hidden = true;
@@ -193,7 +240,7 @@ async function startClient() {
                 runtime.removeRunDependency('rookhaven-profile');
             });
         }],
-        onRuntimeInitialized() { started = true; status.hidden = true; canvas.focus(); },
+        onRuntimeInitialized() { started = true; status.hidden = true; updateMobileLogin(); canvas.focus(); },
         onAbort() { showStartupError('The client stopped. Retry to restart it.'); },
         setStatus(message) {
             const download = (message || '').match(/^Downloading data\.\.\.(?: \((\d+)\/(\d+)\))?$/);
