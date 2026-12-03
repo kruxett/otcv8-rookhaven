@@ -8,30 +8,38 @@ local keypadButton
 local keypadEvent
 local keypadMousePos = {x=0.5, y=0.5}
 local keypadTicks = 0
+local browserTouch = false
+local keypadInput
+local keypadEvents
 
 -- public functions
 function init()
-  if not g_app.isMobile() then return end
+  browserTouch = BROWSER_CLIENT and g_window.isTouchBrowser()
+  if not g_app.isMobile() and not browserTouch then return end
+  keypadInput = browserTouch and MouseLeftButton or MouseTouch
   overlay = g_ui.displayUI('mobile')
   keypad = overlay.keypad
   overlay:raise()
-  
-  zoomInButton = modules.client_topmenu.addLeftButton('zoomInButton', 'Zoom In', '/images/topbuttons/zoomin', function() g_app.scaleUp() end)
-  zoomOutButton = modules.client_topmenu.addLeftButton('zoomOutButton', 'Zoom Out', '/images/topbuttons/zoomout', function() g_app.scaleDown() end)
-  keypadButton = modules.client_topmenu.addLeftGameToggleButton('keypadButton', 'Keypad', '/images/topbuttons/keypad', function()
-    keypadButton:setChecked(not keypadButton:isChecked())
-    if not g_game.isOnline() then
-      keypad:setVisible(false)
-      return
-    end
-    keypad:setVisible(keypadButton:isChecked())
-  end)
-  keypadButton:setChecked(true)
-  
-  scheduleEvent(function()
-    g_app.scale(5.0)
-  end, 10)
-  
+
+  if browserTouch then
+    keypad:removeAnchor(AnchorRight)
+    keypad:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    keypad:setMarginLeft(6)
+    keypad:setMarginBottom(8)
+  else
+    zoomInButton = modules.client_topmenu.addLeftButton('zoomInButton', 'Zoom In', '/images/topbuttons/zoomin', function() g_app.scaleUp() end)
+    zoomOutButton = modules.client_topmenu.addLeftButton('zoomOutButton', 'Zoom Out', '/images/topbuttons/zoomout', function() g_app.scaleDown() end)
+    keypadButton = modules.client_topmenu.addLeftGameToggleButton('keypadButton', 'Keypad', '/images/topbuttons/keypad', function()
+      keypadButton:setChecked(not keypadButton:isChecked())
+      keypad:setVisible(g_game.isOnline() and keypadButton:isChecked())
+    end)
+    keypadButton:setChecked(true)
+
+    scheduleEvent(function()
+      g_app.scale(5.0)
+    end, 10)
+  end
+
   connect(overlay, { 
     onMousePress = onMousePress,
     onMouseRelease = onMouseRelease,
@@ -39,11 +47,16 @@ function init()
     onTouchRelease = onMouseRelease,
     onMouseMove = onMouseMove 
   })
-  connect(keypad, {
+  keypadEvents = {
     onTouchPress = onKeypadTouchPress,
     onTouchRelease = onKeypadTouchRelease,  
     onMouseMove = onKeypadTouchMove
-  })
+  }
+  if browserTouch then
+    keypadEvents.onMousePress = onKeypadTouchPress
+    keypadEvents.onMouseRelease = onKeypadTouchRelease
+  end
+  connect(keypad, keypadEvents)
   connect(g_game, { 
     onGameStart = online,
     onGameEnd = offline 
@@ -54,7 +67,7 @@ function init()
 end
 
 function terminate()
-  if not g_app.isMobile() then return end
+  if not overlay then return end
   removeEvent(updateCursorEvent)
   removeEvent(keypadEvent)
   keypadEvent = nil
@@ -65,18 +78,17 @@ function terminate()
     onTouchRelease = onMouseRelease,
     onMouseMove = onMouseMove 
   })
-  disconnect(keypad, {
-    onTouchPress = onKeypadTouchPress,
-    onTouchRelease = onKeypadTouchRelease,  
-    onMouseMove = onKeypadTouchMove
-  })
+  disconnect(keypad, keypadEvents)
+  keypadEvents = nil
   disconnect(g_game, { 
     onGameStart = online,
     onGameEnd = offline 
   })
-  zoomInButton:destroy()
-  zoomOutButton:destroy()
-  keypadButton:destroy()
+  if not browserTouch then
+    zoomInButton:destroy()
+    zoomOutButton:destroy()
+    keypadButton:destroy()
+  end
   overlay:destroy()
   overlay = nil
 end
@@ -90,7 +102,7 @@ function show()
 end
 
 function online()
-  if keypadButton:isChecked() then
+  if keypadButton and keypadButton:isChecked() then
     keypad:raise()
     keypad:show()
   end
@@ -98,6 +110,18 @@ end
 
 function offline()
   keypad:hide()
+  if keypadEvent then removeEvent(keypadEvent); keypadEvent = nil end
+end
+
+function toggleBrowserKeypad()
+  if not browserTouch or not keypad or not g_game.isOnline() then return end
+  if keypad:isVisible() then
+    offline()
+  else
+    overlay:raise()
+    keypad:show()
+  end
+  return keypad:isVisible()
 end
 
 function onMouseMove(widget, pos, offset)
@@ -145,7 +169,7 @@ function onKeypadTouchMove(widget, pos, offset)
 end
 
 function onKeypadTouchPress(widget, pos, button)
-  if button ~= MouseTouch then return false end
+  if button ~= keypadInput then return false end
   keypadTicks = 0
   keypadMousePos = {x=(pos.x - widget:getPosition().x) / widget:getWidth(), 
                     y=(pos.y - widget:getPosition().y) / widget:getHeight()}
@@ -154,7 +178,7 @@ function onKeypadTouchPress(widget, pos, button)
 end
 
 function onKeypadTouchRelease(widget, pos, button)
-  if button ~= MouseTouch then return false end
+  if button ~= keypadInput then return false end
   keypadMousePos = {x=(pos.x - widget:getPosition().x) / widget:getWidth(), 
                     y=(pos.y - widget:getPosition().y) / widget:getHeight()}
   executeWalk()
@@ -167,7 +191,7 @@ end
 function executeWalk()
   removeEvent(keypadEvent)
   keypadEvent = nil
-  if not modules.game_walking or not g_mouse.isPressed(MouseTouch) then
+  if not keypad:isVisible() or not modules.game_walking or not g_mouse.isPressed(keypadInput) then
     keypad.pointer:setMarginTop(0)
     keypad.pointer:setMarginLeft(0)
     return

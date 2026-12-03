@@ -42,6 +42,30 @@ void setBrowserLoginVisible(bool visible)
     MAIN_THREAD_EM_ASM({ window.rookhavenSetLoginVisible($0 !== 0); }, static_cast<int>(visible));
 }
 
+bool isTouchBrowser()
+{
+    return MAIN_THREAD_EM_ASM_INT({ return window.rookhavenIsMobileBrowser === true; });
+}
+
+void setBrowserGameControls(bool visible, const std::string& drawer, const std::string& action)
+{
+    MAIN_THREAD_EM_ASM({
+        window.rookhavenSetGameControls($0 !== 0, UTF8ToString($1), UTF8ToString($2));
+    }, static_cast<int>(visible), drawer.c_str(), action.c_str());
+}
+
+void setBrowserVitals(double health, double maxHealth, double mana, double maxMana)
+{
+    MAIN_THREAD_EM_ASM({ window.rookhavenSetVitals($0, $1, $2, $3); }, health, maxHealth, mana, maxMana);
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void rookhavenGameControl(const char* command, const char* text)
+{
+    g_dispatcher.addEvent([action = std::string(command), value = std::string(text)] {
+        g_lua.callGlobalField("_G", "rookhavenTouchControl", action, value);
+    });
+}
+
 extern "C" EMSCRIPTEN_KEEPALIVE void rookhavenLoginInput(int index, const char* text)
 {
     g_dispatcher.addEvent([index, value = std::string(text)] {

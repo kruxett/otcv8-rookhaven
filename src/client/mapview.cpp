@@ -108,6 +108,11 @@ void MapView::drawTileWidget(const Rect& rect, const Rect& srcRect)
 }
 
 void MapView::drawMapBackground(const Rect& rect, const TilePtr& crosshairTile) {
+    if (rect.isEmpty() || g_sprites.spriteSize() <= 0)
+        return;
+    if (m_optimizedSize.isEmpty())
+        updateGeometry(m_visibleDimension, rect.size());
+
     Position cameraPosition = getCameraPosition();
     if (m_mustUpdateVisibleTilesCache) {
         updateVisibleTilesCache();

@@ -7,6 +7,191 @@ gameBottomActionPanel = nil
 gameLeftActionPanel = nil
 gameRightActionPanel = nil
 gameLeftActions = nil
+local touchBrowser = false
+local touchDrawer = ''
+local touchBagPanel
+local touchLootSource
+local touchPendingLoot
+local touchLootMove
+local touchLootTimeout
+local touchChatHeight = 0
+local touchKeypad = false
+
+local function layoutTouchGame()
+  local root = gameRootPanel:getRect()
+  local top = root.y + 28
+  local chatComposerHeight = touchChatHeight > 0 and 54 or 0
+  local bottom = root.y + root.height - chatComposerHeight
+  local actionHeight = math.max(0, gameBottomActionPanel:getHeight())
+  local actionTop = bottom - touchChatHeight - actionHeight
+  local mapHeight = math.max(1, bottom - touchChatHeight - top)
+  local actionInset = touchKeypad and 206 or 0
+  gameBottomPanel:setRect({x = root.x, y = bottom - touchChatHeight,
+                          width = root.width, height = 94})
+  gameBottomActionPanel:setRect({x = root.x + actionInset, y = actionTop,
+                                width = math.max(1, root.width - actionInset - 184), height = actionHeight})
+  gameMapPanel:setRect({x = root.x, y = top, width = root.width, height = mapHeight})
+  local drawer = {x = root.x + root.width - 198, y = top, width = 198, height = mapHeight}
+  gameRightPanels:setRect(drawer)
+  touchBagPanel:setRect(drawer)
+end
+
+local function syncTouchControls()
+  local drawer = touchDrawer
+  if drawer == 'bag' and touchLootSource and not touchLootMove and
+     touchLootSource.container:getItemsCount() > 0 then drawer = 'loot' end
+  g_window.setBrowserGameControls(gameRootPanel:isVisible(), drawer, getLeftAction())
+end
+
+local function updateTouchVitals()
+  local player = g_game.getLocalPlayer()
+  if player and g_game.isOnline() then
+    g_window.setBrowserVitals(player:getHealth(), player:getMaxHealth(), player:getMana(), player:getMaxMana())
+  end
+end
+
+local function setTouchDrawer(drawer)
+  touchDrawer = drawer
+  gameRightPanels:setVisible(drawer == 'gear')
+  touchBagPanel:setVisible(drawer == 'bag')
+  syncTouchControls()
+end
+
+local function stopTouchLoot()
+  if touchLootTimeout then removeEvent(touchLootTimeout); touchLootTimeout = nil end
+  touchLootMove = nil
+  syncTouchControls()
+end
+
+local function moveNextTouchLoot()
+  local source = touchLootSource
+  local player = g_game.getLocalPlayer()
+  local pos = player and player:getPosition()
+  if not source or source.container:isClosed() or touchDrawer ~= 'bag' or not pos or
+     pos.z ~= source.position.z or math.abs(pos.x - source.position.x) > 1 or
+     math.abs(pos.y - source.position.y) > 1 or not player:getInventoryItem(InventorySlotBack) then
+    stopTouchLoot()
+    return
+  end
+  for index = source.container:getItemsCount() - 1, 0, -1 do
+    local item = source.container:getItem(index)
+    if item and item:isPickupable() then
+      touchLootMove = item
+      syncTouchControls()
+      -- Send one ordinary item move at a time. Stop if the server refuses it.
+      touchLootTimeout = scheduleEvent(function()
+        touchLootTimeout = nil
+        stopTouchLoot()
+      end, 1500)
+      g_game.move(item, {x = 65535, y = InventorySlotBack, z = 0}, item:getCount())
+      return
+    end
+  end
+  stopTouchLoot()
+end
+
+local function onTouchContainerOpen(container, previous)
+  if touchLootSource and touchLootSource.container == previous then
+    touchLootSource = nil
+    stopTouchLoot()
+  end
+  local pending = touchPendingLoot
+  if pending and container:getId() == pending.id then
+    touchPendingLoot = nil
+    if g_clock.millis() <= pending.untilTime and container:getContainerItem():getId() == pending.itemId then
+      touchLootSource = {container = container, position = pending.position}
+      setTouchDrawer('bag')
+    end
+  end
+end
+
+local function onTouchContainerClose(container)
+  if touchLootSource and touchLootSource.container == container then
+    touchLootSource = nil
+    stopTouchLoot()
+  end
+end
+
+local function onTouchLootMoved(container, slot, item)
+  if not touchLootSource or touchLootSource.container ~= container or touchLootMove ~= item then return end
+  if touchLootTimeout then removeEvent(touchLootTimeout); touchLootTimeout = nil end
+  addEvent(function()
+    if touchLootMove == item then moveNextTouchLoot() end
+  end)
+end
+
+local function setTouchChatHeight(height)
+  touchChatHeight = height
+  gameBottomPanel:setVisible(height > 0)
+  layoutTouchGame()
+end
+
+local function onTouchControl(command, text)
+  if not gameRootPanel:isVisible() or not g_game.isOnline() then return end
+  if command == 'bag' or command == 'gear' then
+    local drawer = touchDrawer ~= command and command or ''
+    stopTouchLoot()
+    if drawer == 'gear' then
+      local panel = gameRightPanels:getChildByIndex(-1)
+      local inventory = panel:getChildById('inventoryWindow')
+      if inventory then
+        panel:moveChildToIndex(inventory, 1)
+        inventory:open()
+      end
+    end
+    setTouchDrawer(drawer)
+    if drawer == 'bag' and touchBagPanel:getChildCount() == 0 then
+      local player = g_game.getLocalPlayer()
+      local bag = player and player:getInventoryItem(InventorySlotBack)
+      if bag then g_game.open(bag) end
+    end
+  elseif command == 'use' or command == 'attack' then
+    selectLeftAction(command)
+    if getLeftAction() == 'attack' then setTouchDrawer('') end
+  elseif command == 'keypad' and modules.client_mobile then
+    touchKeypad = modules.client_mobile.toggleBrowserKeypad()
+    layoutTouchGame()
+  elseif command == 'chat' then
+    setTouchDrawer('')
+    setTouchChatHeight(94)
+  elseif command == 'close-chat' then
+    setTouchChatHeight(0)
+  elseif command == 'loot' and touchLootSource and not touchLootMove then
+    moveNextTouchLoot()
+  elseif command == 'say' and modules.game_console then
+    local message = text:trim()
+    if #message > 0 then modules.game_console.sendMessage(message) end
+  end
+end
+
+local function setupTouchLayout()
+  gameLeftPanels:hide()
+  bottomSplitter:hide()
+  gameLeftActionPanel:hide()
+  gameRightActionPanel:hide()
+  gameTopBar:hide()
+  gameBottomActionPanel:hide()
+  local layout = gameRootPanel:getLayout()
+  for _, widget in ipairs({gameBottomPanel, gameMapPanel, gameRightPanels}) do
+    layout:removeAnchors(widget)
+  end
+  local touchActionPanel = g_ui.createWidget('Panel', gameRootPanel)
+  touchActionPanel:setId('touchActionPanel')
+  touchActionPanel:setPhantom(true)
+  touchActionPanel:setFocusable(false)
+  local actionLayout = UIVerticalLayout.create(touchActionPanel)
+  actionLayout:setFitChildren(true)
+  touchActionPanel:setLayout(actionLayout)
+  gameBottomActionPanel = touchActionPanel
+  gameMapPanel:setKeepAspectRatio(false)
+  gameMapPanel:setLimitVisibleRange(false)
+  touchBagPanel = g_ui.createWidget('GameSidePanel', gameRootPanel)
+  touchBagPanel:setId('touchBagPanel')
+  gameRootPanel.onGeometryChange = layoutTouchGame
+  gameBottomActionPanel.onGeometryChange = layoutTouchGame
+  setTouchChatHeight(0)
+  setTouchDrawer('')
+end
 gameTopBar = nil
 logoutButton = nil
 mouseGrabberWidget = nil
@@ -205,6 +390,14 @@ function init()
 
 
   gameRightPanels:addChild(g_ui.createWidget('GameSidePanel'))
+  touchBrowser = BROWSER_CLIENT and g_window.isTouchBrowser()
+  if touchBrowser then
+    setupTouchLayout()
+    _G.rookhavenTouchControl = onTouchControl
+    connect(LocalPlayer, {onHealthChange = updateTouchVitals, onManaChange = updateTouchVitals})
+    connect(Container, {onOpen = onTouchContainerOpen, onClose = onTouchContainerClose,
+                        onRemoveItem = onTouchLootMoved})
+  end
  
   setupLeftActions()
   refreshViewMode()
@@ -256,6 +449,14 @@ function bindKeys()
 end
 
 function terminate()
+  if touchBrowser then
+    disconnect(LocalPlayer, {onHealthChange = updateTouchVitals, onManaChange = updateTouchVitals})
+    disconnect(Container, {onOpen = onTouchContainerOpen, onClose = onTouchContainerClose,
+                           onRemoveItem = onTouchLootMoved})
+    stopTouchLoot()
+    _G.rookhavenTouchControl = nil
+    g_window.setBrowserGameControls(false, '', '')
+  end
   hide()
 
   hookedMenuOptions = {}
@@ -369,12 +570,25 @@ function show()
   gameRootPanel:show()
   gameRootPanel:focus()
   gameMapPanel:followCreature(g_game.getLocalPlayer())
+  if touchBrowser then
+    touchKeypad = false
+    resetLeftActions()
+    setTouchDrawer('')
+    updateTouchVitals()
+    g_game.changeMapAwareRange(19, 15)
+    -- Recompute the map viewport now that the game sprites have loaded.
+    gameMapPanel:setZoom(gameMapPanel:getZoom())
+    updateSize()
+  end
     
   updateStretchShrink()
   logoutButton:setTooltip(tr('Logout'))
   
   addEvent(function()
-    if not limitedZoom or g_game.isGM() then
+    if touchBrowser then
+      gameMapPanel:setMaxZoomOut(15)
+      return
+    elseif not limitedZoom or g_game.isGM() then
       gameMapPanel:setMaxZoomOut(513)
       gameMapPanel:setLimitVisibleRange(false)
     else
@@ -401,6 +615,15 @@ function hide()
     countWindow = nil
   end
   gameRootPanel:hide()
+  if touchBrowser then
+    touchKeypad = false
+    setTouchChatHeight(0)
+    touchLootSource = nil
+    touchPendingLoot = nil
+    stopTouchLoot()
+    resetLeftActions()
+    setTouchDrawer('')
+  end
   gameMapPanel:setShader("")
   modules.client_background.show()
 end
@@ -500,6 +723,7 @@ function tryLogout(prompt)
 end
 
 function updateStretchShrink()
+  if touchBrowser then return end
   if modules.client_options.getOption('dontStretchShrink') and not alternativeView then
     gameMapPanel:setVisibleDimension({ width = 15, height = 11 })
 
@@ -836,7 +1060,7 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
     end
   end
 
-  if g_app.isMobile() then
+  if g_app.isMobile() or touchBrowser then
     if mouseButton == MouseRightButton then
       createThingMenu(menuPosition, lookThing, useThing, creatureThing)
       return true      
@@ -859,7 +1083,11 @@ function processMouseAction(menuPosition, mouseButton, autoWalkPos, lookThing, u
           if useThing:getParentContainer() then
             g_game.open(useThing, useThing:getParentContainer())
           else
-            g_game.open(useThing)
+            local id = g_game.open(useThing)
+            if touchBrowser and autoWalkPos and id >= 0 then
+              touchPendingLoot = {id = id, itemId = useThing:getId(), position = useThing:getPosition(),
+                                  untilTime = g_clock.millis() + 5000}
+            end
           end
           return true
         elseif useThing:isMultiUse() then
@@ -1204,6 +1432,7 @@ function getLeftPanel()
 end
 
 function getContainerPanel()
+  if touchBrowser then return touchBagPanel end
   local containerPanel = g_settings.getNumber("containerPanel")
   if not containerPanel or containerPanel < 1 then
     containerPanel = 1
@@ -1317,6 +1546,7 @@ function getTopBar()
 end
 
 function refreshViewMode()  
+  if touchBrowser then return end
   local classic = g_settings.getBoolean("classicView") and not g_app.isMobile()
   local rightPanels = g_settings.getNumber("rightPanels") - gameRightPanels:getChildCount()
   local leftPanels = g_settings.getNumber("leftPanels") - 1 - gameLeftPanels:getChildCount()
@@ -1430,6 +1660,14 @@ function limitZoom()
 end
 
 function updateSize()
+  if touchBrowser then
+    local width, height = gameMapPanel:getWidth(), gameMapPanel:getHeight()
+    if width > 0 and height > 0 then
+      local zoom = math.max(5, math.min(15, math.floor(height / 30), math.floor(19 * height / width)))
+      if gameMapPanel:getZoom() ~= zoom then gameMapPanel:setZoom(zoom) end
+    end
+    return
+  end
   if g_app.isMobile() then return end
 
   local classic = g_settings.getBoolean("classicView")
@@ -1484,22 +1722,27 @@ function updateSize()
   gameMapPanel:setMarginRight(extraMargin) ]]
 end
 
+function selectLeftAction(id, allowDoubleClick)
+  local widget = gameLeftActions:getChildById(id)
+  if widget.image:isChecked() then
+    local doubleClick = allowDoubleClick and widget.doubleClickAction and widget.lastClicked + 200 > g_clock.millis()
+    resetLeftActions()
+    if doubleClick then widget.doubleClickAction() end
+    return
+  end
+  resetLeftActions()
+  widget.image:setChecked(true)
+  widget.lastClicked = g_clock.millis()
+  if touchBrowser then syncTouchControls() end
+end
+
 function setupLeftActions()
-  if not g_app.isMobile() then return end
+  if not g_app.isMobile() and not touchBrowser then return end
   for _, widget in ipairs(gameLeftActions:getChildren()) do
     widget.image:setChecked(false)
     widget.lastClicked = 0
     widget.onClick = function()
-      if widget.image:isChecked() then
-        widget.image:setChecked(false)
-        if widget.doubleClickAction and widget.lastClicked + 200 > g_clock.millis() then
-          widget.doubleClickAction()
-        end
-        return
-      end
-      resetLeftActions()
-      widget.image:setChecked(true)
-      widget.lastClicked = g_clock.millis()
+      selectLeftAction(widget:getId(), true)
     end
   end
   if gameLeftActions.use then
@@ -1582,6 +1825,7 @@ function resetLeftActions()
     widget.image:setChecked(false)
     widget.lastClicked = 0
   end
+  if touchBrowser then syncTouchControls() end
 end
 
 function getLeftAction()

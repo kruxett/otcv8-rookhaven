@@ -18,6 +18,10 @@ MAX_CONNECTIONS = 8
 IO_TIMEOUT = 30
 BUILD_FILES = {"RookhavenBrowser.js", "RookhavenBrowser.wasm", "RookhavenBrowser.data"}
 LOADING_ART = Path(__file__).with_name("browser-loading-background.jpg")
+MOBILE_ICONS = {"attack.png", "chat.png", "use.png"}
+MOBILE_ART = Path(__file__).with_name("mobile-ui")
+if not MOBILE_ART.is_dir():
+    MOBILE_ART = Path(__file__).resolve().parents[1] / "data/images/game/mobile"
 
 INDEX = """<!doctype html>
 <html lang="en">
@@ -30,6 +34,34 @@ INDEX = """<!doctype html>
   <input aria-label="Password" name="password" type="password" autocomplete="current-password" maxlength="256" enterkeyhint="done">
   <input aria-label="Authenticator code" name="otp" autocomplete="one-time-code" inputmode="numeric" maxlength="6" enterkeyhint="done">
 </form>
+<div id="touch-game" hidden>
+  <div id="rotate-to-play" role="status">
+    <div><h2>Rotate to play</h2><p>Turn your phone sideways.</p></div>
+  </div>
+  <div id="touch-vitals" aria-label="Character vitals">
+    <span id="touch-health">HP</span><span id="touch-mana">MP</span>
+  </div>
+  <div id="touch-controls">
+    <nav id="touch-actions" aria-label="Game controls">
+      <div class="touch-menu">
+        <button type="button" data-control="bag" aria-pressed="false">Bag</button>
+        <button type="button" data-control="gear" aria-pressed="false">Gear</button>
+        <button type="button" data-control="keypad" aria-pressed="false">Move</button>
+        <button type="button" data-control="chat" aria-label="Chat"><img src="mobile-ui/chat.png" alt=""></button>
+      </div>
+      <div class="touch-thumb">
+        <button type="button" data-control="loot" hidden disabled>Loot</button>
+        <button type="button" data-control="use" aria-label="Use" aria-pressed="false"><img src="mobile-ui/use.png" alt=""></button>
+        <button type="button" data-control="attack" aria-label="Attack" aria-pressed="false"><img src="mobile-ui/attack.png" alt=""></button>
+      </div>
+    </nav>
+    <form id="touch-chat" hidden>
+      <input id="touch-message" aria-label="Chat message" placeholder="Chat message" maxlength="255" enterkeyhint="send">
+      <button type="submit">Send</button>
+      <button type="button" id="touch-close-chat" aria-label="Close chat">Close</button>
+    </form>
+  </div>
+</div>
 <section id="loading" aria-label="Game startup">
   <div class="loading-panel">
     <h1>Entering Rookhaven</h1>
@@ -48,11 +80,54 @@ INDEX = """<!doctype html>
 STYLE = """body { margin: 0; overflow: hidden; background: #101217; color: #eee4cf; font: 16px Verdana, sans-serif; }
 canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; outline-offset: -2px; }
 canvas:focus-visible { outline: 2px solid #9a8b61; }
-#mobile-login { position: fixed; inset: 0; pointer-events: none; }
+#mobile-login { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 #mobile-login input { position: absolute; box-sizing: border-box; pointer-events: auto;
     background: #272727; color: #eee; border: 1px solid #626262; border-radius: 0;
     padding: 0 5px; font: 16px Verdana, sans-serif; }
 #mobile-login input:focus { outline: 1px solid #ba9d65; }
+#touch-vitals { position: fixed; left: env(safe-area-inset-left); right: auto; width: min(52%, 24rem); color: #f0dfb8;
+    background: linear-gradient(#2c2b28, #181816); border-color: #74613f; }
+#touch-vitals { top: 0; height: 28px; box-sizing: border-box; display: flex;
+    gap: 5px; align-items: center; padding: 3px 6px; border-bottom: 1px solid #74613f;
+    text-align: center; font: bold 12px Verdana, sans-serif; pointer-events: none; }
+#touch-vitals span { flex: 1; padding: 1px 3px; border: 1px solid #655844;
+    background: linear-gradient(90deg, var(--bar-color) var(--fill, 0%), #171716 var(--fill, 0%)); }
+#touch-health { --bar-color: #783531; }
+#touch-mana { --bar-color: #374c7c; }
+#touch-controls { position: fixed; inset: 0; color: #f0dfb8; pointer-events: none; }
+#touch-actions { position: absolute; inset: 0; }
+.touch-menu, .touch-thumb { position: absolute; display: flex; gap: 5px;
+    right: max(6px, env(safe-area-inset-right)); pointer-events: none; }
+.touch-menu { top: max(2px, env(safe-area-inset-top)); }
+.touch-thumb { bottom: max(5px, env(safe-area-inset-bottom)); }
+#touch-chat { position: absolute; bottom: max(4px, env(safe-area-inset-bottom));
+    left: max(6px, env(safe-area-inset-left)); right: max(6px, env(safe-area-inset-right));
+    display: flex; gap: 4px; max-width: 720px; margin: auto; pointer-events: auto; }
+#touch-actions[hidden], #touch-chat[hidden] { display: none; }
+#touch-controls button, #touch-message { min-height: 44px; box-sizing: border-box; color: inherit;
+    background: linear-gradient(#37342f, #25231f); border: 1px solid #89754e; border-radius: 0; }
+#touch-controls button { min-width: 44px; padding: 0 7px; font: bold 12px Verdana, sans-serif;
+    touch-action: manipulation; pointer-events: auto; }
+#touch-controls .touch-menu button { min-height: 28px; }
+.touch-menu img { width: 24px; height: 24px; }
+.touch-thumb img { width: 40px; height: 40px; }
+.touch-menu img, .touch-thumb img { display: block; image-rendering: pixelated; }
+#touch-controls button[hidden] { display: none; }
+#touch-chat button { flex: 0 0 auto; padding: 0 8px; }
+#touch-controls button[aria-pressed="true"] { color: #fff1c8; border-color: #e4c487; background: #55452d; }
+#touch-controls button:disabled { color: #9e9583; border-color: #51493a; }
+#touch-controls :focus-visible { outline: 2px solid #e4c487; outline-offset: -3px; }
+#touch-message { flex: 1; width: 0; font: 16px Verdana, sans-serif; padding: 0 8px; }
+#rotate-to-play { display: none; position: fixed; inset: 0; z-index: 1; place-items: center;
+    padding: 1.25rem; background: #101217de; text-align: center; touch-action: none; }
+#rotate-to-play div { padding: 1.15rem 1.5rem; border: 1px solid #74613f;
+    background: linear-gradient(#252523, #171714); box-shadow: inset 0 0 0 3px #111211; }
+#rotate-to-play h2 { margin: 0 0 0.6rem; color: #f0dfb8; font: bold 1.25rem Georgia, serif; }
+#rotate-to-play p { margin: 0; font-size: 0.875rem; }
+@media (orientation: portrait) {
+    #touch-vitals, #touch-controls { visibility: hidden; }
+    #rotate-to-play { display: grid; }
+}
 #loading { position: fixed; z-index: 1; inset: 0; display: grid; align-items: end; justify-items: center;
     box-sizing: border-box; padding: 1rem 1rem clamp(2rem, 11vh, 7rem);
     background: linear-gradient(180deg, #1012170a 40%, #101217e6 100%),
@@ -90,7 +165,16 @@ const progress = document.getElementById('progress');
 const percentage = document.getElementById('percentage');
 const mobileLogin = document.getElementById('mobile-login');
 const loginFields = Array.from(mobileLogin.querySelectorAll('input'));
-const touchLogin = matchMedia('(pointer: coarse)').matches;
+const mobilePlatform = navigator.userAgentData?.mobile === true ||
+    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const touchLogin = mobilePlatform && matchMedia('(pointer: coarse)').matches;
+window.rookhavenIsMobileBrowser = touchLogin;
+const touchGame = document.getElementById('touch-game');
+const touchActions = document.getElementById('touch-actions');
+const touchChat = document.getElementById('touch-chat');
+const touchMessage = document.getElementById('touch-message');
+const touchButtons = Array.from(touchActions.querySelectorAll('button'));
 let loginVisible = false;
 let started = false;
 let failed = false;
@@ -126,6 +210,76 @@ for (const [index, field] of loginFields.entries()) {
     });
 }
 mobileLogin.addEventListener('submit', event => event.preventDefault());
+
+function gameControl(command, text = '') {
+    Module.ccall('rookhavenGameControl', null, ['string', 'string'], [command, text]);
+}
+function setTouchChat(open) {
+    touchActions.hidden = open;
+    touchChat.hidden = !open;
+    if (open) touchMessage.focus();
+    else {
+        touchMessage.value = '';
+        touchChat.style.bottom = '';
+    }
+}
+window.rookhavenSetGameControls = (visible, drawer, action) => {
+    touchGame.hidden = !visible;
+    if (!visible) setTouchChat(false);
+    for (const button of touchButtons) {
+        const command = button.dataset.control;
+        if (button.hasAttribute('aria-pressed')) {
+            if (command === 'keypad') {
+                if (!visible) button.setAttribute('aria-pressed', 'false');
+                continue;
+            }
+            button.setAttribute('aria-pressed', String([drawer, action].includes(command) ||
+                                                       (drawer === 'loot' && command === 'bag')));
+        }
+        if (command === 'loot') {
+            button.disabled = drawer !== 'loot';
+            button.hidden = button.disabled;
+        }
+    }
+};
+window.rookhavenSetVitals = (health, maxHealth, mana, maxMana) => {
+    for (const [id, label, value, max] of [
+        ['touch-health', 'HP', health, maxHealth], ['touch-mana', 'MP', mana, maxMana]
+    ]) {
+        const bar = document.getElementById(id);
+        bar.textContent = label + ' ' + value + '/' + max;
+        const fill = max > 0 ? Math.max(0, Math.min(100, 100 * value / max)) : 0;
+        bar.style.setProperty('--fill', fill + '%');
+    }
+};
+for (const button of touchButtons) {
+    button.addEventListener('click', () => {
+        const command = button.dataset.control;
+        if (command === 'chat') setTouchChat(true);
+        if (command === 'keypad') {
+            button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+        }
+        gameControl(command);
+    });
+}
+document.getElementById('touch-close-chat').addEventListener('click', () => {
+    setTouchChat(false);
+    gameControl('close-chat');
+});
+touchChat.addEventListener('submit', event => {
+    event.preventDefault();
+    const text = touchMessage.value.trim();
+    if (text) gameControl('say', text);
+    touchMessage.value = '';
+});
+function positionTouchChat() {
+    if (!touchChat.hidden && window.visualViewport) {
+        const viewport = window.visualViewport;
+        touchChat.style.bottom = Math.max(4, innerHeight - viewport.height - viewport.offsetTop) + 'px';
+    }
+}
+window.visualViewport?.addEventListener('resize', positionTouchChat);
+window.visualViewport?.addEventListener('scroll', positionTouchChat);
 function setLoadingPhase(message, value) {
     if (failed || started) return;
     if (status.textContent !== message) status.textContent = message;
@@ -327,6 +481,8 @@ def create_app(build: Path, port: int, login_port: int, game_port: int, *,
             return web.Response(text=STYLE, content_type="text/css")
         if name == "loading-background.jpg":
             return web.FileResponse(LOADING_ART)
+        if request.path.startswith("/play/mobile-ui/") and name in MOBILE_ICONS:
+            return web.FileResponse(MOBILE_ART / name)
         if name is None:
             return web.Response(text=INDEX, content_type="text/html")
         raise web.HTTPNotFound()
@@ -402,6 +558,7 @@ def create_app(build: Path, port: int, login_port: int, game_port: int, *,
     app.on_response_prepare.append(set_headers)
     app.router.add_get("/play/socket/{service:login|game}", relay)
     app.router.add_get("/play/", serve)
+    app.router.add_get("/play/mobile-ui/{name}", serve)
     app.router.add_get("/play/builds/{build}/{name}", serve)
     app.router.add_get("/play/{name}", serve)
     return app

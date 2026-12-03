@@ -6,6 +6,9 @@
 
 void setBrowserLoginField(int index, const Rect& rect, const Size& rootSize, const std::string& value);
 void setBrowserLoginVisible(bool visible);
+bool isTouchBrowser();
+void setBrowserGameControls(bool visible, const std::string& drawer, const std::string& action);
+void setBrowserVitals(double health, double maxHealth, double mana, double maxMana);
 
 class SDLWindow final : public PlatformWindow {
 public:
