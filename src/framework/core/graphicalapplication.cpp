@@ -44,6 +44,10 @@
 #include <framework/util/extras.h>
 #include <framework/util/stats.h>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
+
 #ifdef FW_SOUND
 #include <framework/sound/soundmanager.h>
 #endif
@@ -211,6 +215,12 @@ void GraphicalApplication::run()
     std::shared_ptr<DrawQueue> toDrawQueue, toDrawMapQueue, toDrawMapForegroundQueue;
     ticks_t lastFrame = stdext::millis();
     while (!m_stopping) {
+#ifdef __EMSCRIPTEN__
+        // The browser must process DOM events and display the canvas between frames.
+        emscripten_sleep(0);
+        if (m_stopping)
+            break;
+#endif
         m_iteration += 1;
 
         g_clock.update();

@@ -378,7 +378,7 @@ void MapView::updateVisibleTilesCache()
                 // adjust tilePos to the wanted floor
                 tilePos.coveredUp(cameraPosition.z - iz);
                 if (const TilePtr& tile = g_map.getTile(tilePos)) {
-                    if (!tile->isDrawable())
+                    if (!tile->isDrawable() || tile->isVoidBackdropAbove(cameraPosition.z))
                         continue;
                     m_cachedVisibleTiles[tilePos.z].push_back(tile);
                     tile->calculateCorpseCorrection();
@@ -577,14 +577,16 @@ int MapView::calcFirstVisibleFloor(bool forFading)
                             while(coveredPos.coveredUp() && upperPos.up() && upperPos.z >= firstFloor) {
                                 // check tiles physically above
                                 TilePtr tile = g_map.getTile(upperPos);
-                                if(tile && tile->limitsFloorsView(!g_map.isLookPossible(pos))) {
+                                if(tile && !tile->isVoidBackdropAbove(cameraPosition.z) &&
+                                   tile->limitsFloorsView(!g_map.isLookPossible(pos))) {
                                     firstFloor = upperPos.z + 1;
                                     break;
                                 }
 
                                 // check tiles geometrically above
                                 tile = g_map.getTile(coveredPos);
-                                if(tile && tile->limitsFloorsView(g_map.isLookPossible(pos))) {
+                                if(tile && !tile->isVoidBackdropAbove(cameraPosition.z) &&
+                                   tile->limitsFloorsView(g_map.isLookPossible(pos))) {
                                     firstFloor = coveredPos.z + 1;
                                     break;
                                 }

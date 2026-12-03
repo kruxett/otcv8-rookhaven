@@ -155,19 +155,16 @@ TilePtr UIMap::getTile(const Point& mousePos)
         return nullptr;
 
     // we must check every floor, from top to bottom to check for a clickable tile
-    TilePtr tile;
+    const auto viewerFloor = tilePos.z;
     tilePos.coveredUp(tilePos.z - m_mapView->getCachedFirstVisibleFloor());
     for(int i = m_mapView->getCachedFirstVisibleFloor(); i <= m_mapView->getCachedLastVisibleFloor(); i++) {
-        tile = g_map.getTile(tilePos);
-        if(tile && tile->isClickable())
-            break;
+        const auto tile = g_map.getTile(tilePos);
+        if(tile && !tile->isVoidBackdropAbove(viewerFloor) && tile->isClickable())
+            return tile;
         tilePos.coveredDown();
     }
 
-    if(!tile || !tile->isClickable())
-        return nullptr;
-
-    return tile;
+    return nullptr;
 }
 
 void UIMap::onStyleApply(const std::string& styleName, const OTMLNodePtr& styleNode)

@@ -171,6 +171,11 @@ int main(int argc, const char* argv[]) {
     g_lua.pushBoolean(localPassives || isolatedProfile);
     g_lua.setGlobal("LOCAL_PASSIVES_TEST");
 
+#ifdef __EMSCRIPTEN__
+    g_lua.pushBoolean(true);
+    g_lua.setGlobal("BROWSER_CLIENT");
+#endif
+
     if (testMode) {
         g_logger.setTestingMode();    
     }

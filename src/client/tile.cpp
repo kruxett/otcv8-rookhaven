@@ -1076,6 +1076,17 @@ bool Tile::isPathable()
     return true;
 }
 
+bool Tile::isVoidBackdropAbove(uint8 viewerFloor)
+{
+    // Rookhaven 8.60 void rooms retain this backdrop on their own floor.
+    // From the surface, an overhead backdrop is neither a roof nor a target.
+    constexpr int voidGroundClientId = 100;
+    if (viewerFloor != Otc::SEA_FLOOR || m_position.z >= viewerFloor)
+        return false;
+    const auto ground = getGround();
+    return ground && ground->getId() == voidGroundClientId;
+}
+
 bool Tile::isFullGround()
 {
     ItemPtr ground = getGround();

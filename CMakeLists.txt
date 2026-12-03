@@ -26,6 +26,11 @@ list(APPEND CMAKE_IGNORE_PATH
 
 project(otclient)
 
+if(EMSCRIPTEN)
+    include(src/framework/cmake/BrowserClient.cmake)
+    return()
+endif()
+
 # Prefer NEW behavior for _ROOT variables
 if(POLICY CMP0144)
   cmake_policy(SET CMP0144 NEW)
@@ -141,10 +146,6 @@ else()
         "${VCPKG_INSTALLED_DIR}/installed/x64-windows-static/debug/bin"
         "${VCPKG_INSTALLED_DIR}/installed/x64-windows-static/include"
         "${VCPKG_INSTALLED_DIR}/installed/x64-windows-static/debug/include")
-endif()
-
-if(CMAKE_BASE_NAME STREQUAL "em++")
-    set(WASM ON)
 endif()
 
 set(CMAKE_CXX_STANDARD 17)

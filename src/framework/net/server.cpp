@@ -32,6 +32,9 @@ Server::Server(int port)
 
 ServerPtr Server::create(int port)
 {
+#ifdef __EMSCRIPTEN__
+    return {};
+#else
     try {
         Server *server = new Server(port);
         return ServerPtr(server);
@@ -40,6 +43,7 @@ ServerPtr Server::create(int port)
         g_logger.error(stdext::format("Failed to initialize server: %s", e.what()));
         return ServerPtr();
     }
+#endif
 }
 
 void Server::close()
@@ -51,6 +55,7 @@ void Server::close()
 
 void Server::acceptNext()
 {
+#ifndef __EMSCRIPTEN__
     ConnectionPtr connection = ConnectionPtr(new Connection);
     connection->m_connecting = true;
     auto self = static_self_cast<Server>();
@@ -61,4 +66,5 @@ void Server::acceptNext()
         }
         self->callLuaField("onAccept", connection, error.message(), error.value());
     });
+#endif
 }

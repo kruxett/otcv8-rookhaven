@@ -33,7 +33,7 @@
 #include <framework/platform/platform.h>
 #include <framework/http/http.h>
 
-#if !(defined(ANDROID) || defined(FREE_VERSION))
+#if !(defined(ANDROID) || defined(FREE_VERSION) || defined(__EMSCRIPTEN__))
 #include <boost/process/v1.hpp>
 #endif
 
@@ -182,7 +182,7 @@ void Application::close()
 
 void Application::restart()
 {
-#if !(defined(ANDROID) || defined(FREE_VERSION))
+#if !(defined(ANDROID) || defined(FREE_VERSION) || defined(__EMSCRIPTEN__))
     boost::process::v1::child c(g_resources.getBinaryName());
     std::error_code ec2;
     if (c.wait_for(std::chrono::seconds(1), ec2)) {
@@ -197,7 +197,7 @@ void Application::restart()
 
 void Application::restartArgs(const std::vector<std::string>& args)
 {
-#if !(defined(ANDROID) || defined(FREE_VERSION))
+#if !(defined(ANDROID) || defined(FREE_VERSION) || defined(__EMSCRIPTEN__))
     boost::process::v1::child c(g_resources.getBinaryName(), boost::process::v1::args(args));
     std::error_code ec2;
     if (c.wait_for(std::chrono::seconds(1), ec2)) {

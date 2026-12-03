@@ -732,7 +732,7 @@ bool Map::isCovered(const Position& pos, int firstFloor)
     while(tilePos.coveredUp() && tilePos.z >= firstFloor) {
         TilePtr tile = getTile(tilePos);
         // the below tile is covered when the above tile has a full ground
-        if(tile && tile->isFullGround())
+        if(tile && !tile->isVoidBackdropAbove(pos.z) && tile->isFullGround())
             return true;
     }
     return false;

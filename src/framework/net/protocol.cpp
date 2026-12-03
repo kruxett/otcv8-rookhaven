@@ -23,7 +23,11 @@
 #include "protocol.h"
 #include "connection.h"
 #include <framework/core/application.h>
+#ifdef __EMSCRIPTEN__
+#include <unistd.h>
+#else
 #include <openssl/rand.h>
+#endif
 
 #include <framework/net/packet_player.h>
 #include <framework/net/packet_recorder.h>
@@ -64,6 +68,9 @@ Protocol::~Protocol()
 
 void Protocol::connect(const std::string& host, uint16 port)
 {
+#ifdef __EMSCRIPTEN__
+    connectBrowser(false);
+#else
 #ifdef ROOKHAVEN_QA_CLIENT
     if ((host != "127.0.0.1" && host != "::1") || g_proxy.isActive())
         stdext::throw_exception("QA clients can connect only to a local fixture without proxies.");
@@ -78,7 +85,20 @@ void Protocol::connect(const std::string& host, uint16 port)
     m_connection = ConnectionPtr(new Connection);
     m_connection->setErrorCallback(std::bind(&Protocol::onError, asProtocol(), std::placeholders::_1));
     m_connection->connect(host, port, std::bind(&Protocol::onConnect, asProtocol()));
+#endif
 }
+
+#ifdef __EMSCRIPTEN__
+void Protocol::connectBrowser(bool game)
+{
+    m_disconnected = false;
+    m_connection = ConnectionPtr(new Connection);
+    if (game)
+        m_connection->setBrowserGameConnection();
+    m_connection->setErrorCallback(std::bind(&Protocol::onError, asProtocol(), std::placeholders::_1));
+    m_connection->connect({}, 0, std::bind(&Protocol::onConnect, asProtocol()));
+}
+#endif
 
 void Protocol::disconnect()
 {
@@ -269,7 +289,11 @@ void Protocol::internalRecvData(uint8* buffer, uint32 size)
 
 void Protocol::generateXteaKey()
 {
+#ifdef __EMSCRIPTEN__
+    if (getentropy(m_xteaKey, sizeof(m_xteaKey)) != 0)
+#else
     if (RAND_bytes(reinterpret_cast<unsigned char*>(m_xteaKey), sizeof(m_xteaKey)) != 1)
+#endif
         stdext::throw_exception("Unable to establish an encrypted connection.");
 }
 

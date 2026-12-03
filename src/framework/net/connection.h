@@ -50,6 +50,9 @@ public:
     static void terminate();
 
     void connect(const std::string& host, uint16 port, const std::function<void()>& connectCallback);
+#ifdef __EMSCRIPTEN__
+    void setBrowserGameConnection() { m_browserGameConnection = true; }
+#endif
     void close();
 
     void write(uint8* buffer, size_t size);
@@ -68,6 +71,7 @@ public:
     ConnectionPtr asConnection() { return static_self_cast<Connection>(); }
 
 protected:
+#ifndef __EMSCRIPTEN__
     void internal_connect(const ResolverResults& endpoints);
     void internal_write();
     void onResolve(const boost::system::error_code& error, ResolverResults endpoints);
@@ -76,12 +80,23 @@ protected:
     void onWrite(const boost::system::error_code& error, size_t writeSize, std::shared_ptr<asio::streambuf> outputStream);
     void onRecv(const boost::system::error_code& error, size_t recvSize);
     void onTimeout(const boost::system::error_code& error);
+#endif
     void handleError(const boost::system::error_code& error);
 
     std::function<void()> m_connectCallback;
     ErrorCallback m_errorCallback;
     RecvCallback m_recvCallback;
 
+#ifdef __EMSCRIPTEN__
+    struct BrowserSocket;
+    std::shared_ptr<BrowserSocket> m_browserSocket;
+    std::vector<uint8> m_browserInput;
+    std::string m_readDelimiter;
+    uint32 m_readSize = 0;
+    std::chrono::steady_clock::time_point m_deadline;
+    bool m_browserGameConnection = false;
+    void pollBrowserSocket();
+#else
     asio::steady_timer m_readTimer;
     asio::steady_timer m_writeTimer;
     asio::steady_timer m_delayedWriteTimer;
@@ -91,8 +106,9 @@ protected:
     static std::list<std::shared_ptr<asio::streambuf>> m_outputStreams;
     std::shared_ptr<asio::streambuf> m_outputStream;
     asio::streambuf m_inputStream;
-    bool m_connected;
-    bool m_connecting;
+#endif
+    bool m_connected = false;
+    bool m_connecting = false;
     boost::system::error_code m_error;
     stdext::timer m_activityTimer;
 

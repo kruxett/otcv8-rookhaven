@@ -36,7 +36,11 @@ void ProtocolGame::login(const std::string& accountName, const std::string& acco
     m_characterName = characterName;
     m_worldName = worldName;
 
+#ifdef __EMSCRIPTEN__
+    connectBrowser(true);
+#else
     connect(host, port);
+#endif
 }
 
 void ProtocolGame::onConnect()

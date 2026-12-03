@@ -30,6 +30,8 @@
 
 #ifndef __EMSCRIPTEN__
 typedef struct rsa_st RSA;
+#else
+#include <mbedtls/rsa.h>
 #endif
 
 class Crypt
@@ -71,6 +73,9 @@ private:
     boost::uuids::uuid m_machineUUID;
 #ifndef __EMSCRIPTEN__
     RSA *m_rsa;
+#else
+    mbedtls_rsa_context m_rsa;
+    bool m_hasRsaPublicKey = false;
 #endif
 };
 

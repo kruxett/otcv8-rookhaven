@@ -37,6 +37,8 @@
 #include <openssl/md5.h>
 #include <openssl/bn.h>
 #include <openssl/err.h>
+#else
+#include <mbedtls/md.h>
 #endif
 #include <zlib.h>
 
@@ -45,10 +47,30 @@ static inline bool is_base64(unsigned char c) { return (isalnum(c) || (c == '+')
 
 Crypt g_crypt;
 
+#ifdef __EMSCRIPTEN__
+static std::string browserDigest(mbedtls_md_type_t type, const std::string& data, bool upperCase)
+{
+    const auto* algorithm = mbedtls_md_info_from_type(type);
+    unsigned char digest[MBEDTLS_MD_MAX_SIZE];
+    if (!algorithm || mbedtls_md(algorithm, reinterpret_cast<const unsigned char*>(data.data()),
+                                  data.size(), digest) != 0)
+        stdext::throw_exception("Unable to hash browser client data");
+    const char* hex = upperCase ? "0123456789ABCDEF" : "0123456789abcdef";
+    std::string result;
+    for (unsigned int i = 0; i < mbedtls_md_get_size(algorithm); ++i) {
+        result += hex[digest[i] >> 4];
+        result += hex[digest[i] & 15];
+    }
+    return result;
+}
+#endif
+
 Crypt::Crypt()
 {
 #ifndef __EMSCRIPTEN__
     m_rsa = RSA_new();
+#else
+    mbedtls_rsa_init(&m_rsa);
 #endif
 }
 
@@ -56,6 +78,8 @@ Crypt::~Crypt()
 {
 #ifndef __EMSCRIPTEN__
     RSA_free(m_rsa);
+#else
+    mbedtls_rsa_free(&m_rsa);
 #endif
 }
 
@@ -247,7 +271,7 @@ std::string Crypt::md5Encode(const std::string& decoded_string, bool upperCase)
     std::transform(result.begin(), result.end(), result.begin(), tolower);
     return result;
 #else
-    return "";
+    return browserDigest(MBEDTLS_MD_MD5, decoded_string, upperCase);
 #endif
 }
 
@@ -272,7 +296,7 @@ std::string Crypt::sha1Encode(const std::string& decoded_string, bool upperCase)
     std::transform(result.begin(), result.end(), result.begin(), tolower);
     return result;
 #else
-    return "";
+    return browserDigest(MBEDTLS_MD_SHA1, decoded_string, upperCase);
 #endif
 }
 
@@ -297,7 +321,7 @@ std::string Crypt::sha256Encode(const std::string& decoded_string, bool upperCas
     std::transform(result.begin(), result.end(), result.begin(), tolower);
     return result;
 #else
-    return "";
+    return browserDigest(MBEDTLS_MD_SHA256, decoded_string, upperCase);
 #endif
 }
 
@@ -322,7 +346,7 @@ std::string Crypt::sha512Encode(const std::string& decoded_string, bool upperCas
     std::transform(result.begin(), result.end(), result.begin(), tolower);
     return result;
 #else
-    return "";
+    return browserDigest(MBEDTLS_MD_SHA512, decoded_string, upperCase);
 #endif
 }
 
@@ -375,6 +399,21 @@ void Crypt::rsaSetPublicKey(const std::string& n, const std::string& e)
     BN_dec2bn(&be, e.c_str());
     RSA_set0_key(m_rsa, bn, be, nullptr);
 #endif
+#else
+    m_hasRsaPublicKey = false;
+    mbedtls_rsa_free(&m_rsa);
+    mbedtls_rsa_init(&m_rsa);
+    mbedtls_mpi modulus, exponent;
+    mbedtls_mpi_init(&modulus);
+    mbedtls_mpi_init(&exponent);
+    m_hasRsaPublicKey =
+        mbedtls_mpi_read_string(&modulus, 10, n.c_str()) == 0 &&
+        mbedtls_mpi_read_string(&exponent, 10, e.c_str()) == 0 &&
+        mbedtls_mpi_bitlen(&modulus) == 2048 && mbedtls_mpi_cmp_int(&exponent, 65537) == 0 &&
+        mbedtls_rsa_import(&m_rsa, &modulus, nullptr, nullptr, nullptr, &exponent) == 0 &&
+        mbedtls_rsa_complete(&m_rsa) == 0 && mbedtls_rsa_check_pubkey(&m_rsa) == 0;
+    mbedtls_mpi_free(&modulus);
+    mbedtls_mpi_free(&exponent);
 #endif
 }
 
@@ -451,7 +490,13 @@ bool Crypt::rsaEncrypt(unsigned char *msg, int size)
         return false;
     return RSA_public_encrypt(size, msg, msg, m_rsa, RSA_NO_PADDING) != -1;
 #else
-    return false;
+    if (!m_hasRsaPublicKey || size != rsaGetSize())
+        return false;
+    std::array<unsigned char, 256> encrypted;
+    if (mbedtls_rsa_public(&m_rsa, msg, encrypted.data()) != 0)
+        return false;
+    std::copy(encrypted.begin(), encrypted.end(), msg);
+    return true;
 #endif
 }
 
@@ -471,7 +516,7 @@ int Crypt::rsaGetSize()
 #ifndef __EMSCRIPTEN__
     return RSA_size(m_rsa);
 #else
-    return 0;
+    return m_hasRsaPublicKey ? static_cast<int>(mbedtls_rsa_get_len(&m_rsa)) : 0;
 #endif
 }
 

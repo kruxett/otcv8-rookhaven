@@ -115,6 +115,7 @@ public:
     bool isPathable();
     bool isWalkable(bool ignoreCreatures = false);
     bool isFullGround();
+    bool isVoidBackdropAbove(uint8 viewerFloor);
     bool isFullyOpaque();
     bool isSingleDimension();
     bool isLookPossible();

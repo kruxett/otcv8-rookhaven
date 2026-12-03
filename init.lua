@@ -23,6 +23,10 @@ Services = {
   status = ""
 }
 
+if BROWSER_CLIENT then
+  Services.updater = ""
+end
+
 -- A native flag selects a separate settings directory before Lua starts.
 -- This profile is deliberately loopback-only and never invokes the updater.
 if LOCAL_PASSIVES_TEST then

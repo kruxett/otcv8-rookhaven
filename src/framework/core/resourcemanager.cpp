@@ -37,7 +37,7 @@
 #include <thread>
 #include <chrono>
 
-#if !(defined(ANDROID) || defined(FREE_VERSION))
+#if !(defined(ANDROID) || defined(FREE_VERSION) || defined(__EMSCRIPTEN__))
 #include <boost/process/v1.hpp>
 #if defined(WIN32)
 #include <boost/process/v1/windows.hpp>
@@ -48,10 +48,7 @@
 
 #define PHYSFS_DEPRECATED
 #include <physfs.h>
-#ifndef __EMSCRIPTEN__
 #include <zip.h>
-#include <zlib.h>
-#endif
 
 ResourceManager g_resources;
 static const std::string INIT_FILENAME = "init.lua";
@@ -81,7 +78,7 @@ void ResourceManager::terminate()
 }
 
 bool ResourceManager::launchCorrect(const std::string& product, const std::string& app) { // curently works only on windows
-#if !(defined(ANDROID) || defined(FREE_VERSION))
+#if !(defined(ANDROID) || defined(FREE_VERSION) || defined(__EMSCRIPTEN__))
     (void)product;
     (void)app;
 
@@ -323,6 +320,8 @@ bool ResourceManager::launchCorrect(const std::string& product, const std::strin
 bool ResourceManager::setupWriteDir(const std::string& product, const std::string& app) {
 #ifdef ANDROID
     const char* localDir = g_androidState->activity->internalDataPath;
+#elif defined(__EMSCRIPTEN__)
+    const char* localDir = "/rookhaven-profile";
 #else
     const char* localDir = PHYSFS_getPrefDir(product.c_str(), app.c_str());
 #endif
@@ -1077,6 +1076,17 @@ std::map<std::string, std::string> ResourceManager::filesChecksums()
 std::string ResourceManager::selfChecksum() {
 #ifdef ANDROID
     return "";
+#elif defined(__EMSCRIPTEN__)
+    // The launcher hashes the exact bytes it passes to the WebAssembly runtime.
+    // This file lives in the runtime filesystem, outside the writable profile.
+    std::ifstream file("/.rookhaven-wasm-sha256", std::ios::binary);
+    std::string checksum(64, '\0');
+    if (!file.read(checksum.data(), checksum.size()) || file.peek() != std::char_traits<char>::eof() ||
+        !std::all_of(checksum.begin(), checksum.end(), [](char c) {
+            return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f');
+        }))
+        return "";
+    return checksum;
 #else
     static std::string checksum;
     if (!checksum.empty())

@@ -1,0 +1,112 @@
+# Local browser client build
+
+The browser target compiles the existing C++ client and loads its Lua, OTUI and
+retro layout from the same sources as Windows. The browser package uses Lua
+source for Lua 5.1. The Windows build keeps its LuaJIT bytecode format. The
+generated resource manifests identify the exact resources shipped to each
+target.
+
+## Build from PowerShell
+
+Provision Emscripten SDK **6.0.13**, CMake 3.25 or newer, Ninja, Git and Python
+3.10 or newer. Install and activate the pinned SDK inside its checkout:
+
+```powershell
+python <emsdk-directory>/emsdk.py install 6.0.13
+python <emsdk-directory>/emsdk.py activate --embedded 6.0.13
+```
+
+From the client repository:
+
+```powershell
+./tools/build-browser.ps1 -EmsdkDirectory <emsdk-directory> -PublicKeyFile tools/keys/dev-rsa.txt
+```
+
+The default login endpoint is the disposable local endpoint. The build downloads
+pinned sources for its WebAssembly libraries and writes build outputs under
+`out/build/browser`. Stage a completed build before serving it so a rebuild
+cannot replace one of the files while a player is loading.
+
+```powershell
+./tools/stage-browser-release.ps1 -BuildDirectory out/build/browser -StageDirectory out/browser-release/local
+```
+
+## Play against a disposable local server
+
+Use Python 3.11 or newer for the gateway and install `aiohttp==3.14.5`. Build
+both clients with the disposable TFS instance's public RSA modulus. Use a
+newly built TFS in a copied runtime/database. Configure two free loopback
+relay ports in the copied `config.lua`, as shown below. Copy the browser
+stage's `browser_integrity_expected.txt` and the Windows package's
+`client_integrity_expected.txt` into the copied server's `data/`. Each file
+contains the resource fingerprint followed by the executable SHA-256.
+Use `passiveTestEnabled = false` to exercise normal compatibility checks.
+
+```powershell
+python tools/serve-browser-fixture.py --build out/browser-release/local/assets --login-port 7176 --game-port 7177 --proxy-header
+```
+
+Open `http://127.0.0.1:18743/play/`. The preview serves the client with the
+browser isolation headers and sends the existing login and game byte streams
+through two WebSocket routes on the same origin. The launcher hashes the
+WebAssembly bytes it actually starts for the compatibility proof. Settings,
+hotkey files and saved minimap data use the origin's IndexedDB profile. One
+tab can write the profile at a time. Use the same origin across updates so a
+new asset version can load the existing profile.
+
+An older TFS fixture can still be used to isolate browser rendering and
+settings checks. Point the gateway at that fixture's normal TCP login and game
+ports, omit `--proxy-header`, and use the browser pin temporarily in the old
+fixture's `data/client_integrity_expected.txt`.
+
+## Prepare DEV
+
+Build and stage the same source revision with the DEV public RSA modulus and
+the release endpoint. Keep the Windows package on its existing updater workflow.
+The browser launcher uses immutable, content-addressed asset URLs generated from
+all three browser files, and loads the launcher fresh on each page load.
+For coordinated updates stage both artifacts before updating either channel.
+Keep the previous browser stage, browser pin and private edge settings together
+as a rollback set.
+
+**Add these two lines to DEV's private `config.lua` when enabling browser play.**
+Use two free ports distinct from the ordinary login, game and status ports.
+The following values are examples.
+
+```lua
+browserLoginPort = 7176
+browserGamePort = 7177
+```
+
+These are startup-only and bind to IPv4 loopback on the TFS host. Copy the
+staged browser pin to that runtime's `data/browser_integrity_expected.txt`.
+The existing Windows login continues to use `data/client_integrity_expected.txt`.
+The relay path takes only the browser pin, and the direct path takes only the
+Windows pin. This change requires a new TFS executable and no database migration.
+
+Run the gateway on the same host as TFS with the staged assets. For hosted
+mode give it the private IPv4 bind, the exact public HTTPS origin, the private
+TLS certificate/key, an owner-protected file with an alphanumeric edge key of
+at least 32 characters, and `--proxy-header`. For example:
+
+```powershell
+python tools/serve-browser-fixture.py --build <stage>/assets --bind <private-ip> --port 18743 --login-port 7176 --game-port 7177 --origin https://dev.rookhaven-ot.com --tls-certificate <certificate> --tls-key <key> --edge-key-file <edge-key-file> --proxy-header --max-connections 128
+```
+
+Restrict the private gateway listener to the website reverse proxy. The
+website Play overlay authenticates to the gateway over TLS, verifies its
+certificate, and replaces forwarded headers with the address resolved by the
+trusted public edge. TFS uses that IPv4 address for existing connection and ban
+checks. Browser connections require an IPv4 client address while TFS uses its
+current IPv4 address model.
+
+Enable the optional Play website configuration from the website repository's
+`deploy/compose.play.yml` and `deploy/play.conf.example`. The public edge must
+pass WebSocket upgrades for the two socket routes. To roll back, close the
+optional website route or restore the previous browser stage and matching pin
+together. Existing Windows updater artifacts are independent of this route.
+
+Before any rollout, smoke-test the two real release paths against the rebuilt
+TFS. Check normal and rejected pins on both listeners, game entry, movement,
+backpack/chat, logout, browser profile restart, and the staged asset hashes.
+Use a private local fixture for this test.
