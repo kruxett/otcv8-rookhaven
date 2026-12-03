@@ -84,13 +84,14 @@ The existing Windows login continues to use `data/client_integrity_expected.txt`
 The relay path takes only the browser pin, and the direct path takes only the
 Windows pin. This change requires a new TFS executable and no database migration.
 
-Run the gateway on the same host as TFS with the staged assets. For hosted
+Run the staged gateway on the same host as TFS. Keep the staged
+`browser-loading-background.jpg` next to `serve-browser-fixture.py`. For hosted
 mode give it the private IPv4 bind, the exact public HTTPS origin, the private
 TLS certificate/key, an owner-protected file with an alphanumeric edge key of
 at least 32 characters, and `--proxy-header`. For example:
 
 ```powershell
-python tools/serve-browser-fixture.py --build <stage>/assets --bind <private-ip> --port 18743 --login-port 7176 --game-port 7177 --origin https://dev.rookhaven-ot.com --tls-certificate <certificate> --tls-key <key> --edge-key-file <edge-key-file> --proxy-header --max-connections 128
+python <stage>/serve-browser-fixture.py --build <stage>/assets --bind <private-ip> --port 18743 --login-port 7176 --game-port 7177 --origin https://dev.rookhaven-ot.com --tls-certificate <certificate> --tls-key <key> --edge-key-file <edge-key-file> --proxy-header --max-connections 128
 ```
 
 Restrict the private gateway listener to the website reverse proxy. The

@@ -8,7 +8,15 @@ function init()
   background:lower()
 
   clientVersionLabel = background:getChildById('clientVersionLabel')
-  clientVersionLabel:setText(g_app.getName() .. ' ' .. g_app.getVersion() .. '\nrev ' .. g_app.getBuildRevision() .. '\nMade for ' .. g_app.getAuthor())
+  if BROWSER_CLIENT then
+    clientVersionLabel:setText('Version ' .. g_app.getVersion())
+    clientVersionLabel:setWidth(124)
+    clientVersionLabel:setHeight(28)
+    clientVersionLabel:setMarginRight(12)
+    clientVersionLabel:setMarginBottom(12)
+  else
+    clientVersionLabel:setText(g_app.getName() .. ' ' .. g_app.getVersion() .. '\nrev ' .. g_app.getBuildRevision() .. '\nMade for ' .. g_app.getAuthor())
+  end
   
   if not g_game.isOnline() then
     addEvent(function() g_effects.fadeIn(clientVersionLabel, 1500) end)

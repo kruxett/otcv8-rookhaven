@@ -34,4 +34,8 @@ $release = [ordered]@{
 @($manifest.fingerprint, $artifacts['RookhavenBrowser.wasm']) |
     Set-Content -LiteralPath (Join-Path $stage 'browser_integrity_expected.txt') -Encoding ascii
 $release | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'release.json') -Encoding utf8
+$gatewayFiles = @('serve-browser-fixture.py', 'browser-loading-background.jpg')
+foreach ($name in $gatewayFiles) {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination (Join-Path $stage $name)
+}
 Get-Item -LiteralPath $stage

@@ -17,38 +17,83 @@ CHUNK_SIZE = 65_536
 MAX_CONNECTIONS = 8
 IO_TIMEOUT = 30
 BUILD_FILES = {"RookhavenBrowser.js", "RookhavenBrowser.wasm", "RookhavenBrowser.data"}
+LOADING_ART = Path(__file__).with_name("browser-loading-background.jpg")
 
 INDEX = """<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rookhaven</title><link rel="stylesheet" href="play.css"></head>
-<body><p id="status" role="status">Loading Rookhaven…</p>
-<button id="retry" type="button" hidden>Retry</button>
+<body>
 <canvas id="canvas" tabindex="0" aria-label="Rookhaven game"></canvas>
+<section id="loading" aria-label="Game startup">
+  <div class="loading-panel">
+    <h1>Entering Rookhaven</h1>
+    <div class="loading-detail">
+      <p id="status" role="status">Preparing the client…</p>
+      <span id="percentage" aria-hidden="true"></span>
+    </div>
+    <progress id="progress" max="100" aria-label="Game download progress"></progress>
+    <button id="retry" type="button" hidden>Retry</button>
+  </div>
+</section>
 <script src="play.js"></script></body>
 </html>
 """
 
-STYLE = """body { margin: 0; overflow: hidden; background: #171614; color: #eee; font: 16px sans-serif; }
-#status { position: fixed; z-index: 1; margin: 1rem; }
-#retry { position: fixed; z-index: 1; top: 3.75rem; left: 1rem; padding: 0.4rem 1rem;
-    color: #eee; background: #35322c; border: 1px solid #9a8b61; font: inherit; }
+STYLE = """body { margin: 0; overflow: hidden; background: #101217; color: #eee4cf; font: 16px Verdana, sans-serif; }
 canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; outline-offset: -2px; }
 canvas:focus-visible { outline: 2px solid #9a8b61; }
+#loading { position: fixed; z-index: 1; inset: 0; display: grid; align-items: end; justify-items: center;
+    box-sizing: border-box; padding: 1rem 1rem clamp(2rem, 11vh, 7rem);
+    background: linear-gradient(180deg, #1012170a 40%, #101217e6 100%),
+        #101217 url("loading-background.jpg") center 35% / cover no-repeat; }
+#loading:has(#status[hidden]) { display: none; }
+.loading-panel { box-sizing: border-box; width: min(100%, 32rem); padding: 1.15rem 1.35rem 1.25rem;
+    background: linear-gradient(#252523fa, #171714fa); border: 1px solid #74613f;
+    box-shadow: inset 0 0 0 3px #111211, 0 8px 28px #000b; }
+.loading-panel h1 { margin: 0 0 0.75rem; color: #f0dfb8; font: bold 1.35rem Georgia, serif; }
+.loading-detail { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline;
+    color: #d7cebb; font-size: 0.875rem; }
+#status { margin: 0; }
+#percentage { font-variant-numeric: tabular-nums; color: #e4c487; }
+#progress { display: block; box-sizing: border-box; width: 100%; height: 0.65rem; margin-top: 0.65rem;
+    appearance: none; background: #10110f; border: 1px solid #72644a; accent-color: #b78a45; }
+#progress[hidden] { display: none; }
+#progress::-webkit-progress-bar { background: #10110f; }
+#progress::-webkit-progress-value { background: linear-gradient(90deg, #8b5a30, #dfb46a); }
+#progress::-moz-progress-bar { background: #c79751; }
+#progress:not([value]) { background: linear-gradient(90deg, #10110f, #685537, #10110f); }
+#retry { margin-top: 0.9rem; padding: 0.4rem 1rem; color: #f0dfb8; background: #35322c;
+    border: 1px solid #9a8b61; font: inherit; cursor: pointer; }
+#retry:focus-visible { outline: 2px solid #e4c487; outline-offset: 3px; }
+@media (orientation: portrait) {
+    #loading { background-size: cover, auto 66%; background-position: center, center 27%; }
+}
 """
 
-LAUNCHER = """'use strict';
+LAUNCHER = r"""'use strict';
 const assets = new URL('./builds/@BUILD_ID@/', document.currentScript.src);
 const canvas = document.getElementById('canvas');
 const status = document.getElementById('status');
 const retry = document.getElementById('retry');
+const progress = document.getElementById('progress');
+const percentage = document.getElementById('percentage');
 let started = false;
 let failed = false;
+function setLoadingPhase(message, value) {
+    if (failed || started) return;
+    if (status.textContent !== message) status.textContent = message;
+    if (value === undefined) progress.removeAttribute('value');
+    else progress.value = value;
+    percentage.textContent = value === undefined ? '' : value + '%';
+}
 function showStartupError(message) {
     if (failed) return;
     failed = true;
     status.hidden = false;
     status.textContent = message;
+    progress.hidden = true;
+    percentage.textContent = '';
     retry.hidden = false;
 }
 retry.addEventListener('click', () => location.reload());
@@ -104,6 +149,7 @@ async function launch() {
     });
 }
 async function startClient() {
+    setLoadingPhase('Downloading the client…');
     let wasm;
     try {
         const response = await fetch(new URL('RookhavenBrowser.wasm', assets));
@@ -112,12 +158,14 @@ async function startClient() {
     } catch {
         throw new Error('Unable to download the client. Check your connection and retry.');
     }
+    setLoadingPhase('Verifying the client…');
     const checksum = await crypto.subtle.digest('SHA-256', wasm);
     const hex = Array.from(new Uint8Array(checksum), b => b.toString(16).padStart(2, '0')).join('');
     window.Module = {
         canvas, wasmBinary: wasm,
         locateFile: filename => new URL(filename, assets).href,
         preRun: [runtime => {
+            setLoadingPhase('Starting the game…');
             const profile = '/rookhaven-profile';
             const { FS, IDBFS } = runtime;
             FS.writeFile('/.rookhaven-wasm-sha256', hex);
@@ -134,7 +182,16 @@ async function startClient() {
         }],
         onRuntimeInitialized() { started = true; status.hidden = true; canvas.focus(); },
         onAbort() { showStartupError('The client stopped. Retry to restart it.'); },
-        setStatus(message) { if (!failed) status.textContent = message || ''; }
+        setStatus(message) {
+            const download = (message || '').match(/^Downloading data\.\.\.(?: \((\d+)\/(\d+)\))?$/);
+            if (!download) return;
+            if (!download[2] || Number(download[2]) === 0) setLoadingPhase('Downloading game data…');
+            else {
+                const value = Math.min(100, Math.floor(100 * Number(download[1]) / Number(download[2])));
+                if (value === 100) setLoadingPhase('Starting the game…');
+                else setLoadingPhase('Downloading game data…', value);
+            }
+        }
     };
     const loader = document.createElement('script');
     loader.src = new URL('RookhavenBrowser.js', assets);
@@ -208,6 +265,8 @@ def create_app(build: Path, port: int, login_port: int, game_port: int, *,
                                 content_type="application/javascript")
         if name == "play.css":
             return web.Response(text=STYLE, content_type="text/css")
+        if name == "loading-background.jpg":
+            return web.FileResponse(LOADING_ART)
         if name is None:
             return web.Response(text=INDEX, content_type="text/html")
         raise web.HTTPNotFound()
