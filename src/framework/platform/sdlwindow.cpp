@@ -6,6 +6,25 @@
 #include <framework/core/logger.h>
 #include <framework/graphics/image.h>
 #include <emscripten.h>
+#include <memory>
+
+namespace {
+Uint32 pasteEvent = static_cast<Uint32>(-1);
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void rookhavenPaste(const char* text)
+{
+    if (pasteEvent == static_cast<Uint32>(-1))
+        return;
+    // Queue clipboard text with SDL input so an earlier Ctrl+A is processed
+    // before inserting the paste, even if both arrive in the same frame.
+    auto content = std::make_unique<std::string>(text);
+    SDL_Event event{};
+    event.type = pasteEvent;
+    event.user.data1 = content.get();
+    if (SDL_PushEvent(&event) == 1)
+        content.release();
+}
 
 namespace {
 Fw::Key translateKey(SDL_Keycode key)
@@ -82,6 +101,9 @@ void SDLWindow::init()
     SDL_SetHint(SDL_HINT_EMSCRIPTEN_ASYNCIFY, "0");
     if (SDL_InitSubSystem(SDL_INIT_VIDEO) != 0)
         windowError("Unable to initialize browser video");
+    pasteEvent = SDL_RegisterEvents(1);
+    if (pasteEvent == static_cast<Uint32>(-1))
+        windowError("Unable to register browser clipboard input");
 
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
@@ -105,6 +127,12 @@ void SDLWindow::init()
 void SDLWindow::terminate()
 {
     SDL_StopTextInput();
+    if (pasteEvent != static_cast<Uint32>(-1)) {
+        SDL_Event event;
+        while (SDL_PeepEvents(&event, 1, SDL_GETEVENT, pasteEvent, pasteEvent) == 1)
+            delete static_cast<std::string*>(event.user.data1);
+        pasteEvent = static_cast<Uint32>(-1);
+    }
     restoreMouseCursor();
     for (auto* cursor : m_cursors)
         SDL_FreeCursor(cursor);
@@ -124,6 +152,11 @@ void SDLWindow::poll()
 {
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
+        if (event.type == pasteEvent) {
+            std::unique_ptr<std::string> content(static_cast<std::string*>(event.user.data1));
+            handleTextInput(std::move(*content));
+            continue;
+        }
         switch (event.type) {
             case SDL_QUIT:
                 g_dispatcher.addEvent([this] {

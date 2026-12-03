@@ -23,6 +23,7 @@ INDEX = """<!doctype html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rookhaven</title><link rel="stylesheet" href="play.css"></head>
 <body><p id="status" role="status">Loading Rookhaven…</p>
+<button id="retry" type="button" hidden>Retry</button>
 <canvas id="canvas" tabindex="0" aria-label="Rookhaven game"></canvas>
 <script src="play.js"></script></body>
 </html>
@@ -30,6 +31,8 @@ INDEX = """<!doctype html>
 
 STYLE = """body { margin: 0; overflow: hidden; background: #171614; color: #eee; font: 16px sans-serif; }
 #status { position: fixed; z-index: 1; margin: 1rem; }
+#retry { position: fixed; z-index: 1; top: 3.75rem; left: 1rem; padding: 0.4rem 1rem;
+    color: #eee; background: #35322c; border: 1px solid #9a8b61; font: inherit; }
 canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; outline-offset: -2px; }
 canvas:focus-visible { outline: 2px solid #9a8b61; }
 """
@@ -38,7 +41,37 @@ LAUNCHER = """'use strict';
 const assets = new URL('./builds/@BUILD_ID@/', document.currentScript.src);
 const canvas = document.getElementById('canvas');
 const status = document.getElementById('status');
+const retry = document.getElementById('retry');
+let started = false;
+let failed = false;
+function showStartupError(message) {
+    if (failed) return;
+    failed = true;
+    status.hidden = false;
+    status.textContent = message;
+    retry.hidden = false;
+}
+retry.addEventListener('click', () => location.reload());
+window.addEventListener('unhandledrejection', () => {
+    if (!started) showStartupError('Rookhaven could not finish loading. Check your connection and retry.');
+});
 canvas.addEventListener('contextmenu', event => event.preventDefault());
+// Let the browser handle its paste shortcut. SDL normally cancels the
+// keydown, which prevents the browser from delivering the clipboard event.
+for (const type of ['keydown', 'keyup']) {
+    window.addEventListener(type, event => {
+        if (document.activeElement === canvas && (event.ctrlKey || event.metaKey) &&
+            !event.altKey && event.key.toLowerCase() === 'v') {
+            event.stopImmediatePropagation();
+        }
+    }, true);
+}
+document.addEventListener('paste', event => {
+    if (!started || failed || document.activeElement !== canvas) return;
+    event.preventDefault();
+    const text = event.clipboardData?.getData('text/plain');
+    if (text) Module.ccall('rookhavenPaste', null, ['string'], [text.slice(0, 4096)]);
+});
 
 // SDL sizes the game from the CSS box on window resize. The shared client
 // also restores its saved desktop dimensions during startup, so ask SDL to
@@ -60,6 +93,9 @@ new MutationObserver(reconcileCanvas).observe(canvas, {
 new ResizeObserver(reconcileCanvas).observe(canvas);
 
 async function launch() {
+    if (!window.isSecureContext || !window.crossOriginIsolated) {
+        throw new Error('Rookhaven needs a secure, isolated browser tab. Open the Play page directly and retry.');
+    }
     if (!navigator.locks) throw new Error('This browser does not support Rookhaven profiles.');
     await navigator.locks.request('rookhaven-player-profile', { ifAvailable: true }, async lock => {
         if (!lock) throw new Error('Rookhaven is already open in another tab.');
@@ -68,9 +104,14 @@ async function launch() {
     });
 }
 async function startClient() {
-    const response = await fetch(new URL('RookhavenBrowser.wasm', assets));
-    if (!response.ok) throw new Error('Unable to download the client.');
-    const wasm = await response.arrayBuffer();
+    let wasm;
+    try {
+        const response = await fetch(new URL('RookhavenBrowser.wasm', assets));
+        if (!response.ok) throw new Error();
+        wasm = await response.arrayBuffer();
+    } catch {
+        throw new Error('Unable to download the client. Check your connection and retry.');
+    }
     const checksum = await crypto.subtle.digest('SHA-256', wasm);
     const hex = Array.from(new Uint8Array(checksum), b => b.toString(16).padStart(2, '0')).join('');
     window.Module = {
@@ -85,22 +126,22 @@ async function startClient() {
             FS.mount(IDBFS, { autoPersist: true }, profile);
             FS.syncfs(true, error => {
                 if (error) {
-                    status.textContent = 'Unable to open browser storage. Allow site storage and reload.';
+                    showStartupError('Unable to open browser storage. Allow site storage and retry.');
                     return;
                 }
                 runtime.removeRunDependency('rookhaven-profile');
             });
         }],
-        onRuntimeInitialized() { status.hidden = true; canvas.focus(); },
-        onAbort() { status.hidden = false; status.textContent = 'Client startup failed. Reload to try again.'; },
-        setStatus(message) { status.textContent = message || ''; }
+        onRuntimeInitialized() { started = true; status.hidden = true; canvas.focus(); },
+        onAbort() { showStartupError('The client stopped. Retry to restart it.'); },
+        setStatus(message) { if (!failed) status.textContent = message || ''; }
     };
     const loader = document.createElement('script');
     loader.src = new URL('RookhavenBrowser.js', assets);
-    loader.onerror = () => { status.textContent = 'Unable to load the client.'; };
+    loader.onerror = () => { showStartupError('Unable to load the client. Check your connection and retry.'); };
     document.head.appendChild(loader);
 }
-launch().catch(error => { status.textContent = error.message; });
+launch().catch(error => { showStartupError(error.message); });
 """
 
 

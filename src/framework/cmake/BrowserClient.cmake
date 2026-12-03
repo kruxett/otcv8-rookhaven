@@ -87,6 +87,6 @@ target_compile_definitions(RookhavenBrowser PRIVATE
 target_link_libraries(RookhavenBrowser PRIVATE ${framework_LIBRARIES})
 target_link_options(RookhavenBrowser PRIVATE -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 -sFULL_ES2=1
     -lwebsocket.js -lidbfs.js -sPTHREAD_POOL_SIZE=4 -sASYNCIFY=1 -sINITIAL_MEMORY=536870912
-    "-sEXPORTED_RUNTIME_METHODS=['FS','IDBFS','addRunDependency','removeRunDependency']"
+    "-sEXPORTED_RUNTIME_METHODS=['FS','IDBFS','addRunDependency','removeRunDependency','ccall']"
     "SHELL:--preload-file \"${browser_archive}@/data.zip\"")
 set_property(TARGET RookhavenBrowser APPEND PROPERTY LINK_DEPENDS "${browser_archive}")
