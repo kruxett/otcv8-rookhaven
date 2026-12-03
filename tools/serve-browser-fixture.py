@@ -100,6 +100,9 @@ retry.addEventListener('click', () => location.reload());
 window.addEventListener('unhandledrejection', () => {
     if (!started) showStartupError('Rookhaven could not finish loading. Check your connection and retry.');
 });
+window.addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+});
 canvas.addEventListener('contextmenu', event => event.preventDefault());
 // Let the browser handle its paste shortcut. SDL normally cancels the
 // keydown, which prevents the browser from delivering the clipboard event.
@@ -142,11 +145,21 @@ async function launch() {
         throw new Error('Rookhaven needs a secure, isolated browser tab. Open the Play page directly and retry.');
     }
     if (!navigator.locks) throw new Error('This browser does not support Rookhaven profiles.');
-    await navigator.locks.request('rookhaven-player-profile', { ifAvailable: true }, async lock => {
-        if (!lock) throw new Error('Rookhaven is already open in another tab.');
-        await startClient();
-        await new Promise(() => {}); // Keep the profile lock for the lifetime of this page.
-    });
+    const request = new AbortController();
+    // Give a previous page time to release the lock during navigation.
+    const timeout = setTimeout(() => request.abort(), 1500);
+    try {
+        await navigator.locks.request('rookhaven-player-profile', { signal: request.signal }, async () => {
+            clearTimeout(timeout);
+            const pageHidden = new Promise(resolve => window.addEventListener('pagehide', resolve, { once: true }));
+            await Promise.race([pageHidden, startClient().then(() => pageHidden)]);
+        });
+    } catch (error) {
+        if (request.signal.aborted) throw new Error('Rookhaven is already open in another tab.');
+        throw error;
+    } finally {
+        clearTimeout(timeout);
+    }
 }
 async function startClient() {
     setLoadingPhase('Downloading the client…');

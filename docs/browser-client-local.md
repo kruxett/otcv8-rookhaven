@@ -65,6 +65,9 @@ Build and stage the same source revision with the DEV public RSA modulus and
 the release endpoint. Keep the Windows package on its existing updater workflow.
 The browser launcher uses immutable, content-addressed asset URLs generated from
 all three browser files, and loads the launcher fresh on each page load.
+The WebAssembly loader also keeps the game-data package in IndexedDB and checks
+its content version before reuse. When the data cache is unavailable, the
+loader downloads the package normally.
 For coordinated updates stage both artifacts before updating either channel.
 Keep the previous browser stage, browser pin and private edge settings together
 as a rollback set.
@@ -111,3 +114,11 @@ Before any rollout, smoke-test the two real release paths against the rebuilt
 TFS. Check normal and rejected pins on both listeners, game entry, movement,
 backpack/chat, logout, browser profile restart, and the staged asset hashes.
 Use a private local fixture for this test.
+
+With Python Playwright and Chrome installed, smoke-test the running gateway
+with a fresh browser profile. This checks startup, one active tab per profile,
+and reuse of the game-data archive after navigation and a browser restart.
+
+```powershell
+python tools/tests/browser-launcher-smoke.py http://127.0.0.1:18743/play/
+```
