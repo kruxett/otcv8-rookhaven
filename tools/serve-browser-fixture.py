@@ -20,16 +20,17 @@ BUILD_FILES = {"RookhavenBrowser.js", "RookhavenBrowser.wasm", "RookhavenBrowser
 
 INDEX = """<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Rookhaven</title><link rel="stylesheet" href="play.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rookhaven</title><link rel="stylesheet" href="play.css"></head>
 <body><p id="status" role="status">Loading Rookhaven…</p>
 <canvas id="canvas" tabindex="0" aria-label="Rookhaven game"></canvas>
 <script src="play.js"></script></body>
 </html>
 """
 
-STYLE = """body { margin: 0; background: #171614; color: #eee; font: 16px sans-serif; }
-#status { padding: 0 1rem; }
-canvas { display: block; max-width: 100%; margin: 0 auto; outline-offset: -2px; }
+STYLE = """body { margin: 0; overflow: hidden; background: #171614; color: #eee; font: 16px sans-serif; }
+#status { position: fixed; z-index: 1; margin: 1rem; }
+canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; outline-offset: -2px; }
 canvas:focus-visible { outline: 2px solid #9a8b61; }
 """
 
@@ -38,6 +39,26 @@ const assets = new URL('./builds/@BUILD_ID@/', document.currentScript.src);
 const canvas = document.getElementById('canvas');
 const status = document.getElementById('status');
 canvas.addEventListener('contextmenu', event => event.preventDefault());
+
+// SDL sizes the game from the CSS box on window resize. The shared client
+// also restores its saved desktop dimensions during startup, so ask SDL to
+// re-read the viewport when an intrinsic size change disagrees with that box.
+let resizeFrame = 0;
+const reconcileCanvas = () => {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        if (!document.fullscreenElement && canvas.clientWidth && canvas.clientHeight &&
+            (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight)) {
+            window.dispatchEvent(new Event('resize'));
+        }
+    });
+};
+new MutationObserver(reconcileCanvas).observe(canvas, {
+    attributes: true, attributeFilter: ['width', 'height']
+});
+new ResizeObserver(reconcileCanvas).observe(canvas);
+
 async function launch() {
     if (!navigator.locks) throw new Error('This browser does not support Rookhaven profiles.');
     await navigator.locks.request('rookhaven-player-profile', { ifAvailable: true }, async lock => {
