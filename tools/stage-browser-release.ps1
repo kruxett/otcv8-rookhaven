@@ -41,7 +41,7 @@ foreach ($name in $gatewayFiles) {
 $mobileUi = Join-Path $stage 'mobile-ui'
 New-Item -ItemType Directory -Path $mobileUi | Out-Null
 $mobileArt = Join-Path (Split-Path $PSScriptRoot -Parent) 'data/images/game/mobile'
-foreach ($name in @('attack.png', 'chat.png', 'use.png')) {
+foreach ($name in @('attack.png', 'chat.png', 'use.png', 'keypad.png', 'keypad_pointer.png')) {
     Copy-Item -LiteralPath (Join-Path $mobileArt $name) -Destination (Join-Path $mobileUi $name)
 }
 Get-Item -LiteralPath $stage

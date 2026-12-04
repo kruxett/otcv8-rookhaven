@@ -9,6 +9,7 @@ local keypadEvent
 local keypadMousePos = {x=0.5, y=0.5}
 local keypadTicks = 0
 local browserTouch = false
+local browserKeypadHeld = false
 local keypadInput
 local keypadEvents
 
@@ -21,12 +22,7 @@ function init()
   keypad = overlay.keypad
   overlay:raise()
 
-  if browserTouch then
-    keypad:removeAnchor(AnchorRight)
-    keypad:addAnchor(AnchorLeft, 'parent', AnchorLeft)
-    keypad:setMarginLeft(6)
-    keypad:setMarginBottom(8)
-  else
+  if not browserTouch then
     zoomInButton = modules.client_topmenu.addLeftButton('zoomInButton', 'Zoom In', '/images/topbuttons/zoomin', function() g_app.scaleUp() end)
     zoomOutButton = modules.client_topmenu.addLeftButton('zoomOutButton', 'Zoom Out', '/images/topbuttons/zoomout', function() g_app.scaleDown() end)
     keypadButton = modules.client_topmenu.addLeftGameToggleButton('keypadButton', 'Keypad', '/images/topbuttons/keypad', function()
@@ -52,10 +48,6 @@ function init()
     onTouchRelease = onKeypadTouchRelease,  
     onMouseMove = onKeypadTouchMove
   }
-  if browserTouch then
-    keypadEvents.onMousePress = onKeypadTouchPress
-    keypadEvents.onMouseRelease = onKeypadTouchRelease
-  end
   connect(keypad, keypadEvents)
   connect(g_game, { 
     onGameStart = online,
@@ -110,18 +102,25 @@ end
 
 function offline()
   keypad:hide()
+  stopBrowserKeypad()
+end
+
+function stopBrowserKeypad()
+  browserKeypadHeld = false
   if keypadEvent then removeEvent(keypadEvent); keypadEvent = nil end
 end
 
-function toggleBrowserKeypad()
-  if not browserTouch or not keypad or not g_game.isOnline() then return end
-  if keypad:isVisible() then
-    offline()
-  else
-    overlay:raise()
-    keypad:show()
+function updateBrowserKeypad(position, pressed)
+  if not browserTouch or not g_game.isOnline() then return end
+  local x, y = position:match('^(%d+),(%d+)$')
+  x, y = tonumber(x), tonumber(y)
+  if not x or not y or x > 1000 or y > 1000 then return end
+  keypadMousePos = {x=x/1000, y=y/1000}
+  if pressed and not browserKeypadHeld then
+    browserKeypadHeld = true
+    keypadTicks = 0
+    executeWalk()
   end
-  return keypad:isVisible()
 end
 
 function onMouseMove(widget, pos, offset)
@@ -191,21 +190,27 @@ end
 function executeWalk()
   removeEvent(keypadEvent)
   keypadEvent = nil
-  if not keypad:isVisible() or not modules.game_walking or not g_mouse.isPressed(keypadInput) then
-    keypad.pointer:setMarginTop(0)
-    keypad.pointer:setMarginLeft(0)
+  local held = browserTouch and browserKeypadHeld or
+      (not browserTouch and keypad:isVisible() and g_mouse.isPressed(keypadInput))
+  if not held or not modules.game_walking then
+    if not browserTouch then
+      keypad.pointer:setMarginTop(0)
+      keypad.pointer:setMarginLeft(0)
+    end
     return
   end
   keypadEvent = scheduleEvent(executeWalk, 20)
   keypadMousePos.x = math.min(1, math.max(0, keypadMousePos.x))
   keypadMousePos.y = math.min(1, math.max(0, keypadMousePos.y))
-  local angle = math.atan2(keypadMousePos.x - 0.5, keypadMousePos.y - 0.5)
-  local maxTop = math.abs(math.cos(angle)) * 75
-  local marginTop = math.max(-maxTop, math.min(maxTop, (keypadMousePos.y - 0.5) * 150))
-  local maxLeft = math.abs(math.sin(angle)) * 75
-  local marginLeft = math.max(-maxLeft, math.min(maxLeft, (keypadMousePos.x - 0.5) * 150))
-  keypad.pointer:setMarginTop(marginTop)
-  keypad.pointer:setMarginLeft(marginLeft)
+  if not browserTouch then
+    local angle = math.atan2(keypadMousePos.x - 0.5, keypadMousePos.y - 0.5)
+    local maxTop = math.abs(math.cos(angle)) * 75
+    local marginTop = math.max(-maxTop, math.min(maxTop, (keypadMousePos.y - 0.5) * 150))
+    local maxLeft = math.abs(math.sin(angle)) * 75
+    local marginLeft = math.max(-maxLeft, math.min(maxLeft, (keypadMousePos.x - 0.5) * 150))
+    keypad.pointer:setMarginTop(marginTop)
+    keypad.pointer:setMarginLeft(marginLeft)
+  end
   local dir
   if keypadMousePos.y < 0.3 and keypadMousePos.x < 0.3 then
     dir = Directions.NorthWest     

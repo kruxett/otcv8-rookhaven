@@ -18,15 +18,16 @@ MAX_CONNECTIONS = 8
 IO_TIMEOUT = 30
 BUILD_FILES = {"RookhavenBrowser.js", "RookhavenBrowser.wasm", "RookhavenBrowser.data"}
 LOADING_ART = Path(__file__).with_name("browser-loading-background.jpg")
-MOBILE_ICONS = {"attack.png", "chat.png", "use.png"}
+MOBILE_ICONS = {"attack.png", "chat.png", "use.png", "keypad.png", "keypad_pointer.png"}
 MOBILE_ART = Path(__file__).with_name("mobile-ui")
 if not MOBILE_ART.is_dir():
     MOBILE_ART = Path(__file__).resolve().parents[1] / "data/images/game/mobile"
 
 INDEX = """<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rookhaven</title><link rel="stylesheet" href="play.css"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rookhaven</title><link rel="stylesheet" href="play.css">
+<link rel="manifest" href="play.webmanifest"></head>
 <body>
 <canvas id="canvas" tabindex="0" aria-label="Rookhaven game"></canvas>
 <form id="mobile-login" aria-label="Game sign-in fields" hidden>
@@ -48,6 +49,7 @@ INDEX = """<!doctype html>
         <button type="button" data-control="gear" aria-pressed="false">Gear</button>
         <button type="button" data-control="keypad" aria-pressed="false">Move</button>
         <button type="button" data-control="chat" aria-label="Chat"><img src="mobile-ui/chat.png" alt=""></button>
+        <button type="button" id="touch-fullscreen" aria-label="Full screen" title="Full screen" hidden>&#x26F6;</button>
       </div>
       <div class="touch-thumb">
         <button type="button" data-control="loot" hidden disabled>Loot</button>
@@ -55,6 +57,10 @@ INDEX = """<!doctype html>
         <button type="button" data-control="attack" aria-label="Attack" aria-pressed="false"><img src="mobile-ui/attack.png" alt=""></button>
       </div>
     </nav>
+    <div id="touch-keypad" role="group" aria-label="Movement pad" hidden>
+      <img src="mobile-ui/keypad_pointer.png" alt="" draggable="false">
+    </div>
+    <div id="touch-fullscreen-help" role="status" hidden></div>
     <form id="touch-chat" hidden>
       <input id="touch-message" aria-label="Chat message" placeholder="Chat message" maxlength="255" enterkeyhint="send">
       <button type="submit">Send</button>
@@ -81,13 +87,19 @@ STYLE = """body { margin: 0; overflow: hidden; background: #101217; color: #eee4
 canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; outline-offset: -2px; }
 canvas:focus-visible { outline: 2px solid #9a8b61; }
 #mobile-login { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.touch-browser canvas, .touch-browser #mobile-login {
+    inset: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));
+    height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+.touch-browser canvas { touch-action: none; }
 #mobile-login input { position: absolute; box-sizing: border-box; pointer-events: auto;
     background: #272727; color: #eee; border: 1px solid #626262; border-radius: 0;
     padding: 0 5px; font: 16px Verdana, sans-serif; }
 #mobile-login input:focus { outline: 1px solid #ba9d65; }
 #touch-vitals { position: fixed; left: env(safe-area-inset-left); right: auto; width: min(52%, 24rem); color: #f0dfb8;
     background: linear-gradient(#2c2b28, #181816); border-color: #74613f; }
-#touch-vitals { top: 0; height: 28px; box-sizing: border-box; display: flex;
+#touch-vitals { top: env(safe-area-inset-top); height: 28px; box-sizing: border-box; display: flex;
     gap: 5px; align-items: center; padding: 3px 6px; border-bottom: 1px solid #74613f;
     text-align: center; font: bold 12px Verdana, sans-serif; pointer-events: none; }
 #touch-vitals span { flex: 1; padding: 1px 3px; border: 1px solid #655844;
@@ -112,7 +124,19 @@ canvas:focus-visible { outline: 2px solid #9a8b61; }
 .touch-menu img { width: 24px; height: 24px; }
 .touch-thumb img { width: 40px; height: 40px; }
 .touch-menu img, .touch-thumb img { display: block; image-rendering: pixelated; }
-#touch-controls button[hidden] { display: none; }
+#touch-controls button[hidden], #touch-keypad[hidden], #touch-fullscreen-help[hidden] { display: none; }
+#touch-fullscreen { font-size: 19px !important; }
+#touch-keypad {
+    position: absolute; left: max(8px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom));
+    width: clamp(110px, 42vh, 150px); aspect-ratio: 1; pointer-events: auto;
+    background: url("mobile-ui/keypad.png") center / contain no-repeat;
+    image-rendering: pixelated; touch-action: none; user-select: none;
+}
+#touch-keypad img { position: absolute; width: 32%; left: 50%; top: 50%;
+    transform: translate(-50%, -50%); pointer-events: none; }
+#touch-fullscreen-help { position: absolute; right: max(6px, env(safe-area-inset-right));
+    top: 36px; max-width: min(320px, 85vw); padding: 8px; border: 1px solid #89754e;
+    background: #23211e; color: #f0dfb8; font: 12px Verdana, sans-serif; }
 #touch-chat button { flex: 0 0 auto; padding: 0 8px; }
 #touch-controls button[aria-pressed="true"] { color: #fff1c8; border-color: #e4c487; background: #55452d; }
 #touch-controls button:disabled { color: #9e9583; border-color: #51493a; }
@@ -170,11 +194,25 @@ const mobilePlatform = navigator.userAgentData?.mobile === true ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const touchLogin = mobilePlatform && matchMedia('(pointer: coarse)').matches;
 window.rookhavenIsMobileBrowser = touchLogin;
+if (touchLogin) document.body.classList.add('touch-browser');
 const touchGame = document.getElementById('touch-game');
 const touchActions = document.getElementById('touch-actions');
 const touchChat = document.getElementById('touch-chat');
 const touchMessage = document.getElementById('touch-message');
-const touchButtons = Array.from(touchActions.querySelectorAll('button'));
+const touchButtons = Array.from(touchActions.querySelectorAll('[data-control]'));
+const keypad = document.getElementById('touch-keypad');
+const keypadPointer = keypad.querySelector('img');
+const fullscreen = document.getElementById('touch-fullscreen');
+const fullscreenHelp = document.getElementById('touch-fullscreen-help');
+const portrait = matchMedia('(orientation: portrait)');
+const applePhone = /iPhone|iPod/i.test(navigator.userAgent);
+let keypadEnabled = true;
+try { keypadEnabled = localStorage.getItem('rookhaven-touch-keypad') !== 'off'; } catch {}
+let keypadPointerId = null;
+let gameVisible = false;
+let touchAction = '';
+let mapTouch;
+let helpTimer;
 let loginVisible = false;
 let started = false;
 let failed = false;
@@ -217,6 +255,7 @@ function gameControl(command, text = '') {
 function setTouchChat(open) {
     touchActions.hidden = open;
     touchChat.hidden = !open;
+    updateKeypadVisibility();
     if (open) touchMessage.focus();
     else {
         touchMessage.value = '';
@@ -225,12 +264,17 @@ function setTouchChat(open) {
 }
 window.rookhavenSetGameControls = (visible, drawer, action) => {
     touchGame.hidden = !visible;
+    touchAction = action;
+    if (gameVisible !== visible) {
+        gameVisible = visible;
+        updateKeypadVisibility();
+    }
     if (!visible) setTouchChat(false);
     for (const button of touchButtons) {
         const command = button.dataset.control;
         if (button.hasAttribute('aria-pressed')) {
             if (command === 'keypad') {
-                if (!visible) button.setAttribute('aria-pressed', 'false');
+                button.setAttribute('aria-pressed', String(keypadEnabled));
                 continue;
             }
             button.setAttribute('aria-pressed', String([drawer, action].includes(command) ||
@@ -252,14 +296,157 @@ window.rookhavenSetVitals = (health, maxHealth, mana, maxMana) => {
         bar.style.setProperty('--fill', fill + '%');
     }
 };
-for (const button of touchButtons) {
-    button.addEventListener('click', () => {
-        const command = button.dataset.control;
-        if (command === 'chat') setTouchChat(true);
-        if (command === 'keypad') {
-            button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+function stopKeypad() {
+    if (keypadPointerId === null) return;
+    const id = keypadPointerId;
+    keypadPointerId = null;
+    keypadPointer.style.left = keypadPointer.style.top = '50%';
+    if (keypad.hasPointerCapture(id)) keypad.releasePointerCapture(id);
+    gameControl('keypad-stop');
+}
+
+function updateKeypadVisibility() {
+    const visible = gameVisible && keypadEnabled && touchChat.hidden && !portrait.matches;
+    if (!visible) stopKeypad();
+    if (keypad.hidden === !visible) return;
+    keypad.hidden = !visible;
+    if (gameVisible) queueMicrotask(() => {
+        if (gameVisible) gameControl('keypad-visible', String(!keypad.hidden));
+    });
+}
+
+function pointIn(element, event) {
+    const box = element.getBoundingClientRect();
+    const axis = (value, start, size) => Math.round(1000 * Math.min(1, Math.max(0, (value - start) / size)));
+    return [axis(event.clientX, box.x, box.width), axis(event.clientY, box.y, box.height)];
+}
+
+function moveKeypad(event, command) {
+    const [x, y] = pointIn(keypad, event);
+    const dx = x - 500, dy = y - 500;
+    const scale = Math.min(1, 320 / Math.max(1, Math.hypot(dx, dy)));
+    keypadPointer.style.left = (500 + dx * scale) / 10 + '%';
+    keypadPointer.style.top = (500 + dy * scale) / 10 + '%';
+    gameControl(command, x + ',' + y);
+}
+
+keypad.addEventListener('pointerdown', event => {
+    if (keypadPointerId !== null || event.button !== 0) return;
+    event.preventDefault();
+    keypadPointerId = event.pointerId;
+    keypad.setPointerCapture(event.pointerId);
+    moveKeypad(event, 'keypad-press');
+});
+keypad.addEventListener('pointermove', event => {
+    if (event.pointerId === keypadPointerId) moveKeypad(event, 'keypad-move');
+});
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    keypad.addEventListener(type, event => {
+        if (event.pointerId === keypadPointerId) stopKeypad();
+    });
+}
+
+canvas.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'touch' && keypadPointerId !== null &&
+        (touchAction === 'use' || touchAction === 'attack')) {
+        mapTouch = {id:event.pointerId, x:event.clientX, y:event.clientY};
+        event.preventDefault();
+    }
+});
+canvas.addEventListener('pointerup', event => {
+    if (mapTouch?.id !== event.pointerId) return;
+    if (Math.hypot(event.clientX - mapTouch.x, event.clientY - mapTouch.y) < 14) {
+        gameControl('keypad-map-action', pointIn(canvas, event).join(','));
+    }
+    mapTouch = undefined;
+    event.preventDefault();
+});
+canvas.addEventListener('pointercancel', () => { mapTouch = undefined; });
+for (const type of ['touchstart', 'touchmove', 'touchend']) {
+    canvas.addEventListener(type, event => {
+        if (mapTouch || (keypadPointerId !== null && ['use', 'attack'].includes(touchAction))) {
+            event.stopImmediatePropagation();
+            event.preventDefault();
         }
-        gameControl(command);
+    }, {capture:true, passive:false});
+}
+
+portrait.addEventListener('change', updateKeypadVisibility);
+window.addEventListener('blur', stopKeypad);
+window.addEventListener('pagehide', stopKeypad);
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopKeypad(); });
+
+const canFullscreen = document.fullscreenEnabled && !!document.documentElement.requestFullscreen;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const installHelp = 'In Safari, open Share, choose Add to Home Screen, then enable Open as Web App.';
+fullscreen.hidden = !touchLogin || standalone || (!canFullscreen && !applePhone);
+function showFullscreenHelp(message) {
+    clearTimeout(helpTimer);
+    fullscreenHelp.textContent = message;
+    fullscreenHelp.hidden = false;
+    helpTimer = setTimeout(() => { fullscreenHelp.hidden = true; }, 6500);
+}
+fullscreen.addEventListener('click', async () => {
+    stopKeypad();
+    if (!canFullscreen) {
+        showFullscreenHelp(installHelp);
+        return;
+    }
+    try {
+        if (document.fullscreenElement) {
+            await document.exitFullscreen();
+        } else {
+            await document.documentElement.requestFullscreen();
+            try { await screen.orientation?.lock?.('landscape'); } catch {}
+        }
+    } catch {
+        showFullscreenHelp(applePhone ? installHelp : 'Full screen is unavailable in this browser window.');
+    }
+});
+document.addEventListener('fullscreenchange', () => {
+    stopKeypad();
+    fullscreen.setAttribute('aria-label', document.fullscreenElement ? 'Exit full screen' : 'Full screen');
+    fullscreen.title = fullscreen.getAttribute('aria-label');
+    window.dispatchEvent(new Event('resize'));
+});
+
+function activateTouchAction(button) {
+    const command = button.dataset.control;
+    if (command === 'chat') setTouchChat(true);
+    if (command === 'keypad') {
+        keypadEnabled = !keypadEnabled;
+        try { localStorage.setItem('rookhaven-touch-keypad', keypadEnabled ? 'on' : 'off'); } catch {}
+        button.setAttribute('aria-pressed', String(keypadEnabled));
+        updateKeypadVisibility();
+        return;
+    }
+    gameControl(command);
+}
+for (const button of touchButtons) {
+    let secondPointer = null;
+    button.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'touch' && keypadPointerId !== null &&
+            ['attack', 'use', 'loot'].includes(button.dataset.control)) {
+            secondPointer = event.pointerId;
+            button.setPointerCapture(event.pointerId);
+            event.preventDefault();
+        }
+    });
+    button.addEventListener('pointerup', event => {
+        if (event.pointerId !== secondPointer) return;
+        event.preventDefault();
+        if (document.elementFromPoint(event.clientX, event.clientY)?.closest('button') === button) {
+            activateTouchAction(button);
+        }
+    });
+    button.addEventListener('pointercancel', () => { secondPointer = null; });
+    button.addEventListener('click', event => {
+        if (secondPointer !== null && event.pointerId === secondPointer) {
+            secondPointer = null;
+            return;
+        }
+        secondPointer = null;
+        activateTouchAction(button);
     });
 }
 document.getElementById('touch-close-chat').addEventListener('click', () => {
@@ -330,7 +517,7 @@ const reconcileCanvas = () => {
     if (resizeFrame) return;
     resizeFrame = requestAnimationFrame(() => {
         resizeFrame = 0;
-        if (!document.fullscreenElement && canvas.clientWidth && canvas.clientHeight &&
+        if (document.fullscreenElement !== canvas && canvas.clientWidth && canvas.clientHeight &&
             (canvas.width !== canvas.clientWidth || canvas.height !== canvas.clientHeight)) {
             window.dispatchEvent(new Event('resize'));
         }
@@ -445,7 +632,7 @@ def create_app(build: Path, port: int, login_port: int, game_port: int, *,
             "Content-Security-Policy": (
                 "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; "
                 f"connect-src 'self' {socket_origin}; style-src 'self'; "
-                "img-src 'self' data:; worker-src 'self' blob:; frame-ancestors 'none'"
+                "img-src 'self' data:; manifest-src 'self'; worker-src 'self' blob:; frame-ancestors 'none'"
             ),
         })
 
@@ -479,6 +666,11 @@ def create_app(build: Path, port: int, login_port: int, game_port: int, *,
                                 content_type="application/javascript")
         if name == "play.css":
             return web.Response(text=STYLE, content_type="text/css")
+        if name == "play.webmanifest":
+            return web.json_response({"name": "Rookhaven", "short_name": "Rookhaven",
+                                      "start_url": "/play/", "scope": "/play/",
+                                      "display": "standalone", "background_color": "#101217"},
+                                     content_type="application/manifest+json")
         if name == "loading-background.jpg":
             return web.FileResponse(LOADING_ART)
         if request.path.startswith("/play/mobile-ui/") and name in MOBILE_ICONS:

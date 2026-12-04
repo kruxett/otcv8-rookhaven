@@ -25,7 +25,7 @@ local function layoutTouchGame()
   local actionHeight = math.max(0, gameBottomActionPanel:getHeight())
   local actionTop = bottom - touchChatHeight - actionHeight
   local mapHeight = math.max(1, bottom - touchChatHeight - top)
-  local actionInset = touchKeypad and 206 or 0
+  local actionInset = touchKeypad and 166 or 0
   gameBottomPanel:setRect({x = root.x, y = bottom - touchChatHeight,
                           width = root.width, height = 94})
   gameBottomActionPanel:setRect({x = root.x + actionInset, y = actionTop,
@@ -148,9 +148,23 @@ local function onTouchControl(command, text)
   elseif command == 'use' or command == 'attack' then
     selectLeftAction(command)
     if getLeftAction() == 'attack' then setTouchDrawer('') end
-  elseif command == 'keypad' and modules.client_mobile then
-    touchKeypad = modules.client_mobile.toggleBrowserKeypad()
+  elseif command == 'keypad-visible' then
+    touchKeypad = text == 'true'
     layoutTouchGame()
+  elseif command == 'keypad-press' or command == 'keypad-move' then
+    if touchKeypad then modules.client_mobile.updateBrowserKeypad(text, command == 'keypad-press') end
+  elseif command == 'keypad-stop' then
+    modules.client_mobile.stopBrowserKeypad()
+  elseif command == 'keypad-map-action' then
+    local x, y = text:match('^(%d+),(%d+)$')
+    x, y = tonumber(x), tonumber(y)
+    if not x or not y or x > 1000 or y > 1000 then return end
+    local root = gameRootPanel:getRect()
+    local pos = {x=root.x+math.floor(root.width*x/1000), y=root.y+math.floor(root.height*y/1000)}
+    if gameRootPanel:recursiveGetChildByPos(pos, false) == gameMapPanel then
+      gameMapPanel:onMousePress(pos, MouseLeftButton)
+      gameMapPanel:onMouseRelease(pos, MouseLeftButton)
+    end
   elseif command == 'chat' then
     setTouchDrawer('')
     setTouchChatHeight(94)
@@ -571,7 +585,6 @@ function show()
   gameRootPanel:focus()
   gameMapPanel:followCreature(g_game.getLocalPlayer())
   if touchBrowser then
-    touchKeypad = false
     resetLeftActions()
     setTouchDrawer('')
     updateTouchVitals()

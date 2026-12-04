@@ -59,6 +59,17 @@ settings checks. Point the gateway at that fixture's normal TCP login and game
 ports, omit `--proxy-header`, and use the browser pin temporarily in the old
 fixture's `data/client_integrity_expected.txt`.
 
+## Play on a phone
+
+After sign-in, rotate the phone to landscape. The movement pad is visible by
+default. Hold or drag on it to walk and use the right-side controls with the
+other thumb. Tap the map to walk to a destination. **Move** shows or hides the
+pad and remembers the choice on the current browser.
+
+Use the full-screen button where the browser supports it. On iPhone, use
+Safari's **Add to Home Screen** with **Open as Web App** for a standalone session.
+This session uses its own browser storage.
+
 ## Prepare DEV
 
 Build and stage the same source revision with the DEV public RSA modulus and
