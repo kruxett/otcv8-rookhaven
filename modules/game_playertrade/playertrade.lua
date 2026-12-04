@@ -21,6 +21,19 @@ function terminate()
 end
 
 function createTrade()
+  if BROWSER_CLIENT and g_window.isTouchBrowser() then
+    tradeWindow = g_ui.createWidget('TradeWindow', g_ui.getRootWidget())
+    tradeWindow:setText(tr('Trade'))
+    tradeWindow:getChildById('bottomResizeBorder'):hide()
+    tradeWindow:getChildById('minimizeButton'):hide()
+    tradeWindow:getChildById('lockButton'):hide()
+    tradeWindow:getChildById('closeButton').onClick = g_game.rejectTrade
+    tradeWindow:addAnchor(AnchorHorizontalCenter, 'parent', AnchorHorizontalCenter)
+    tradeWindow:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+    modules.game_interface.watchTouchDialog(tradeWindow, 370, 245)
+    tradeWindow:raise()
+    return
+  end
   tradeWindow = g_ui.createWidget('TradeWindow', modules.game_interface.getRightPanel())
   tradeWindow.onClose = function()
     g_game.rejectTrade()

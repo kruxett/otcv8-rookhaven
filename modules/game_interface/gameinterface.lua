@@ -8,6 +8,8 @@ gameLeftActionPanel = nil
 gameRightActionPanel = nil
 gameLeftActions = nil
 local touchBrowser = false
+local touchDialogs = {}
+local touchDialogVisible = false
 local touchDrawer = ''
 local touchBagPanel
 local touchLootSource
@@ -85,6 +87,38 @@ local function syncTouchAttackState()
       g_game.getAttackingCreature() and 'locked' or '')
 end
 
+local function fitTouchDialogs()
+  local viewport = g_ui.getRootWidget():getSize()
+  local visible = false
+  for dialog, fit in pairs(touchDialogs) do
+    if dialog:isVisible() then
+      fit(dialog, viewport)
+      visible = true
+    end
+  end
+  if visible ~= touchDialogVisible then
+    touchDialogVisible = visible
+    g_window.setBrowserGameControls(true, 'dialog', visible and 'open' or '')
+  end
+end
+
+function watchTouchDialog(dialog, width, height, reflow)
+  if not touchBrowser or touchDialogs[dialog] then return false end
+  dialog:setDraggable(false)
+  touchDialogs[dialog] = function(widget, viewport)
+    local w, h = math.min(width, viewport.width - 12), math.min(height, viewport.height - 12)
+    if w < 1 or h < 1 then return end
+    widget:setSize({width=w, height=h})
+    if reflow then reflow(widget, w, h) end
+  end
+  connect(dialog, {onVisibilityChange=fitTouchDialogs, onDestroy=function()
+    touchDialogs[dialog] = nil
+    fitTouchDialogs()
+  end})
+  fitTouchDialogs()
+  return true
+end
+
 local function layoutTouchGame()
   local root = gameRootPanel:getRect()
   local top = root.y + 28
@@ -101,6 +135,7 @@ local function layoutTouchGame()
   local drawer = {x = root.x + root.width - 198, y = top, width = 198, height = mapHeight}
   gameRightPanels:setRect(drawer)
   touchBagPanel:setRect(drawer)
+  fitTouchDialogs()
 end
 
 local function syncTouchControls()

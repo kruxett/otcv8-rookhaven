@@ -181,6 +181,58 @@ local PreviewOptions = {
   ["showBars"] = onShowBarsChange
 }
 
+local function compactOutfitLayout(dialog, width, height)
+  local preview, configure, appearance = dialog.preview, dialog.configure, dialog.appearance
+  local left = width >= 660 and 179 or 155
+  local middle = width >= 660 and 292 or 266
+  preview:setSize({width=left, height=math.max(76, math.min(220, height - 160))})
+  preview:setHeight(math.max(78, height - 156))
+  preview.options:setWidth(99)
+  preview.options:getLayout():setSpacing(1)
+  local options = preview.options:getChildren()
+  local shown = 0
+  for _, option in ipairs(options) do
+    if option:isExplicitlyVisible() then shown = shown + 1 end
+  end
+  local optionHeight = math.max(10, math.min(21, math.floor((preview:getHeight() - 37) / math.max(1, shown))))
+  for _, option in ipairs(options) do
+    option:setHeight(optionHeight)
+    option:setPadding(2)
+  end
+  preview.panel.creature:setSize({width=80, height=80})
+  preview.panel.creature:setMarginRight(14)
+  preview.panel.creature:setMarginBottom(15)
+  configure:setWidth(left)
+  configure:getLayout():setSpacing(2)
+  for _, option in ipairs(configure:getChildren()) do option:setHeight(16) end
+  appearance:setWidth(middle)
+  local cell = height >= 280 and 12 or 10
+  appearance.settings:setHeight(math.max(36, height - 223 + (12 - cell) * 7))
+  appearance.colorBoxPanel:setHeight(7 * (cell + 1))
+  appearance.colorBoxPanel:getLayout():setCellSize({width=cell, height=cell})
+  appearance.colorBoxPanel:getLayout():setCellSpacing(1)
+  for _, tab in ipairs(appearance.colorMode:getChildren()) do tab:setWidth(math.floor((middle - 14) / 4)) end
+  local right = width - 32 - left - middle - 10
+  dialog.presetButtons:setPaddingLeft(5)
+  for _, button in ipairs(dialog.presetButtons:getChildren()) do
+    button:setWidth(math.min(43, math.max(26, math.floor((right - 22) / 4))))
+  end
+end
+
+local function useCompactOutfit(dialog)
+  if not BROWSER_CLIENT or not g_window.isTouchBrowser() then return end
+  local appearance = dialog.appearance
+  appearance:breakAnchors()
+  appearance:addAnchor(AnchorTop, 'parent', AnchorTop)
+  appearance:addAnchor(AnchorLeft, 'preview', AnchorRight)
+  appearance:addAnchor(AnchorBottom, 'separator', AnchorTop)
+  appearance:setMarginTop(0)
+  for _, panel in ipairs({dialog.presetButtons, dialog.listSearch}) do
+    panel:addAnchor(AnchorLeft, 'appearance', AnchorRight)
+  end
+  modules.game_interface.watchTouchDialog(dialog, 735, 560, compactOutfitLayout)
+end
+
 function create(currentOutfit, outfitList, mountList, wingList, auraList, shaderList, healthBarList, manaBarList, previewOptions)
   if not previewOptions and ignoreNextOutfitWindow and g_clock.millis() < ignoreNextOutfitWindow + 1000 then
     return
@@ -380,6 +432,7 @@ function create(currentOutfit, outfitList, mountList, wingList, auraList, shader
     end
   end
 
+  useCompactOutfit(window)
   return window
 end
 

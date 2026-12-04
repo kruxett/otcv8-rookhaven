@@ -39,6 +39,7 @@ MainWindow
     margin-top: 3
 
   Button
+    id: confirmOptions
     !text: tr('Ok')
     width: 64
     anchors.right: parent.right

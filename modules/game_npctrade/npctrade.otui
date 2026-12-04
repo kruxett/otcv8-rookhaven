@@ -69,6 +69,7 @@ MainWindow
     anchors.top: parent.top
 
   FlatPanel
+    id: offersPanel
     height: 250
     anchors.left: parent.left
     anchors.right: parent.right

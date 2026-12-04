@@ -83,6 +83,30 @@ local customPanel
 local extrasPanel
 local audioButton
 
+local function addOptionsTab(title, panel, icon)
+  if BROWSER_CLIENT and g_window.isTouchBrowser() then
+    local tab = g_ui.createWidget('Panel')
+    local area = g_ui.createWidget('ScrollablePanel', tab)
+    local scrollbar = g_ui.createWidget('VerticalScrollBar', tab)
+    scrollbar:setId('optionsScrollBar')
+    scrollbar:addAnchor(AnchorTop, 'parent', AnchorTop)
+    scrollbar:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+    scrollbar:addAnchor(AnchorRight, 'parent', AnchorRight)
+    area:addAnchor(AnchorTop, 'parent', AnchorTop)
+    area:addAnchor(AnchorBottom, 'parent', AnchorBottom)
+    area:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    area:addAnchor(AnchorRight, 'optionsScrollBar', AnchorLeft)
+    area:setVerticalScrollBar(scrollbar)
+    area:addChild(panel)
+    panel:addAnchor(AnchorTop, 'parent', AnchorTop)
+    panel:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    panel:addAnchor(AnchorRight, 'parent', AnchorRight)
+    panel:getLayout():setFitChildren(true)
+    panel = tab
+  end
+  optionsTabBar:addTab(title, panel, icon)
+end
+
 function init()
   for k,v in pairs(defaultOptions) do
     g_settings.setDefault(k, v)
@@ -98,24 +122,28 @@ function init()
 
   optionsTabBar = optionsWindow:getChildById('optionsTabBar')
   optionsTabBar:setContentWidget(optionsWindow:getChildById('optionsTabContent'))
+  if BROWSER_CLIENT and g_window.isTouchBrowser() then
+    optionsTabBar:addAnchor(AnchorBottom, 'confirmOptions', AnchorTop)
+    optionsTabBar:setMarginBottom(6)
+  end
 
   g_keyboard.bindKeyDown('Ctrl+Shift+F', function() toggleOption('fullscreen') end)
   g_keyboard.bindKeyDown('Ctrl+N', toggleDisplays)
 
   generalPanel = g_ui.loadUI('game')
-  optionsTabBar:addTab(tr('Game'), generalPanel, '/images/optionstab/game')
+  addOptionsTab(tr('Game'), generalPanel, '/images/optionstab/game')
   
   interfacePanel = g_ui.loadUI('interface')
-  optionsTabBar:addTab(tr('Interface'), interfacePanel, '/images/optionstab/game')  
+  addOptionsTab(tr('Interface'), interfacePanel, '/images/optionstab/game')
 
   consolePanel = g_ui.loadUI('console')
-  optionsTabBar:addTab(tr('Console'), consolePanel, '/images/optionstab/console')
+  addOptionsTab(tr('Console'), consolePanel, '/images/optionstab/console')
 
   graphicsPanel = g_ui.loadUI('graphics')
-  optionsTabBar:addTab(tr('Graphics'), graphicsPanel, '/images/optionstab/graphics')
+  addOptionsTab(tr('Graphics'), graphicsPanel, '/images/optionstab/graphics')
 
   audioPanel = g_ui.loadUI('audio')
-  optionsTabBar:addTab(tr('Audio'), audioPanel, '/images/optionstab/audio')
+  addOptionsTab(tr('Audio'), audioPanel, '/images/optionstab/audio')
 
 
   extrasPanel = g_ui.createWidget('OptionPanel')
@@ -126,11 +154,11 @@ function init()
     extrasPanel:addChild(extrasButton)
   end
   if not g_game.getFeature(GameNoDebug) and not g_app.isMobile() then
-    optionsTabBar:addTab(tr('Extras'), extrasPanel, '/images/optionstab/extras')
+    addOptionsTab(tr('Extras'), extrasPanel, '/images/optionstab/extras')
   end
 
   customPanel = g_ui.loadUI('custom')
-  optionsTabBar:addTab(tr('Custom'), customPanel, '/images/optionstab/features')
+  addOptionsTab(tr('Custom'), customPanel, '/images/optionstab/features')
 
   optionsButton = modules.client_topmenu.addLeftButton('optionsButton', tr('Options'), '/images/topbuttons/options', toggle)
   audioButton = modules.client_topmenu.addLeftButton('audioButton', tr('Audio'), '/images/topbuttons/audio', function() toggleOption('enableAudio') end)
@@ -198,6 +226,9 @@ function toggle()
 end
 
 function show()
+  if modules.game_interface then
+    modules.game_interface.watchTouchDialog(optionsWindow, 490, 500)
+  end
   optionsWindow:show()
   optionsWindow:raise()
   optionsWindow:focus()

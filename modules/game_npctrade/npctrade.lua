@@ -139,6 +139,12 @@ function show()
       radioTabs:selectWidget(sellTab)
     end
 
+    modules.game_interface.watchTouchDialog(npcWindow, 550, 460, function(window, width, height)
+      local listHeight = math.max(46, height - 210)
+      window.offersPanel:setHeight(listHeight)
+      itemsPanel:getLayout():setCellSize({width=160, height=46})
+      window.sellAllWithDelayButton:setWidth(width < 510 and 110 or 128)
+    end)
     npcWindow:show()
     npcWindow:raise()
     npcWindow:focus()
@@ -483,6 +489,15 @@ function refreshTradeItems()
     itemBox:setText(text)
 
     local itemWidget = itemBox:getChildById('item')
+    if BROWSER_CLIENT and g_window.isTouchBrowser() then
+      itemBox:setTextAlign(AlignLeftCenter)
+      itemBox:setTextOffset({x=43, y=0})
+      itemWidget:breakAnchors()
+      itemWidget:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+      itemWidget:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+      itemWidget:setMarginLeft(5)
+      itemWidget:setMarginTop(0)
+    end
     itemWidget:setItem(item.ptr)
     itemWidget.onMouseRelease = itemPopup
 

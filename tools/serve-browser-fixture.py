@@ -157,6 +157,8 @@ canvas:focus-visible { outline: 2px solid #9a8b61; }
 #touch-mana { --bar-color: #374c7c; }
 #touch-controls { position: fixed; inset: 0; color: #f0dfb8; pointer-events: none; }
 #touch-actions { position: absolute; inset: 0; }
+#touch-game.has-dialog #touch-actions, #touch-game.has-dialog #touch-vitals,
+#touch-game.has-dialog #touch-chat, #touch-game.has-dialog #touch-fullscreen-help { display: none; }
 #touch-actions.has-ability-editor { visibility: hidden; }
 .touch-menu, .touch-thumb { position: absolute; display: flex; gap: 5px;
     right: max(6px, env(safe-area-inset-right)); pointer-events: none; }
@@ -289,6 +291,7 @@ let keypadEnabled = true;
 try { keypadEnabled = localStorage.getItem('rookhaven-touch-keypad') !== 'off'; } catch {}
 let keypadPointerId = null;
 let gameVisible = false;
+let gameDialogVisible = false;
 let touchAction = '';
 let editingAbilities = false;
 let abilityEditorVisible = false;
@@ -424,6 +427,12 @@ function setTouchChat(open) {
     }
 }
 window.rookhavenSetGameControls = (visible, drawer, action) => {
+    if (drawer === 'dialog') {
+        gameDialogVisible = action === 'open';
+        touchGame.classList.toggle('has-dialog', gameDialogVisible);
+        updateKeypadVisibility();
+        return;
+    }
     if (drawer === 'attack-state') {
         setAttackLock(visible && action === 'locked');
         return;
@@ -491,7 +500,7 @@ function stopKeypad() {
 }
 
 function updateKeypadVisibility() {
-    const visible = gameVisible && keypadEnabled && !abilityEditorVisible && touchChat.hidden && abilityModal.hidden && !portrait.matches;
+    const visible = gameVisible && !gameDialogVisible && keypadEnabled && !abilityEditorVisible && touchChat.hidden && abilityModal.hidden && !portrait.matches;
     if (!visible) stopKeypad();
     if (keypad.hidden === !visible) return;
     keypad.hidden = !visible;

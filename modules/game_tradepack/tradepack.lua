@@ -314,6 +314,7 @@ local function displaySelectUI(data)
   destroyWindow()
   tradepackWindow = g_ui.displayUI('tradepack_select', rootWidget)
   if not tradepackWindow then return end
+  modules.game_interface.watchTouchDialog(tradepackWindow, 540, 340)
 
   tiersData = data.tiers or {}
   routesData = data.routes or {}
@@ -477,6 +478,7 @@ local function onTradepackOpcode(protocol, opcode, buffer)
     destroyWindow()
     tradepackWindow = g_ui.displayUI('tradepack_confirm', rootWidget)
     if not tradepackWindow then return end
+    modules.game_interface.watchTouchDialog(tradepackWindow, 300, 230)
     confirmWeightOz = tonumber(data.weight_oz) or 0
     riskModelData = data.risk_model or riskModelData
     onlinePlayersNow = tonumber(data.online_players) or tonumber(data.risk_model and data.risk_model.current_players) or onlinePlayersNow

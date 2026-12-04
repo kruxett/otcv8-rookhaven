@@ -94,6 +94,14 @@ cannot isolate the page, turn off Data savings and retry. Opera Mini may require
 switching to a full browser. Play responses request that proxies avoid transforming
 both the launch page and the versioned assets.
 
+## Mobile trade and outfit windows
+
+During gameplay, NPC and player trade, outfits, and tradepack orders fit to the
+available landscape viewport. The HUD hides while these dialogs are open and
+returns after closing them. NPC offers use shorter cards so the price and item
+remain visible on short screens. Options keeps its tabs and settings scrollable,
+with the confirmation button below both columns.
+
 ## Prepare DEV
 
 Build and stage the same source revision with the DEV public RSA modulus and
