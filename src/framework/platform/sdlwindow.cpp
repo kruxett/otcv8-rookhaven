@@ -42,6 +42,20 @@ void setBrowserLoginVisible(bool visible)
     MAIN_THREAD_EM_ASM({ window.rookhavenSetLoginVisible($0 !== 0); }, static_cast<int>(visible));
 }
 
+void setBrowserAccountCreation(bool visible, bool busy, bool allowed, const std::string& message, bool error)
+{
+    MAIN_THREAD_EM_ASM({
+        window.rookhavenSetAccountCreation($0 !== 0, $1 !== 0, $2 !== 0, UTF8ToString($3), $4 !== 0);
+    }, static_cast<int>(visible), static_cast<int>(busy), static_cast<int>(allowed), message.c_str(), static_cast<int>(error));
+}
+
+extern "C" EMSCRIPTEN_KEEPALIVE void rookhavenAccountCreation(const char* action, const char* data)
+{
+    g_dispatcher.addEvent([command = std::string(action), payload = std::string(data)] {
+        g_lua.callGlobalField("AccountServicesUI", "onBrowserAccountCreation", command, payload);
+    });
+}
+
 bool isTouchBrowser()
 {
     return MAIN_THREAD_EM_ASM_INT({ return window.rookhavenIsMobileBrowser === true; });

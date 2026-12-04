@@ -82,6 +82,16 @@ current target stays locked until it is lost or the player taps **Stop**.
 Hold **Attack** to enter manual selection and tap a specific creature. Each
 new automatic selection requires a new tap.
 
+## Mobile account creation
+
+On phones, **Create account** opens native browser fields for the account name,
+email and passwords. The form scrolls above the keyboard and uses the same
+in-game account service as the desktop dialog. Cancelling clears the fields.
+The threaded browser build requires HTTPS and cross-origin isolation. If Opera
+cannot isolate the page, turn off Data savings and retry. Opera Mini may require
+switching to a full browser. Play responses request that proxies avoid transforming
+both the launch page and the versioned assets.
+
 ## Prepare DEV
 
 Build and stage the same source revision with the DEV public RSA modulus and

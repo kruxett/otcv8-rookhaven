@@ -400,6 +400,7 @@ void Application::registerLuaFunctions()
 #ifdef __EMSCRIPTEN__
     g_lua.bindSingletonFunction("g_window", "setBrowserLoginField", setBrowserLoginField);
     g_lua.bindSingletonFunction("g_window", "setBrowserLoginVisible", setBrowserLoginVisible);
+    g_lua.bindSingletonFunction("g_window", "setBrowserAccountCreation", setBrowserAccountCreation);
     g_lua.bindSingletonFunction("g_window", "isTouchBrowser", isTouchBrowser);
     g_lua.bindSingletonFunction("g_window", "setBrowserGameControls", setBrowserGameControls);
     g_lua.bindSingletonFunction("g_window", "setBrowserVitals", setBrowserVitals);

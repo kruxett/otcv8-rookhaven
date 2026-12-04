@@ -35,6 +35,17 @@ INDEX = """<!doctype html>
   <input aria-label="Password" name="password" type="password" autocomplete="current-password" maxlength="256" enterkeyhint="done">
   <input aria-label="Authenticator code" name="otp" autocomplete="one-time-code" inputmode="numeric" maxlength="6" enterkeyhint="done">
 </form>
+<div id="mobile-account" hidden>
+  <form role="dialog" aria-modal="true" aria-labelledby="mobile-account-title" aria-describedby="mobile-account-status">
+    <h2 id="mobile-account-title" tabindex="-1">Create account</h2>
+    <label>Account name<input name="account" required autocomplete="username" autocapitalize="none" spellcheck="false" minlength="4" maxlength="20" enterkeyhint="next"></label>
+    <label>Email<input name="email" type="email" required autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" enterkeyhint="next"></label>
+    <label>Password<input name="password" type="password" required autocomplete="new-password" minlength="10" maxlength="40" enterkeyhint="next"></label>
+    <label>Confirm password<input name="confirm" type="password" required autocomplete="new-password" minlength="10" maxlength="40" enterkeyhint="done"></label>
+    <p id="mobile-account-status" role="status" aria-live="polite"></p>
+    <div><button type="button" id="mobile-account-cancel">Cancel</button><button type="submit" disabled>Create</button></div>
+  </form>
+</div>
 <div id="touch-game" hidden>
   <div id="rotate-to-play" role="status">
     <div><h2>Rotate to play</h2><p>Turn your phone sideways.</p></div>
@@ -112,6 +123,22 @@ canvas:focus-visible { outline: 2px solid #9a8b61; }
     background: #272727; color: #eee; border: 1px solid #626262; border-radius: 0;
     padding: 0 5px; font: 16px Verdana, sans-serif; }
 #mobile-login input:focus { outline: 1px solid #ba9d65; }
+#mobile-account { position: fixed; inset: 0; z-index: 3; box-sizing: border-box; overflow: auto;
+    overscroll-behavior: contain; background: #10110edb; padding: 8px max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); }
+#mobile-account form { max-width: 22rem; margin: 0 auto; padding: 14px; background: #252420;
+    border: 1px solid #78694c; box-shadow: inset 0 0 0 2px #151410; }
+#mobile-account h2 { margin: 0 0 12px; font: bold 22px Georgia, serif; }
+#mobile-account label { display: grid; gap: 4px; font-size: 13px; margin-bottom: 10px; }
+#mobile-account input { box-sizing: border-box; width: 100%; min-height: 38px; padding: 5px 8px;
+    color: #eee; background: #141412; border: 1px solid #78694c; border-radius: 0; font: inherit; font-size: 16px; }
+#mobile-account :focus-visible { outline: 2px solid #ba9d65; outline-offset: 1px; }
+#mobile-account-status { min-height: 1.3em; font-size: 13px; margin: 0 0 10px; }
+#mobile-account-status.is-error { color: #ffb6aa; }
+#mobile-account form > div { display: flex; justify-content: flex-end; gap: 8px; }
+#mobile-account button { min-height: 40px; padding: 0 14px; color: inherit; background: #3a3225;
+    border: 1px solid #78694c; font: inherit; }
+#mobile-account button:disabled { opacity: .55; }
 #touch-vitals { position: fixed; left: env(safe-area-inset-left); right: auto; width: min(52%, 24rem); color: #f0dfb8;
     background: linear-gradient(#2c2b28, #181816); border-color: #74613f; }
 #touch-vitals { top: env(safe-area-inset-top); height: 28px; box-sizing: border-box; display: flex;
@@ -225,6 +252,12 @@ const progress = document.getElementById('progress');
 const percentage = document.getElementById('percentage');
 const mobileLogin = document.getElementById('mobile-login');
 const loginFields = Array.from(mobileLogin.querySelectorAll('input'));
+const mobileAccount = document.getElementById('mobile-account');
+const accountForm = mobileAccount.querySelector('form');
+const accountStatus = document.getElementById('mobile-account-status');
+const accountSubmit = accountForm.querySelector('[type=submit]');
+const accountCancel = document.getElementById('mobile-account-cancel');
+const accountFields = Array.from(accountForm.querySelectorAll('input'));
 const mobilePlatform = navigator.userAgentData?.mobile === true ||
     /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -317,6 +350,50 @@ for (const [index, field] of loginFields.entries()) {
     });
 }
 mobileLogin.addEventListener('submit', event => event.preventDefault());
+
+window.rookhavenSetAccountCreation = (visible, busy, allowed, message, error) => {
+    if (!touchLogin) return;
+    const opening = visible && mobileAccount.hidden;
+    const closing = !visible && !mobileAccount.hidden;
+    mobileAccount.hidden = !visible;
+    canvas.inert = visible;
+    accountStatus.textContent = message;
+    accountStatus.classList.toggle('is-error', error);
+    accountSubmit.disabled = busy || !allowed;
+    accountCancel.disabled = busy;
+    for (const field of accountFields) field.disabled = busy;
+    if (opening) {
+        positionTouchForms();
+        mobileAccount.scrollTop = 0;
+        document.getElementById('mobile-account-title').focus({preventScroll:true});
+    }
+    if (closing) {
+        accountForm.reset();
+        canvas.focus({preventScroll:true});
+    }
+};
+function accountAction(action, data = '') {
+    if (started && !failed && !mobileAccount.hidden) {
+        Module.ccall('rookhavenAccountCreation', null, ['string', 'string'], [action, data]);
+    }
+}
+accountForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!accountSubmit.disabled) accountAction('submit', JSON.stringify(Object.fromEntries(new FormData(accountForm))));
+});
+accountCancel.addEventListener('click', () => accountAction('cancel'));
+accountForm.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'Escape' && !accountCancel.disabled) {
+        event.preventDefault();
+        accountAction('cancel');
+    }
+    const next = accountFields[accountFields.indexOf(event.target) + 1];
+    if (event.key === 'Enter' && accountFields.includes(event.target) && next) {
+        event.preventDefault();
+        next.focus();
+    }
+});
 
 function gameControl(command, text = '') {
     Module.ccall('rookhavenGameControl', null, ['string', 'string'], [command, text]);
@@ -612,6 +689,14 @@ function positionTouchForms() {
     const inset = Math.max(0, innerHeight - viewport.height - viewport.offsetTop);
     if (!touchChat.hidden) touchChat.style.bottom = Math.max(4, inset) + 'px';
     if (!abilityModal.hidden) abilityModal.style.bottom = inset + 'px';
+    if (!mobileAccount.hidden) {
+        mobileAccount.style.top = viewport.offsetTop + 'px';
+        mobileAccount.style.bottom = inset + 'px';
+        const field = document.activeElement;
+        if (accountFields.includes(field) && field.getBoundingClientRect().bottom > viewport.height + viewport.offsetTop - 8) {
+            field.scrollIntoView({block:'center'});
+        }
+    }
 }
 window.visualViewport?.addEventListener('resize', positionTouchForms);
 window.visualViewport?.addEventListener('scroll', positionTouchForms);
@@ -626,6 +711,7 @@ function showStartupError(message) {
     if (failed) return;
     failed = true;
     updateMobileLogin();
+    window.rookhavenSetAccountCreation(false, false, false, '', false);
     status.hidden = false;
     status.textContent = message;
     progress.hidden = true;
@@ -677,8 +763,13 @@ new MutationObserver(reconcileCanvas).observe(canvas, {
 new ResizeObserver(reconcileCanvas).observe(canvas);
 
 async function launch() {
-    if (!window.isSecureContext || !window.crossOriginIsolated) {
-        throw new Error('Rookhaven needs a secure, isolated browser tab. Open the Play page directly and retry.');
+    if (!window.isSecureContext) throw new Error('Open the Rookhaven Play page over HTTPS and retry.');
+    if (window.top !== window) throw new Error('Open the Rookhaven Play page in its own browser tab and retry.');
+    if (!window.crossOriginIsolated || typeof SharedArrayBuffer !== 'function') {
+        const opera = /(?:OPR\/|Opera)/i.test(navigator.userAgent);
+        throw new Error(opera
+            ? 'Opera could not enable the browser features Rookhaven needs. Turn off Data savings, then retry. If you use Opera Mini or the error persists, open Play in Chrome.'
+            : 'This browser could not enable the features Rookhaven needs. Open Play in a current version of Chrome, Firefox, or Safari.');
     }
     if (!navigator.locks) throw new Error('This browser does not support Rookhaven profiles.');
     const request = new AbortController();
@@ -772,10 +863,10 @@ def create_app(build: Path, port: int, login_port: int, game_port: int, *,
         response.headers.update({
             "Cross-Origin-Opener-Policy": "same-origin",
             "Cross-Origin-Embedder-Policy": "require-corp",
-            "Cache-Control": ("public, max-age=31536000, immutable"
+            "Cache-Control": ("public, max-age=31536000, immutable, no-transform"
                               if response.status in (200, 206, 304) and
                               response.headers.get("ETag") and _request.path.startswith("/play/builds/")
-                              else "no-store"),
+                              else "no-store, no-transform"),
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": (
                 "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; "

@@ -3,9 +3,17 @@ local window, state, protocol
 local generation = 0
 
 local function field(id) return window:getChildById(id) end
+local function syncBrowserAccount()
+  g_window.setBrowserAccountCreation(true, state.busy == true, state.allowed == true,
+    state.message, state.error == true)
+end
 local function status(message, error)
   field('status'):setText(message)
   field('status'):setColor(error and '#e3a0a0' or '#c6b58c')
+  if state.browser then
+    state.message, state.error = message, error
+    syncBrowserAccount()
+  end
 end
 local function enabled(value)
   for _, id in ipairs(state.kind == 1 and {'account','email','password','confirm'} or {'name','sex'}) do
@@ -17,6 +25,7 @@ end
 local function dispose()
   generation = generation + 1
   if protocol then protocol:cancel(); protocol = nil end
+  if state and state.browser then g_window.setBrowserAccountCreation(false, false, false, '', false) end
   if window then window:destroy(); window = nil end
   state = nil
 end
@@ -46,7 +55,9 @@ local function open(kind)
     field('sex'):addOption(tr('Female'), 0)
     AccountServicesUI.updatePreview()
   end
-  field(kind == 1 and 'account' or 'name'):focus()
+  state.browser = kind == 1 and BROWSER_CLIENT and g_window.isTouchBrowser()
+  if state.browser then window:hide()
+  else field(kind == 1 and 'account' or 'name'):focus() end
   status(tr('Checking availability...'))
   request(0, {}, function(success, message, name, policy)
     if not success then status(message, true); return end
@@ -69,7 +80,7 @@ end
 function AccountServicesUI.abort() dispose() end
 function AccountServicesUI.isVisible() return window ~= nil end
 function AccountServicesUI.raise()
-  if window then window:raise(); window:focus() end
+  if window and not state.browser then window:raise(); window:focus() end
 end
 function AccountServicesUI.openAccount() open(1) end
 function AccountServicesUI.openCharacter() open(2) end
@@ -85,21 +96,34 @@ function AccountServicesUI.updatePreview()
   field('preview'):setOutfit({type=option and option.data == 0 and 136 or 128, head=78, body=69, legs=58, feet=76, addons=0})
   field('preview'):setDirection(South)
 end
-function AccountServicesUI.submit()
+function AccountServicesUI.onBrowserAccountCreation(action, payload)
+  if not state or not state.browser or state.busy then return end
+  if action == 'cancel' then return AccountServicesUI.close() end
+  if action ~= 'submit' or not state.allowed or #payload > 2048 then return end
+  local ok, values = pcall(json.decode, payload)
+  if not ok or type(values) ~= 'table' then return end
+  for _, id in ipairs({'account', 'email', 'password', 'confirm'}) do
+    if type(values[id]) ~= 'string' then return end
+  end
+  AccountServicesUI.submit(values)
+end
+function AccountServicesUI.submit(browserValues)
   if not state or state.busy or not state.policy or not state.allowed then return end
   local values
   if state.kind == 1 then
-    values = {account=field('account'):getText():trim(), email=field('email'):getText():trim(), password=field('password'):getText()}
+    local entry = browserValues or {account=field('account'):getText(), email=field('email'):getText(),
+      password=field('password'):getText(), confirm=field('confirm'):getText()}
+    values = {account=entry.account:trim(), email=entry.email:trim(), password=entry.password}
     if #values.account < 4 or #values.account > 20 or values.account:find('[^A-Za-z0-9_]') then
       status(tr('Account names need 4-20 letters, numbers or underscores.'), true); return
     end
-    if not values.email:match('^[^%s@]+@[^%s@]+%.[^%s@]+$') then
+    if #values.email > 254 or not values.email:match('^[^%s@]+@[^%s@]+%.[^%s@]+$') then
       status(tr('Enter a valid email address.'), true); return
     end
     if #values.password < 10 or #values.password > 40 or values.password:find('%c') then
       status(tr('Use a password of 10-40 characters without control characters.'), true); return
     end
-    if values.password ~= field('confirm'):getText() then status(tr('The passwords do not match.'), true); return end
+    if values.password ~= entry.confirm then status(tr('The passwords do not match.'), true); return end
   else
     values = {account=state.account, password=state.password, name=field('name'):getText():trim(), sex=field('sex'):getCurrentOption().data}
     if #values.name < 3 or #values.name > 29 or values.name:find('[^A-Za-z ]') or values.name:find('  ') then
