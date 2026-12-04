@@ -76,6 +76,12 @@ item, or spell words. The mobile spell picker reads the current character's
 available spells from the game server. Deploy the companion server Lua changes
 with the browser build. No database or `config.lua` changes are required.
 
+Tap **Attack** to target the nearest eligible monster. The game server filters
+targets for visibility, line of sight, combat rules and player ownership. The
+current target stays locked until it is lost or the player taps **Stop**.
+Hold **Attack** to enter manual selection and tap a specific creature. Each
+new automatic selection requires a new tap.
+
 ## Prepare DEV
 
 Build and stage the same source revision with the DEV public RSA modulus and

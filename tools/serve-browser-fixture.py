@@ -61,7 +61,8 @@ INDEX = """<!doctype html>
         <button type="button" data-control="ability-edit" aria-pressed="false">Edit</button>
         <button type="button" data-control="loot" hidden disabled>Loot</button>
         <button type="button" data-control="use" aria-label="Use" aria-pressed="false"><img src="mobile-ui/use.png" alt=""></button>
-        <button type="button" data-control="attack" aria-label="Attack" aria-pressed="false"><img src="mobile-ui/attack.png" alt=""></button>
+        <button type="button" data-control="stop-attack" aria-label="Stop attack" hidden>Stop</button>
+        <button type="button" data-control="attack" aria-label="Attack" aria-pressed="false" title="Tap to attack. Hold to select a target."><img src="mobile-ui/attack.png" alt=""></button>
       </div>
     </nav>
     <div id="touch-keypad" role="group" aria-label="Movement pad" hidden>
@@ -169,6 +170,11 @@ canvas:focus-visible { outline: 2px solid #9a8b61; }
     background: #23211e; color: #f0dfb8; font: 12px Verdana, sans-serif; }
 #touch-chat button { flex: 0 0 auto; padding: 0 8px; }
 #touch-controls button[aria-pressed="true"] { color: #fff1c8; border-color: #e4c487; background: #55452d; }
+#touch-controls button[data-control="attack"] {
+    -webkit-touch-callout: none; -webkit-user-select: none; user-select: none;
+}
+#touch-controls button[data-control="attack"] img { pointer-events: none; }
+#touch-controls button[data-attacking="true"] { border-color: #cb6851; background: #593227; }
 #touch-controls button:disabled { color: #9e9583; border-color: #51493a; }
 #touch-controls :focus-visible { outline: 2px solid #e4c487; outline-offset: -3px; }
 #touch-message { flex: 1; width: 0; font: 16px Verdana, sans-serif; padding: 0 8px; }
@@ -230,6 +236,12 @@ const touchActions = document.getElementById('touch-actions');
 const touchChat = document.getElementById('touch-chat');
 const touchMessage = document.getElementById('touch-message');
 const touchButtons = Array.from(touchActions.querySelectorAll('[data-control]'));
+const attackButton = touchActions.querySelector('[data-control="attack"]');
+const stopAttackButton = touchActions.querySelector('[data-control="stop-attack"]');
+function setAttackLock(active) {
+    attackButton.dataset.attacking = String(active);
+    stopAttackButton.hidden = !active;
+}
 const keypad = document.getElementById('touch-keypad');
 const keypadPointer = keypad.querySelector('img');
 const fullscreen = document.getElementById('touch-fullscreen');
@@ -320,6 +332,10 @@ function setTouchChat(open) {
     }
 }
 window.rookhavenSetGameControls = (visible, drawer, action) => {
+    if (drawer === 'attack-state') {
+        setAttackLock(visible && action === 'locked');
+        return;
+    }
     if (drawer === 'ability-editor') {
         abilityEditorVisible = !!action;
         touchActions.classList.toggle('has-ability-editor', abilityEditorVisible);
@@ -331,6 +347,7 @@ window.rookhavenSetGameControls = (visible, drawer, action) => {
         return;
     }
     if (!visible) {
+        setAttackLock(false);
         showAbilityInput('');
         abilityEditorVisible = false;
         touchActions.classList.remove('has-ability-editor');
@@ -508,11 +525,55 @@ function activateTouchAction(button) {
     }
     gameControl(command);
 }
+let attackPress = null;
+let suppressAttackClick = 0;
+function clearAttackPress() {
+    if (attackPress) clearTimeout(attackPress.timer);
+    attackPress = null;
+}
+attackButton.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'touch' || attackPress) return;
+    event.preventDefault();
+    attackButton.setPointerCapture(event.pointerId);
+    attackPress = {id:event.pointerId, x:event.clientX, y:event.clientY, used:false};
+    const press = attackPress;
+    press.timer = setTimeout(() => {
+        if (attackPress !== press || !gameVisible || portrait.matches) return;
+        press.used = true;
+        gameControl('manual-attack');
+    }, 500);
+});
+attackButton.addEventListener('pointermove', event => {
+    if (attackPress?.id !== event.pointerId) return;
+    if (Math.hypot(event.clientX-attackPress.x, event.clientY-attackPress.y) > 14) {
+        clearTimeout(attackPress.timer);
+        attackPress.used = true;
+    }
+});
+attackButton.addEventListener('pointerup', event => {
+    if (attackPress?.id !== event.pointerId) return;
+    event.preventDefault();
+    const tap = !attackPress.used && document.elementFromPoint(event.clientX,event.clientY)?.closest('button') === attackButton;
+    clearAttackPress();
+    suppressAttackClick = performance.now() + 700;
+    if (tap) gameControl('attack');
+});
+for (const event of ['pointercancel','lostpointercapture']) attackButton.addEventListener(event, clearAttackPress);
+attackButton.addEventListener('contextmenu', event => event.preventDefault());
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearAttackPress(); });
+window.addEventListener('blur', clearAttackPress);
+portrait.addEventListener('change', clearAttackPress);
+attackButton.addEventListener('click', event => {
+    if (event.pointerType !== 'touch' && (event.detail === 0 || performance.now() > suppressAttackClick)) {
+        gameControl('attack');
+    }
+});
 for (const button of touchButtons) {
+    if (button === attackButton) continue;
     let secondPointer = null;
     button.addEventListener('pointerdown', event => {
         if (event.pointerType === 'touch' && keypadPointerId !== null &&
-            ['attack', 'use', 'loot', 'ability'].includes(button.dataset.control)) {
+            ['stop-attack', 'use', 'loot', 'ability'].includes(button.dataset.control)) {
             secondPointer = event.pointerId;
             button.setPointerCapture(event.pointerId);
             event.preventDefault();

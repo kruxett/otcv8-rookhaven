@@ -15,6 +15,75 @@ local touchPendingLoot
 local touchLootMove
 local touchLootTimeout
 local touchChatHeight = 0
+local TOUCH_ATTACK_OPCODE = 132
+local touchAttackRequest, touchAttackDeadline
+local touchAttackSequence = 0
+
+local function attackHint(text)
+  if modules.game_textmessage then modules.game_textmessage.displayStatusMessage(text) end
+end
+
+local function touchTargetVisible(creature, position)
+  local target = creature and creature:getPosition()
+  if not target or target.z ~= position.z or not creature:isMonster() or
+      not creature:canBeSeen() or creature:isRemoved() or creature:getHealthPercent() <= 0 then return end
+  local dimensions = gameMapPanel:getVisibleDimension()
+  local dx, dy = math.abs(target.x-position.x), math.abs(target.y-position.y)
+  if dx <= math.min(9, math.floor(dimensions.width/2)) and dy <= math.min(7, math.floor(dimensions.height/2)) then
+    return math.max(dx,dy), dx+dy
+  end
+end
+
+local function requestTouchAttack()
+  if g_game.getAttackingCreature() then return end
+  if touchAttackRequest and g_clock.millis() < touchAttackDeadline then return end
+  local player, protocol = g_game.getLocalPlayer(), g_game.getProtocolGame()
+  local pos = player and player:getPosition()
+  if not pos or not protocol then return end
+  local candidates = {}
+  for _, creature in ipairs(g_map.getSpectatorsInRange(pos, false, 9, 7)) do
+    local distance, steps = touchTargetVisible(creature, pos)
+    if distance then candidates[#candidates+1] = {id=creature:getId(), distance=distance, steps=steps} end
+  end
+  table.sort(candidates, function(a,b)
+    if a.distance ~= b.distance then return a.distance < b.distance end
+    if a.steps ~= b.steps then return a.steps < b.steps end
+    return a.id < b.id
+  end)
+  local ids = {}
+  for i=1,math.min(32,#candidates) do ids[i] = candidates[i].id end
+  if #ids == 0 then attackHint('No nearby monster to attack.'); return end
+  touchAttackSequence = touchAttackSequence % 2147483646 + 1
+  touchAttackRequest = touchAttackSequence
+  touchAttackDeadline = g_clock.millis()+1600
+  protocol:sendExtendedOpcode(TOUCH_ATTACK_OPCODE, json.encode({
+    v=1, action='pick', requestId=touchAttackRequest, candidates=ids
+  }))
+end
+
+local function receiveTouchAttack(protocol, _, wire)
+  if protocol ~= g_game.getProtocolGame() or not g_game.isOnline() or not touchAttackRequest then return end
+  local ok, response = pcall(json.decode, wire)
+  if not ok or type(response) ~= 'table' or response.v ~= 1 or response.requestId ~= touchAttackRequest then return end
+  touchAttackRequest = nil
+  if g_clock.millis() > touchAttackDeadline or g_game.getAttackingCreature() or
+      getLeftAction() ~= '' or not gameRootPanel:isVisible() then return end
+  local player = g_game.getLocalPlayer()
+  local pos = player and player:getPosition()
+  local candidate = type(response.target) == 'number' and response.target > 0 and g_map.getCreatureById(response.target)
+  if pos and candidate and touchTargetVisible(candidate, pos) then
+    g_game.attack(candidate)
+  else
+    attackHint('No nearby monster to attack.')
+  end
+end
+
+local function syncTouchAttackState()
+  if not touchBrowser then return end
+  touchAttackRequest = nil
+  g_window.setBrowserGameControls(gameRootPanel:isVisible(), 'attack-state',
+      g_game.getAttackingCreature() and 'locked' or '')
+end
 
 local function layoutTouchGame()
   local root = gameRootPanel:getRect()
@@ -144,9 +213,23 @@ local function onTouchControl(command, text)
       local bag = player and player:getInventoryItem(InventorySlotBack)
       if bag then g_game.open(bag) end
     end
-  elseif command == 'use' or command == 'attack' then
-    selectLeftAction(command)
-    if getLeftAction() == 'attack' then setTouchDrawer('') end
+  elseif command == 'use' then
+    touchAttackRequest = nil
+    selectLeftAction('use')
+  elseif command == 'attack' then
+    resetLeftActions()
+    setTouchDrawer('')
+    requestTouchAttack()
+  elseif command == 'manual-attack' then
+    touchAttackRequest = nil
+    resetLeftActions()
+    selectLeftAction('attack')
+    setTouchDrawer('')
+    attackHint('Tap a creature to attack.')
+  elseif command == 'stop-attack' then
+    touchAttackRequest = nil
+    resetLeftActions()
+    if g_game.getAttackingCreature() then g_game.attack(nil) end
   elseif command == 'ability' or command == 'edit-ability' then
     if touchDrawer == '' and touchChatHeight == 0 and modules.game_actionbar then
       modules.game_actionbar.touchAbility(tonumber(text), command == 'edit-ability')
@@ -410,6 +493,8 @@ function init()
   if touchBrowser then
     setupTouchLayout()
     _G.rookhavenTouchControl = onTouchControl
+    ProtocolGame.registerExtendedOpcode(TOUCH_ATTACK_OPCODE, receiveTouchAttack)
+    connect(g_game, {onAttackingCreatureChange=syncTouchAttackState})
     connect(LocalPlayer, {onHealthChange = updateTouchVitals, onManaChange = updateTouchVitals})
     connect(Container, {onOpen = onTouchContainerOpen, onClose = onTouchContainerClose,
                         onRemoveItem = onTouchLootMoved})
@@ -471,6 +556,8 @@ function terminate()
                            onRemoveItem = onTouchLootMoved})
     stopTouchLoot()
     _G.rookhavenTouchControl = nil
+    ProtocolGame.unregisterExtendedOpcode(TOUCH_ATTACK_OPCODE)
+    disconnect(g_game, {onAttackingCreatureChange=syncTouchAttackState})
     g_window.setBrowserGameControls(false, '', '')
   end
   hide()
@@ -631,6 +718,7 @@ function hide()
   end
   gameRootPanel:hide()
   if touchBrowser then
+    touchAttackRequest = nil
     setTouchChatHeight(0)
     touchLootSource = nil
     touchPendingLoot = nil
