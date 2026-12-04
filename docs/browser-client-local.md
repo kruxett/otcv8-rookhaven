@@ -82,11 +82,13 @@ current target stays locked until it is lost or the player taps **Stop**.
 Hold **Attack** to enter manual selection and tap a specific creature. Each
 new automatic selection requires a new tap.
 
-## Mobile account creation
+## Mobile account and character creation
 
 On phones, **Create account** opens native browser fields for the account name,
-email and passwords. The form scrolls above the keyboard and uses the same
-in-game account service as the desktop dialog. Cancelling clears the fields.
+email and passwords. **Create character** opens a native name field and sex
+selector. Both forms scroll above the keyboard and use the same in-game account
+service as the desktop dialogs. Cancelling clears the fields and returns to the
+previous screen.
 The threaded browser build requires HTTPS and cross-origin isolation. If Opera
 cannot isolate the page, turn off Data savings and retry. Opera Mini may require
 switching to a full browser. Play responses request that proxies avoid transforming

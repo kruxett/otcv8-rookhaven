@@ -3,16 +3,11 @@ local window, state, protocol
 local generation = 0
 
 local function field(id) return window:getChildById(id) end
-local function syncBrowserAccount()
-  g_window.setBrowserAccountCreation(true, state.busy == true, state.allowed == true,
-    state.message, state.error == true)
-end
 local function status(message, error)
   field('status'):setText(message)
   field('status'):setColor(error and '#e3a0a0' or '#c6b58c')
   if state.browser then
-    state.message, state.error = message, error
-    syncBrowserAccount()
+    g_window.setBrowserAccountCreation(state.kind, state.busy == true, state.allowed == true, message, error == true)
   end
 end
 local function enabled(value)
@@ -25,7 +20,7 @@ end
 local function dispose()
   generation = generation + 1
   if protocol then protocol:cancel(); protocol = nil end
-  if state and state.browser then g_window.setBrowserAccountCreation(false, false, false, '', false) end
+  if state and state.browser then g_window.setBrowserAccountCreation(0, false, false, '', false) end
   if window then window:destroy(); window = nil end
   state = nil
 end
@@ -55,7 +50,7 @@ local function open(kind)
     field('sex'):addOption(tr('Female'), 0)
     AccountServicesUI.updatePreview()
   end
-  state.browser = kind == 1 and BROWSER_CLIENT and g_window.isTouchBrowser()
+  state.browser = BROWSER_CLIENT and g_window.isTouchBrowser()
   if state.browser then window:hide()
   else field(kind == 1 and 'account' or 'name'):focus() end
   status(tr('Checking availability...'))
@@ -102,8 +97,13 @@ function AccountServicesUI.onBrowserAccountCreation(action, payload)
   if action ~= 'submit' or not state.allowed or #payload > 2048 then return end
   local ok, values = pcall(json.decode, payload)
   if not ok or type(values) ~= 'table' then return end
-  for _, id in ipairs({'account', 'email', 'password', 'confirm'}) do
-    if type(values[id]) ~= 'string' then return end
+  if state.kind == 1 then
+    for _, id in ipairs({'account', 'email', 'password', 'confirm'}) do
+      if type(values[id]) ~= 'string' then return end
+    end
+  else
+    if type(values.name) ~= 'string' or (values.sex ~= '0' and values.sex ~= '1') then return end
+    values.sex = tonumber(values.sex)
   end
   AccountServicesUI.submit(values)
 end
@@ -125,7 +125,8 @@ function AccountServicesUI.submit(browserValues)
     end
     if values.password ~= entry.confirm then status(tr('The passwords do not match.'), true); return end
   else
-    values = {account=state.account, password=state.password, name=field('name'):getText():trim(), sex=field('sex'):getCurrentOption().data}
+    local entry = browserValues or {name=field('name'):getText(), sex=field('sex'):getCurrentOption().data}
+    values = {account=state.account, password=state.password, name=entry.name:trim(), sex=entry.sex, token=state.token}
     if #values.name < 3 or #values.name > 29 or values.name:find('[^A-Za-z ]') or values.name:find('  ') then
       status(tr('Use 3-29 letters with single spaces for your character name.'), true); return
     end

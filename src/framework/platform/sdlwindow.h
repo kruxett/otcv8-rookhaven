@@ -6,7 +6,7 @@
 
 void setBrowserLoginField(int index, const Rect& rect, const Size& rootSize, const std::string& value);
 void setBrowserLoginVisible(bool visible);
-void setBrowserAccountCreation(bool visible, bool busy, bool allowed, const std::string& message, bool error);
+void setBrowserAccountCreation(int kind, bool busy, bool allowed, const std::string& message, bool error);
 bool isTouchBrowser();
 void setBrowserGameControls(bool visible, const std::string& drawer, const std::string& action);
 void setBrowserVitals(double health, double maxHealth, double mana, double maxMana);
