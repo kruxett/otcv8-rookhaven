@@ -190,6 +190,7 @@ function ClassSpells.receive(data, expectedClass)
     if known then cooldowns[data.id] = math.max(cooldowns[data.id] or 0, now + data.duration) end
     -- Legacy spells also exhaust this group. Unknown IDs do not create cards.
     shared[data.kind] = math.max(shared[data.kind] or 0, now + data.duration)
+    if modules.game_actionbar then modules.game_actionbar.onTouchClassSpellCooldown(data.id, data.kind, data.duration) end
     updateCooldowns()
     return true
   end

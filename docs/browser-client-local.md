@@ -70,6 +70,12 @@ Use the full-screen button where the browser supports it. On iPhone, use
 Safari's **Add to Home Screen** with **Open as Web App** for a standalone session.
 This session uses its own browser storage.
 
+The four mobile ability slots map to the first four slots in the standard first
+action bar. Tap an empty slot or use **Edit** to assign an available spell, an
+item, or spell words. The mobile spell picker reads the current character's
+available spells from the game server. Deploy the companion server Lua changes
+with the browser build. No database or `config.lua` changes are required.
+
 ## Prepare DEV
 
 Build and stage the same source revision with the DEV public RSA modulus and

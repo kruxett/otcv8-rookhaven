@@ -4,6 +4,12 @@ local settingsFile = ""
 local cachedSettings = nil
 local window = nil
 local mouseGrabberWidget = nil
+local abilityEditor, availableSpells, abilityInput
+local SPELL_OPCODE = 131
+
+local function phoneAbilities()
+  return BROWSER_CLIENT and g_window.isTouchBrowser()
+end
 
 local function cancelActionDrag()
   if cachedSettings then
@@ -94,6 +100,10 @@ function init()
     onSpellCooldown = onSpellCooldown
   })
 
+  if phoneAbilities() then
+    ProtocolGame.registerExtendedOpcode(SPELL_OPCODE, receiveTouchSpells)
+    connect(Container, {onOpen=refreshTouchAbilityItems})
+  end
   if g_game.isOnline() then
     online()
   end
@@ -106,6 +116,10 @@ function init()
 end
 
 function terminate()
+  if phoneAbilities() then
+    ProtocolGame.unregisterExtendedOpcode(SPELL_OPCODE)
+    disconnect(Container, {onOpen=refreshTouchAbilityItems})
+  end
   disconnect(g_game, {
     onGameStart = online,
     onGameEnd = offline,
@@ -154,6 +168,8 @@ function createActionBars()
 end
 
 function offline()
+  availableSpells, abilityInput = nil, nil
+  if abilityEditor then abilityEditor:destroy(); abilityEditor = nil end
   -- save settings to json
   save()
 
@@ -206,7 +222,8 @@ end
 function show()
   for i=1,#actionBars do
     local actionbar = actionBars[i]
-    local enabled = g_settings.getBoolean("actionbar"..i, false)
+    local enabled = phoneAbilities() and i == 1 or
+      (not phoneAbilities() and g_settings.getBoolean("actionbar"..i, false))
 
     actionbar:setOn(enabled)
     setupActionBar(i)
@@ -363,6 +380,17 @@ function setupActionBar(n)
   local visible = actionbar:isVisible()
   locked = settings[actionbar:getId()]
   actionbar.tabBar.onMouseWheel = nil -- disable scroll wheel
+  local compact = phoneAbilities() and n == 1
+  if compact then
+    actionbar:setHeight(48)
+    actionbar:setMarginTop(0)
+    actionbar.prevPanel:hide()
+    actionbar.nextPanel:hide()
+    actionbar.tabBar:setMarginLeft(0)
+    actionbar.tabBar:setMarginRight(0)
+    actionbar.tabBar:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+    actionbar.tabBar:addAnchor(AnchorRight, 'parent', AnchorRight)
+  end
 
   actionbar.locked = locked
   actionbar.nextPanel.lock:setOn(not locked)
@@ -372,11 +400,14 @@ function setupActionBar(n)
     return actionbar.tabBar:destroyChildren() -- will hopefully lower stress
   else
     actionbar.tabBar:destroyChildren()
-    for i=1,50 do
+    for i=1,(compact and 4 or 50) do
       local layout = n < 4 and 'ActionButton' or 'SideActionButton'
       local widget = g_ui.createWidget(layout, actionbar.tabBar)
       widget:setId(actionbar.n.."."..i)
-
+      if compact then
+        widget:setWidth(46)
+        widget:setMarginLeft(i == 1 and 0 or 4)
+      end
       setupButton(widget)
     end
   end
@@ -430,12 +461,23 @@ function setupButton(widget)
   setupAction(widget)
 
   --hotkey
-  widget.hotkeyLabel:setText(translateHotkeyDesc(widget.hotkey))
+  if phoneAbilities() then
+    widget.hotkeyLabel:setText(id:match('%.(%d+)$') or '')
+    if widget.type == TYPE.BLANK then
+      widget.text:setText('+')
+    end
+  else
+    widget.hotkeyLabel:setText(translateHotkeyDesc(widget.hotkey))
+  end
   
   if widget.spellData then
     --image
-    widget.text:setImageSource(widget.spellData.source)
-    widget.text:setImageClip(widget.spellData.clip)
+    if widget.spellData.source then
+      widget.text:setImageSource(widget.spellData.source)
+      if widget.spellData.clip then widget.text:setImageClip(widget.spellData.clip) end
+    else
+      widget.text:setText(widget.spellData.name)
+    end
 
     --param
     local param = widget.spellData.param
@@ -513,7 +555,7 @@ function setupButton(widget)
     end
     actionDesc = "Cast " .. spellData.name .."\n"
     actionDesc = actionDesc.. "Formula:  ".. spellData.words .. paramText.."\n"
-    actionDesc = actionDesc.. "Cooldown:  "..spellData.cd.."s\n"
+    actionDesc = actionDesc.. "Cooldown:  "..tostring(spellData.cd or 0).."s\n"
     actionDesc = actionDesc.. "Mana:  "..spellData.mana
   elseif widget.type == TYPE.ITEM then
     actionDesc = itemAction
@@ -541,6 +583,7 @@ function resetSlot(widget)
   end
 
   setupButton(widget)
+  if phoneAbilities() then save() end
 end
 
 function assignItem(widget)
@@ -668,6 +711,7 @@ function assignItem(widget)
       radio:destroy()
     end
     setupButton(widget)
+    if phoneAbilities() then save() end
   end
 
   local cancelFunc = function()
@@ -730,6 +774,7 @@ function assignText(widget)
       window:destroy()
     end
     setupButton(widget)
+    if phoneAbilities() then save() end
   end
   local cancelFunc = function()
     window:destroy()
@@ -982,6 +1027,236 @@ function assignHotkey(widget)
   local actionbar = widget:getParent():getParent()
   if actionbar.locked then
     cancelFunc()
+  end
+end
+
+local function closeAbilityEditor()
+  if abilityEditor then
+    abilityEditor:destroy()
+    abilityEditor = nil
+    g_window.setBrowserGameControls(true, 'ability-editor', '')
+  end
+end
+
+local function renderAvailableSpells()
+  if not abilityEditor or abilityEditor.selectingItem then return end
+  local editor = abilityEditor
+  editor.spells:destroyChildren()
+  editor.assign:setEnabled(false)
+  editor.parameter:hide()
+  editor.selected, editor.selectedRow = nil, nil
+  for _, spell in ipairs(availableSpells or {}) do
+    local row = g_ui.createWidget('TouchSpellChoice', editor.spells)
+    row:setText(spell.name)
+    row.onClick = function()
+      if editor.selectedRow then editor.selectedRow:setOn(false) end
+      editor.selectedRow, editor.selected = row, spell
+      row:setOn(true)
+      editor.assign:setEnabled(true)
+      editor.parameter:setVisible(spell.parameter)
+      editor.parameterValue = ''
+      editor.parameter:setText('Optional player name')
+    end
+  end
+  editor.status:setText(availableSpells and (#availableSpells > 0 and 'Choose a spell.' or 'No available spells.') or 'Loading spells...')
+end
+
+function receiveTouchSpells(protocol, _, wire)
+  if protocol ~= g_game.getProtocolGame() or not abilityEditor then return end
+  local ok, response = pcall(json.decode, wire)
+  if not ok or type(response) ~= 'table' or response.v ~= 1 then return end
+  if response.action == 'start' then
+    availableSpells = {}
+  elseif response.action == 'page' and availableSpells and type(response.spells) == 'table' then
+    for _, spell in ipairs(response.spells) do
+      if #availableSpells >= 250 then break end
+      if type(spell.name) == 'string' and type(spell.words) == 'string' and
+          #spell.name <= 80 and spell.words:match('^[A-Za-z ]+$') then
+        availableSpells[#availableSpells + 1] = spell
+      end
+    end
+  elseif response.action == 'end' and availableSpells then
+    renderAvailableSpells()
+  end
+end
+
+local function readAbilityInput(label, value, callback)
+  abilityInput = callback
+  g_window.setBrowserGameControls(true, 'ability-input', json.encode({label=label,value=value}))
+end
+
+function finishTouchAbilityInput(value, cancelled)
+  if not abilityInput then return end
+  local callback = abilityInput
+  abilityInput = nil
+  g_window.setBrowserGameControls(true, 'ability-input', '')
+  if not cancelled then callback(value:trim()) end
+end
+
+local itemModes = {ACTION.USE_TARGET,ACTION.USE_SELF,ACTION.USE_CROSS}
+local itemModeLabels = {'Use on target','Use on yourself','Tap a target'}
+
+function refreshTouchAbilityItems()
+  local editor = abilityEditor
+  if not editor or not editor.selectingItem then return end
+  editor.spells:destroyChildren()
+  editor.assign:setEnabled(false)
+  editor.parameter:hide()
+  editor.selectedItem, editor.selectedRow = nil, nil
+  local seen, count = {}, 0
+  for _, container in pairs(g_game.getContainers()) do
+    for index = 0, container:getItemsCount() - 1 do
+      local item = container:getItem(index)
+      local id = item and item:getId()
+      if id and not seen[id] and count < 60 then
+        seen[id], count = true, count + 1
+        local row = g_ui.createWidget('TouchItemChoice', editor.spells)
+        row.icon:setItemId(id)
+        local name = item:getName()
+        row:setText(name and #name > 0 and name or (item:isContainer() and 'Open container' or ('Item '..id)))
+        row.onClick = function()
+          if item:isContainer() then
+            g_game.open(item)
+            return
+          end
+          if editor.selectedRow then editor.selectedRow:setOn(false) end
+          editor.selectedRow, editor.selectedItem = row, item
+          editor.itemMode = 1
+          row:setOn(true)
+          editor.assign:setEnabled(true)
+          editor.parameter:setVisible(item:isMultiUse())
+          editor.parameter:setText(itemModeLabels[1])
+        end
+      end
+    end
+  end
+  editor.status:setText(count > 0 and 'Choose an item from your bags.' or 'Open a backpack to choose an item.')
+end
+
+local function saveTouchAbility(widget, entry)
+  local existing = settings[widget:getId()] or {}
+  if widget.callback and widget.hotkey and #widget.hotkey > 0 then
+    g_keyboard.unbindKeyPress(widget.hotkey, widget.callback, modules.game_interface.getRootPanel())
+  end
+  entry.hotkey = existing.hotkey
+  settings[widget:getId()] = entry
+  closeAbilityEditor()
+  setupButton(widget)
+  save()
+end
+
+function touchAbility(index, editing)
+  if not phoneAbilities() or not index or index < 1 or index > 4 or index % 1 ~= 0 then return end
+  local bar = actionBars[1]
+  local widget = bar and bar.tabBar:getChildByIndex(index)
+  if not widget then return end
+  if not editing and widget.callback then
+    if not abilityEditor and (not window or window:isDestroyed()) then widget.callback() end
+    return
+  end
+  closeAbilityEditor()
+  destroyAssignWindows()
+  abilityEditor = g_ui.displayUI('mobileabilities', g_ui.getRootWidget())
+  abilityEditor:setText('Ability '..index)
+  g_window.setBrowserGameControls(true, 'ability-editor', 'open')
+  local editor = abilityEditor
+  editor.onEscape = closeAbilityEditor
+  editor.close.onClick = closeAbilityEditor
+  editor.clear:setEnabled(widget.type ~= TYPE.BLANK)
+  editor.clear.onClick = function() closeAbilityEditor(); resetSlot(widget) end
+  editor.item.onClick = function()
+    editor.selectingItem = true
+    editor.item:setEnabled(false)
+    editor.assign:setText('Assign item')
+    refreshTouchAbilityItems()
+    if not next(g_game.getContainers()) then
+      local bag = g_game.getLocalPlayer():getInventoryItem(InventorySlotBack)
+      if bag then g_game.open(bag) end
+    end
+  end
+  editor.parameter.onClick = function()
+    if editor.selectingItem then
+      editor.itemMode = editor.itemMode % #itemModes + 1
+      editor.parameter:setText(itemModeLabels[editor.itemMode])
+      return
+    end
+    readAbilityInput('Player name', editor.parameterValue or '', function(value)
+      if abilityEditor ~= editor then return end
+      if #value > 30 or (#value > 0 and not value:match("^[A-Za-z][A-Za-z '%-]*$")) then
+        editor.status:setText('Enter a player name.')
+        return
+      end
+      editor.parameterValue = value
+      editor.parameter:setText(#value > 0 and value or 'Optional player name')
+    end)
+  end
+  editor.words.onClick = function()
+    local current = settings[widget:getId()] or {}
+    readAbilityInput('Spell words', current.sayText or '', function(value)
+      if abilityEditor ~= editor or #value == 0 then return end
+      if #value > 255 or not value:match('^[A-Za-z]') then
+        editor.status:setText('Enter the words of a spell.')
+        return
+      end
+      saveTouchAbility(widget, {type=TYPE.TEXT,sayText=value,autoSay=true})
+    end)
+  end
+  editor.assign.onClick = function()
+    if editor.selectingItem then
+      local item = editor.selectedItem
+      if item then
+        local mode = item:isMultiUse() and itemModes[editor.itemMode] or ACTION.USE
+        saveTouchAbility(widget, {type=TYPE.ITEM,itemId=item:getId(),action=mode})
+      end
+      return
+    end
+    local spell = editor.selected
+    if not spell then return end
+    local param = spell.parameter and (editor.parameterValue or '') or ''
+    if #param > 30 or (#param > 0 and not param:match("^[A-Za-z][A-Za-z '%-]*$")) then
+      editor.status:setText('Enter a player name.')
+      return
+    end
+    local data = {name=spell.name,words=spell.words,mana=spell.mana,param=param}
+    local common = modules.gamelib.SpellInfo.Default[spell.name]
+    if common and common.words == spell.words and SpellIcons[common.icon] then
+      data.id, data.cd = common.id, common.exhaustion/1000
+      data.source = SpelllistSettings.Default.iconFile
+      data.clip = Spells.getImageClip(SpellIcons[common.icon][1], 'Default')
+      data.group = {}
+      for group in pairs(common.group) do data.group[#data.group + 1] = group end
+    end
+    local passives = modules.game_passives and modules.game_passives.ClassSpells
+    local catalog = passives and passives.getState().catalog
+    for _, classSpell in ipairs(catalog and catalog.spells or {}) do
+      if classSpell.words == spell.words then
+        data.classId, data.kind, data.source = classSpell.id, classSpell.kind, classSpell.icon
+        data.cd, data.clip = classSpell.cooldown/1000, nil
+        break
+      end
+    end
+    saveTouchAbility(widget, {type=TYPE.SPELL,spellData=data})
+  end
+  availableSpells = nil
+  renderAvailableSpells()
+  local protocol = g_game.getProtocolGame()
+  if protocol then protocol:sendExtendedOpcode(SPELL_OPCODE, '{"v":1,"action":"list"}') end
+  scheduleEvent(function()
+    if abilityEditor == editor and not availableSpells then
+      editor.status:setText('Spell list unavailable. You can enter spell words.')
+    end
+  end, 3000)
+end
+
+function onTouchClassSpellCooldown(id, kind, duration)
+  if not phoneAbilities() then return end
+  local bar = actionBars[1]
+  if not bar then return end
+  for _, widget in ipairs(bar.tabBar:getChildren()) do
+    local spell = widget.spellData
+    if spell and spell.classId and (spell.classId == id or spell.kind == kind) then
+      startCooldown(widget, duration)
+    end
   end
 end
 

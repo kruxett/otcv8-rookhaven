@@ -15,7 +15,6 @@ local touchPendingLoot
 local touchLootMove
 local touchLootTimeout
 local touchChatHeight = 0
-local touchKeypad = false
 
 local function layoutTouchGame()
   local root = gameRootPanel:getRect()
@@ -23,13 +22,12 @@ local function layoutTouchGame()
   local chatComposerHeight = touchChatHeight > 0 and 54 or 0
   local bottom = root.y + root.height - chatComposerHeight
   local actionHeight = math.max(0, gameBottomActionPanel:getHeight())
-  local actionTop = bottom - touchChatHeight - actionHeight
   local mapHeight = math.max(1, bottom - touchChatHeight - top)
-  local actionInset = touchKeypad and 166 or 0
   gameBottomPanel:setRect({x = root.x, y = bottom - touchChatHeight,
                           width = root.width, height = 94})
-  gameBottomActionPanel:setRect({x = root.x + actionInset, y = actionTop,
-                                width = math.max(1, root.width - actionInset - 184), height = actionHeight})
+  gameBottomActionPanel:setVisible(touchChatHeight == 0 and touchDrawer == '')
+  gameBottomActionPanel:setRect({x = root.x + root.width - 202, y = bottom - 101,
+                                width = 196, height = actionHeight})
   gameMapPanel:setRect({x = root.x, y = top, width = root.width, height = mapHeight})
   local drawer = {x = root.x + root.width - 198, y = top, width = 198, height = mapHeight}
   gameRightPanels:setRect(drawer)
@@ -54,6 +52,7 @@ local function setTouchDrawer(drawer)
   touchDrawer = drawer
   gameRightPanels:setVisible(drawer == 'gear')
   touchBagPanel:setVisible(drawer == 'bag')
+  layoutTouchGame()
   syncTouchControls()
 end
 
@@ -148,11 +147,14 @@ local function onTouchControl(command, text)
   elseif command == 'use' or command == 'attack' then
     selectLeftAction(command)
     if getLeftAction() == 'attack' then setTouchDrawer('') end
-  elseif command == 'keypad-visible' then
-    touchKeypad = text == 'true'
-    layoutTouchGame()
+  elseif command == 'ability' or command == 'edit-ability' then
+    if touchDrawer == '' and touchChatHeight == 0 and modules.game_actionbar then
+      modules.game_actionbar.touchAbility(tonumber(text), command == 'edit-ability')
+    end
+  elseif command == 'ability-input' or command == 'ability-input-cancel' then
+    if modules.game_actionbar then modules.game_actionbar.finishTouchAbilityInput(text, command == 'ability-input-cancel') end
   elseif command == 'keypad-press' or command == 'keypad-move' then
-    if touchKeypad then modules.client_mobile.updateBrowserKeypad(text, command == 'keypad-press') end
+    modules.client_mobile.updateBrowserKeypad(text, command == 'keypad-press')
   elseif command == 'keypad-stop' then
     modules.client_mobile.stopBrowserKeypad()
   elseif command == 'keypad-map-action' then
@@ -629,7 +631,6 @@ function hide()
   end
   gameRootPanel:hide()
   if touchBrowser then
-    touchKeypad = false
     setTouchChatHeight(0)
     touchLootSource = nil
     touchPendingLoot = nil

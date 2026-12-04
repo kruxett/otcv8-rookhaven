@@ -1,0 +1,103 @@
+TouchSpellChoice < Button
+  height: 34
+  margin-bottom: 3
+  text-align: left
+  text-offset: 7 0
+  $on:
+    color: #ffda84
+
+TouchItemChoice < TouchSpellChoice
+  text-offset: 40 0
+
+  Item
+    id: icon
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    virtual: true
+    phantom: true
+
+MainWindow
+  id: touchAbilityEditor
+  size: 322 258
+
+  Label
+    id: status
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 15
+    text: Choose a spell.
+
+  ScrollablePanel
+    id: spells
+    anchors.top: status.bottom
+    anchors.left: parent.left
+    anchors.right: scroll.left
+    anchors.bottom: parameter.top
+    margin-top: 5
+    margin-right: 4
+    margin-bottom: 3
+    vertical-scrollbar: scroll
+    background-color: #272727
+    layout: verticalBox
+
+  VerticalScrollBar
+    id: scroll
+    anchors.top: status.bottom
+    anchors.right: parent.right
+    anchors.bottom: parameter.top
+    margin-top: 5
+    margin-bottom: 3
+    step: 34
+    pixels-scroll: true
+
+  Button
+    id: parameter
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: assign.top
+    margin-bottom: 4
+    height: 23
+    text: Optional player name
+    visible: false
+
+  Button
+    id: assign
+    text: Assign spell
+    anchors.left: parent.left
+    anchors.bottom: item.top
+    margin-bottom: 4
+    size: 112 31
+    enabled: false
+
+  Button
+    id: item
+    text: Item
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    size: 60 32
+
+  Button
+    id: words
+    text: Spell words
+    anchors.left: item.right
+    anchors.bottom: item.bottom
+    margin-left: 4
+    size: 84 32
+
+  Button
+    id: clear
+    text: Clear
+    anchors.left: words.right
+    anchors.bottom: item.bottom
+    margin-left: 4
+    size: 58 32
+
+  Button
+    id: close
+    text: Close
+    anchors.right: parent.right
+    anchors.bottom: item.bottom
+    size: 60 32

@@ -51,7 +51,14 @@ INDEX = """<!doctype html>
         <button type="button" data-control="chat" aria-label="Chat"><img src="mobile-ui/chat.png" alt=""></button>
         <button type="button" id="touch-fullscreen" aria-label="Full screen" title="Full screen" hidden>&#x26F6;</button>
       </div>
+      <div class="touch-abilities" aria-label="Abilities">
+        <button type="button" data-control="ability" data-slot="1" aria-label="Ability 1"></button>
+        <button type="button" data-control="ability" data-slot="2" aria-label="Ability 2"></button>
+        <button type="button" data-control="ability" data-slot="3" aria-label="Ability 3"></button>
+        <button type="button" data-control="ability" data-slot="4" aria-label="Ability 4"></button>
+      </div>
       <div class="touch-thumb">
+        <button type="button" data-control="ability-edit" aria-pressed="false">Edit</button>
         <button type="button" data-control="loot" hidden disabled>Loot</button>
         <button type="button" data-control="use" aria-label="Use" aria-pressed="false"><img src="mobile-ui/use.png" alt=""></button>
         <button type="button" data-control="attack" aria-label="Attack" aria-pressed="false"><img src="mobile-ui/attack.png" alt=""></button>
@@ -61,6 +68,13 @@ INDEX = """<!doctype html>
       <img src="mobile-ui/keypad_pointer.png" alt="" draggable="false">
     </div>
     <div id="touch-fullscreen-help" role="status" hidden></div>
+    <div id="touch-ability-modal" hidden>
+      <form aria-label="Ability entry">
+        <label for="touch-ability-input">Spell words</label>
+        <input id="touch-ability-input" maxlength="255" spellcheck="false" autocomplete="off" enterkeyhint="done">
+        <div><button type="button" id="touch-ability-cancel">Cancel</button><button type="submit">Done</button></div>
+      </form>
+    </div>
     <form id="touch-chat" hidden>
       <input id="touch-message" aria-label="Chat message" placeholder="Chat message" maxlength="255" enterkeyhint="send">
       <button type="submit">Send</button>
@@ -108,10 +122,26 @@ canvas:focus-visible { outline: 2px solid #9a8b61; }
 #touch-mana { --bar-color: #374c7c; }
 #touch-controls { position: fixed; inset: 0; color: #f0dfb8; pointer-events: none; }
 #touch-actions { position: absolute; inset: 0; }
+#touch-actions.has-ability-editor { visibility: hidden; }
 .touch-menu, .touch-thumb { position: absolute; display: flex; gap: 5px;
     right: max(6px, env(safe-area-inset-right)); pointer-events: none; }
 .touch-menu { top: max(2px, env(safe-area-inset-top)); }
 .touch-thumb { bottom: max(5px, env(safe-area-inset-bottom)); }
+.touch-abilities { position: absolute; right: calc(6px + env(safe-area-inset-right));
+    bottom: calc(53px + env(safe-area-inset-bottom)); display: flex; gap: 4px; pointer-events: none; }
+#touch-controls .touch-abilities button { width: 46px; height: 48px; padding: 0;
+    border: 1px solid transparent; background: transparent; }
+#touch-controls .touch-abilities button:active, #touch-controls .touch-abilities.is-editing button {
+    border-color: #e4c487; background: #d3a85e26; }
+#touch-controls .touch-abilities[hidden], #touch-ability-modal[hidden] { display: none; }
+#touch-ability-modal { position: absolute; inset: 0; z-index: 3; background: #101217b0;
+    display: grid; place-items: center; pointer-events: auto; }
+#touch-ability-modal form { display: grid; gap: 8px; width: min(320px, 85vw); padding: 11px;
+    background: #252523; border: 1px solid #89754e; }
+#touch-ability-modal input { min-height: 36px; box-sizing: border-box; padding: 4px 8px;
+    background: #272727; border: 1px solid #89754e; color: inherit; font: 16px Verdana, sans-serif; }
+#touch-ability-modal form div { display: flex; justify-content: end; gap: 5px; }
+
 #touch-chat { position: absolute; bottom: max(4px, env(safe-area-inset-bottom));
     left: max(6px, env(safe-area-inset-left)); right: max(6px, env(safe-area-inset-right));
     display: flex; gap: 4px; max-width: 720px; margin: auto; pointer-events: auto; }
@@ -211,6 +241,33 @@ try { keypadEnabled = localStorage.getItem('rookhaven-touch-keypad') !== 'off'; 
 let keypadPointerId = null;
 let gameVisible = false;
 let touchAction = '';
+let editingAbilities = false;
+let abilityEditorVisible = false;
+const abilities = touchActions.querySelector('.touch-abilities');
+const abilityEdit = touchActions.querySelector('[data-control="ability-edit"]');
+const abilityModal = document.getElementById('touch-ability-modal');
+const abilityInput = document.getElementById('touch-ability-input');
+function showAbilityInput(payload) {
+    abilityModal.hidden = !payload;
+    abilityInput.value = '';
+    abilityModal.style.bottom = '';
+    if (payload) {
+        const {label, value} = JSON.parse(payload);
+        abilityModal.querySelector('label').textContent = label;
+        abilityInput.value = value;
+    }
+    queueMicrotask(updateKeypadVisibility);
+}
+abilityModal.querySelector('form').addEventListener('submit', event => {
+    event.preventDefault();
+    gameControl('ability-input', abilityInput.value);
+});
+document.getElementById('touch-ability-cancel').addEventListener('click', () => gameControl('ability-input-cancel'));
+function setAbilityEdit(enabled) {
+    editingAbilities = enabled;
+    abilityEdit.setAttribute('aria-pressed', String(enabled));
+    abilities.classList.toggle('is-editing', enabled);
+}
 let mapTouch;
 let helpTimer;
 let loginVisible = false;
@@ -263,8 +320,26 @@ function setTouchChat(open) {
     }
 }
 window.rookhavenSetGameControls = (visible, drawer, action) => {
+    if (drawer === 'ability-editor') {
+        abilityEditorVisible = !!action;
+        touchActions.classList.toggle('has-ability-editor', abilityEditorVisible);
+        queueMicrotask(updateKeypadVisibility);
+        return;
+    }
+    if (drawer === 'ability-input') {
+        showAbilityInput(action);
+        return;
+    }
+    if (!visible) {
+        showAbilityInput('');
+        abilityEditorVisible = false;
+        touchActions.classList.remove('has-ability-editor');
+    }
     touchGame.hidden = !visible;
     touchAction = action;
+    abilities.hidden = !!drawer;
+    abilityEdit.hidden = !!drawer;
+    if (!visible || drawer) setAbilityEdit(false);
     if (gameVisible !== visible) {
         gameVisible = visible;
         updateKeypadVisibility();
@@ -273,6 +348,7 @@ window.rookhavenSetGameControls = (visible, drawer, action) => {
     for (const button of touchButtons) {
         const command = button.dataset.control;
         if (button.hasAttribute('aria-pressed')) {
+            if (command === 'ability-edit') continue;
             if (command === 'keypad') {
                 button.setAttribute('aria-pressed', String(keypadEnabled));
                 continue;
@@ -306,13 +382,10 @@ function stopKeypad() {
 }
 
 function updateKeypadVisibility() {
-    const visible = gameVisible && keypadEnabled && touchChat.hidden && !portrait.matches;
+    const visible = gameVisible && keypadEnabled && !abilityEditorVisible && touchChat.hidden && abilityModal.hidden && !portrait.matches;
     if (!visible) stopKeypad();
     if (keypad.hidden === !visible) return;
     keypad.hidden = !visible;
-    if (gameVisible) queueMicrotask(() => {
-        if (gameVisible) gameControl('keypad-visible', String(!keypad.hidden));
-    });
 }
 
 function pointIn(element, event) {
@@ -412,7 +485,20 @@ document.addEventListener('fullscreenchange', () => {
 
 function activateTouchAction(button) {
     const command = button.dataset.control;
-    if (command === 'chat') setTouchChat(true);
+    if (command === 'chat') {
+        setAbilityEdit(false);
+        setTouchChat(true);
+    }
+    if (command === 'ability-edit') {
+        stopKeypad();
+        setAbilityEdit(!editingAbilities);
+        return;
+    }
+    if (command === 'ability') {
+        gameControl(editingAbilities ? 'edit-ability' : 'ability', button.dataset.slot);
+        setAbilityEdit(false);
+        return;
+    }
     if (command === 'keypad') {
         keypadEnabled = !keypadEnabled;
         try { localStorage.setItem('rookhaven-touch-keypad', keypadEnabled ? 'on' : 'off'); } catch {}
@@ -426,7 +512,7 @@ for (const button of touchButtons) {
     let secondPointer = null;
     button.addEventListener('pointerdown', event => {
         if (event.pointerType === 'touch' && keypadPointerId !== null &&
-            ['attack', 'use', 'loot'].includes(button.dataset.control)) {
+            ['attack', 'use', 'loot', 'ability'].includes(button.dataset.control)) {
             secondPointer = event.pointerId;
             button.setPointerCapture(event.pointerId);
             event.preventDefault();
@@ -459,14 +545,15 @@ touchChat.addEventListener('submit', event => {
     if (text) gameControl('say', text);
     touchMessage.value = '';
 });
-function positionTouchChat() {
-    if (!touchChat.hidden && window.visualViewport) {
-        const viewport = window.visualViewport;
-        touchChat.style.bottom = Math.max(4, innerHeight - viewport.height - viewport.offsetTop) + 'px';
-    }
+function positionTouchForms() {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const inset = Math.max(0, innerHeight - viewport.height - viewport.offsetTop);
+    if (!touchChat.hidden) touchChat.style.bottom = Math.max(4, inset) + 'px';
+    if (!abilityModal.hidden) abilityModal.style.bottom = inset + 'px';
 }
-window.visualViewport?.addEventListener('resize', positionTouchChat);
-window.visualViewport?.addEventListener('scroll', positionTouchChat);
+window.visualViewport?.addEventListener('resize', positionTouchForms);
+window.visualViewport?.addEventListener('scroll', positionTouchForms);
 function setLoadingPhase(message, value) {
     if (failed || started) return;
     if (status.textContent !== message) status.textContent = message;
