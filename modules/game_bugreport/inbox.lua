@@ -1,7 +1,8 @@
 ReportInbox = {}
 local panel, poll, deadline, request, ticket, page, listPage
 local replies, thread = {}, nil
-local badgeRequest, unreadTicket
+local badgeRequest, unreadTicket, openingTicket
+local hasUnread = false
 local function uid() return g_crypt.genUUID():gsub('-', '') end
 local function send(packet)
   packet.id = packet.id or uid()
@@ -10,20 +11,33 @@ local function send(packet)
   return packet.id
 end
 
-local function badge(value, target)
-  unreadTicket = value and target or nil
+local function updateShortcut()
+  local showNotice = unreadTicket ~= nil and unreadTicket ~= openingTicket
   if BROWSER_CLIENT and g_window.isTouchBrowser() then
-    g_window.setBrowserGameControls(g_game.isOnline(), 'report-update', unreadTicket and 'reply' or '')
+    g_window.setBrowserGameControls(g_game.isOnline(), 'report-update', showNotice and 'reply' or '')
   end
   local console = modules.game_console and modules.game_console.consolePanel
   local shortcut = console and console:getChildById('reportsButton')
   if shortcut then
     local notice = console:getChildById('reportNotice')
-    notice:setWidth(unreadTicket and 146 or 0)
-    notice:setVisible(unreadTicket ~= nil)
-    shortcut:setText(value and not unreadTicket and '!' or '')
-    shortcut:setColor(value and '#ffda92' or '#dfdfdf')
+    shortcut:setMarginRight(8 + (showNotice and notice:getWidth() or 0))
+    notice:setVisible(showNotice)
+    shortcut:setText(hasUnread and not unreadTicket and '!' or '')
+    shortcut:setColor(hasUnread and '#ffda92' or '#dfdfdf')
     shortcut:setTooltip('My Reports')
+  end
+end
+
+local function badge(value, target)
+  hasUnread = value
+  unreadTicket = value and target or nil
+  updateShortcut()
+end
+
+local function finishOpening()
+  if openingTicket then
+    openingTicket = nil
+    updateShortcut()
   end
 end
 
@@ -35,6 +49,7 @@ local function checkBadge()
 end
 
 local function close()
+  finishOpening()
   panel:hide()
   request = nil
   removeEvent(deadline)
@@ -46,12 +61,15 @@ local function ask(packet)
   panel.primary:setEnabled(false)
   panel.hint:setText('Loading...')
   deadline = scheduleEvent(function()
+    finishOpening()
     panel.hint:setText('No response. Refresh to try again.')
     panel.primary:setEnabled(true)
   end,8000)
 end
 
 local function load()
+  openingTicket = page == 0 and ticket == unreadTicket and ticket or nil
+  updateShortcut()
   ask({action=ticket and 'thread' or 'inbox',ticket=ticket,page=page})
 end
 
@@ -156,12 +174,14 @@ function ReportInbox.receive(r)
   if not panel:isVisible() or r.id ~= request then return end
   removeEvent(deadline)
   panel.primary:setEnabled(true)
-  if r.error then panel.hint:setText(r.error); return end
+  if r.error then finishOpening(); panel.hint:setText(r.error); return end
+  local openedNotice = openingTicket ~= nil
+  openingTicket = nil
   if type(r.unread) == 'boolean' then
     badgeRequest = nil
     badge(r.unread, r.unreadTicket)
-  elseif not ticket then
-    -- Older servers acknowledge the inbox as a whole when its list opens.
+  elseif not ticket or openedNotice then
+    -- Older servers may omit badge state on navigation.
     badgeRequest = nil
     badge(false)
   end
@@ -201,7 +221,8 @@ function ReportInbox.start()
   panel:hide()
   panel.replyBox:setMaxLength(800)
   panel.closeButton.onClick = function() if ticket then selectTicket(nil) else close() end end
-  panel.onEscape = panel.closeButton.onClick
+  panel.dismissButton.onClick = close
+  panel.onEscape = close
   panel.reload.onClick = load
   local function turn(delta)
     page = page + delta
