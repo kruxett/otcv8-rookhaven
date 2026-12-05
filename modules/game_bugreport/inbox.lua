@@ -21,9 +21,9 @@ local function badge(value, target)
     local notice = console:getChildById('reportNotice')
     notice:setWidth(unreadTicket and 146 or 0)
     notice:setVisible(unreadTicket ~= nil)
-    shortcut:setText(value and 'Reports !' or 'Reports')
+    shortcut:setText(value and not unreadTicket and '!' or '')
     shortcut:setColor(value and '#ffda92' or '#dfdfdf')
-    shortcut:setTooltip(value and 'New update in your private reports' or 'Open your private reports or create a report')
+    shortcut:setTooltip('My Reports')
   end
 end
 

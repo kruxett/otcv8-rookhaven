@@ -127,7 +127,7 @@ ConsolePanel < Panel
     id: ignoreButton
     !tooltip: tr('Ignore players')
     icon: /images/game/console/ignore
-    anchors.right: reportNotice.left
+    anchors.right: reportsButton.left
     anchors.top: parent.top
     @onClick: onClickIgnoreButton()
 
