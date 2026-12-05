@@ -1,3 +1,30 @@
 ConsolePanel
   id: consolePanel
   phantom: false
+
+  Button
+    id: reportsButton
+    text: Reports
+    tooltip: Open your private reports or create a report
+    anchors.right: parent.right
+    anchors.top: parent.top
+    margin-right: 4
+    size: 67 19
+    focusable: false
+    @onClick: modules.game_bugreport.ReportInbox.open()
+
+  Button
+    id: reportNotice
+    text: Read support reply
+    tooltip: Open the report with a new reply from the support team
+    anchors.right: reportsButton.left
+    anchors.verticalCenter: reportsButton.verticalCenter
+    width: 0
+    height: 19
+    visible: false
+    focusable: false
+    color: #ffda92
+    icon: /images/game/reports/reply
+    icon-rect: 5 4 16 11
+    text-offset: 7 0
+    @onClick: modules.game_bugreport.ReportInbox.openUnread()

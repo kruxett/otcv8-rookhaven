@@ -285,6 +285,8 @@ local function onTouchControl(command, text)
       gameMapPanel:onMousePress(pos, MouseLeftButton)
       gameMapPanel:onMouseRelease(pos, MouseLeftButton)
     end
+  elseif command == 'report-reply' then
+    modules.game_bugreport.ReportInbox.openUnread()
   elseif command == 'chat' then
     setTouchDrawer('')
     setTouchChatHeight(94)

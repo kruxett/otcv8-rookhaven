@@ -22,6 +22,9 @@ MOBILE_ICONS = {"attack.png", "chat.png", "use.png", "keypad.png", "keypad_point
 MOBILE_ART = Path(__file__).with_name("mobile-ui")
 if not MOBILE_ART.is_dir():
     MOBILE_ART = Path(__file__).resolve().parents[1] / "data/images/game/mobile"
+REPORT_REPLY_ART = Path(__file__).with_name("mobile-ui") / "report-reply.png"
+if not REPORT_REPLY_ART.is_file():
+    REPORT_REPLY_ART = MOBILE_ART.parent / "reports/reply.png"
 
 INDEX = """<!doctype html>
 <html lang="en">
@@ -59,6 +62,7 @@ INDEX = """<!doctype html>
   </div>
   <div id="touch-vitals" aria-label="Character vitals">
     <span id="touch-health">HP</span><span id="touch-mana">MP</span>
+    <button id="touch-report-reply" type="button" title="Open the report with a new reply from the support team" hidden><img src="mobile-ui/report-reply.png" alt="">Read support reply</button>
   </div>
   <div id="touch-controls">
     <nav id="touch-actions" aria-label="Game controls">
@@ -153,6 +157,14 @@ canvas:focus-visible { outline: 2px solid #9a8b61; }
     text-align: center; font: bold 12px Verdana, sans-serif; pointer-events: none; }
 #touch-vitals span { flex: 1; padding: 1px 3px; border: 1px solid #655844;
     background: linear-gradient(90deg, var(--bar-color) var(--fill, 0%), #171716 var(--fill, 0%)); }
+#touch-report-reply { height: 26px; border: 1px solid #89754e; color: #ffda92; background: #312d25;
+    pointer-events: auto; font: bold 11px Verdana, sans-serif; touch-action: manipulation; }
+#touch-report-reply img { width: 16px; height: 11px; vertical-align: middle; margin-right: 4px; image-rendering: pixelated; }
+@media (max-width: 740px) {
+    #touch-vitals:has(#touch-report-reply:not([hidden])) { width: calc(100% - 262px - env(safe-area-inset-right) - env(safe-area-inset-left));
+        padding: 2px; gap: 2px; }
+    #touch-vitals:has(#touch-report-reply:not([hidden])) span { font-size: 10px; white-space: nowrap; padding: 1px 2px; }
+}
 #touch-health { --bar-color: #783531; }
 #touch-mana { --bar-color: #374c7c; }
 #touch-controls { position: fixed; inset: 0; color: #f0dfb8; pointer-events: none; }
@@ -427,6 +439,10 @@ function setTouchChat(open) {
     }
 }
 window.rookhavenSetGameControls = (visible, drawer, action) => {
+    if (drawer === 'report-update') {
+        document.getElementById('touch-report-reply').hidden = !visible || action !== 'reply';
+        return;
+    }
     if (drawer === 'dialog') {
         gameDialogVisible = action === 'open';
         touchGame.classList.toggle('has-dialog', gameDialogVisible);
@@ -600,6 +616,8 @@ document.addEventListener('fullscreenchange', () => {
     fullscreen.title = fullscreen.getAttribute('aria-label');
     window.dispatchEvent(new Event('resize'));
 });
+
+document.getElementById('touch-report-reply').addEventListener('click', () => gameControl('report-reply'));
 
 function activateTouchAction(button) {
     const command = button.dataset.control;
@@ -936,6 +954,8 @@ def create_app(build: Path, port: int, login_port: int, game_port: int, *,
                                      content_type="application/manifest+json")
         if name == "loading-background.jpg":
             return web.FileResponse(LOADING_ART)
+        if request.path == "/play/mobile-ui/report-reply.png":
+            return web.FileResponse(REPORT_REPLY_ART)
         if request.path.startswith("/play/mobile-ui/") and name in MOBILE_ICONS:
             return web.FileResponse(MOBILE_ART / name)
         if name is None:

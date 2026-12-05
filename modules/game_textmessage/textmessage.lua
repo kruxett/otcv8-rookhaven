@@ -101,14 +101,6 @@ function displayMessage(mode, text)
   end
 end
 
-function displayReportUpdate()
-  if not g_game.isOnline() then return end
-  local label = messagesPanel.reportUpdateLabel
-  label:show()
-  removeEvent(label.hideEvent)
-  label.hideEvent = scheduleEvent(function() label:hide() end, 5000)
-end
-
 function displayPrivateMessage(text)
   displayMessage(254, text)
 end

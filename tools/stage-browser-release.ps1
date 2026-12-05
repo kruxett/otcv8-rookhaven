@@ -44,4 +44,6 @@ $mobileArt = Join-Path (Split-Path $PSScriptRoot -Parent) 'data/images/game/mobi
 foreach ($name in @('attack.png', 'chat.png', 'use.png', 'keypad.png', 'keypad_pointer.png')) {
     Copy-Item -LiteralPath (Join-Path $mobileArt $name) -Destination (Join-Path $mobileUi $name)
 }
+$replyArt = Join-Path (Split-Path $mobileArt -Parent) 'reports/reply.png'
+Copy-Item -LiteralPath $replyArt -Destination (Join-Path $mobileUi 'report-reply.png')
 Get-Item -LiteralPath $stage

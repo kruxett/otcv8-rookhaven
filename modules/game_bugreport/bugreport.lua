@@ -1,6 +1,6 @@
 local OPCODE = 119
 local CHUNK = 4000
-local window, button, draft, captureTimer, timeout, nextChunk
+local window, draft, captureTimer, timeout, nextChunk
 local categories = {
   {'Bug', 'private_bug'},
   {'Suspected bot', 'bot'}, {'Player conduct', 'player'}, {'Other - private', 'other'}
@@ -161,6 +161,7 @@ function init()
   g_ui.importStyle('bugreport')
   window = g_ui.createWidget('BugReportWindow', rootWidget)
   window:hide()
+  modules.game_interface.watchTouchDialog(window, 426, 411)
   for _, entry in ipairs(categories) do window.kind:addOption(entry[1], entry[2]) end
   window.audience:setText('Private. Only authorized staff can read this report.')
   window.subject:setMaxLength(80)
@@ -172,12 +173,7 @@ function init()
   window.cancelButton.onClick = discard
   window.sendButton.onClick = submit
   window.onEscape = discard
-  button = modules.client_topmenu.addLeftButton('reportButton', 'My reports (Ctrl+R to report an issue)',
-    '/images/topbuttons/reports', ReportInbox.open)
-  button.onTouchRelease = function(widget, pos)
-    if widget:containsPoint(pos) then ReportInbox.open(); return true end
-  end
-  ReportInbox.start(button)
+  ReportInbox.start()
   ProtocolGame.registerExtendedOpcode(OPCODE, onReply)
   connect(g_app, {onReportImage=imageReady})
   connect(g_game, {onGameEnd=onGameEnd, onGameStart=onGameStart})
@@ -189,6 +185,5 @@ function terminate()
   ProtocolGame.unregisterExtendedOpcode(OPCODE)
   discard()
   ReportInbox.stop()
-  button:destroy()
   window:destroy()
 end
