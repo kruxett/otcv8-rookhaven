@@ -113,6 +113,12 @@ function init()
   })
 
   consolePanel = g_ui.loadUI('console', modules.game_interface.getBottomPanel())
+  consolePanel.reportNotice.onTouchRelease = function(widget, pos)
+    if widget:containsPoint(pos) then modules.game_bugreport.ReportInbox.openUnread(); return true end
+  end
+  consolePanel.reportsButton.onTouchRelease = function(widget, pos)
+    if widget:containsPoint(pos) then modules.game_bugreport.ReportInbox.open(); return true end
+  end
   consoleTextEdit = consolePanel:getChildById('consoleTextEdit')
   consoleContentPanel = consolePanel:getChildById('consoleContentPanel')
   consoleTabBar = consolePanel:getChildById('consoleTabBar')

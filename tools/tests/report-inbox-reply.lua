@@ -1,0 +1,70 @@
+-- Replies, retries, and out-of-order acknowledgements in the actual controller.
+local sequence, last, timer = 0, nil, nil
+local function widget()
+  local w = {text='',visible=true,children={}}
+  function w:setText(v) self.text=v end
+  function w:getText() return self.text end
+  function w:destroyChildren() self.children={} end
+  function w:isVisible() return self.visible end
+  function w:setEnabled(v) self.enabled=v end
+  function w:show() self.visible=true end
+  function w:hide() self.visible=false end
+  return setmetatable(w,{__index=function() return function() end end})
+end
+local panel=widget()
+for _, id in ipairs({'items','replyBox','heading','hint','bar','closeButton','reload','newer','older','primary'}) do
+  panel[id]=widget()
+end
+g_ui={importStyle=function() end,createWidget=function(style,parent)
+  if style=='ReportInbox' then return panel end
+  local w=widget(); table.insert(parent.children,w); return w
+end}
+modules={game_interface={watchTouchDialog=function() end}}
+g_crypt={genUUID=function() sequence=sequence+1; return tostring(sequence) end}
+json={encode=function(v) return v end}
+g_game={isOnline=function() return true end,getProtocolGame=function()
+  return {sendExtendedOpcode=function(_,_,packet) last=packet end}
+end}
+function scheduleEvent(fn,ms) if ms==8000 then timer=fn end; return fn end
+function removeEvent() end
+function string:trim() return self:match('^%s*(.-)%s*$') end
+dofile('modules/game_bugreport/inbox.lua')
+ReportInbox.start()
+local function receive(action, id, fields)
+  fields.view,fields.id=action,id
+  ReportInbox.receive(fields)
+end
+ReportInbox.open()
+receive('inbox',last.id,{rows={{ticket='a',status='Awaiting reply',subject='Fixture'}}})
+panel.items.children[1].onClick()
+local function page(messages)
+  receive('thread',last.id,{subject='Fixture',status='Awaiting reply',messages=messages})
+end
+page({})
+assert(panel.heading.text:find('Your turn to reply',1,true))
+local function send(text)
+  panel.replyBox:setText(text)
+  panel.primary.onClick()
+  return last.id
+end
+local first=send('hello')
+assert(#panel.items.children==1 and panel.items.children[1].text:find('hello',1,true))
+assert(not panel.primary.enabled and panel.replyBox.text=='')
+receive('respond',first,{queued=true})
+assert(#panel.items.children==1 and panel.primary.enabled and panel.heading.text:find('In review',1,true))
+local second=send('again')
+receive('respond',second,{error='Please wait 30 seconds between replies.'})
+assert(#panel.items.children==1 and panel.replyBox.text=='again' and panel.hint.text:find('30 seconds',1,true))
+assert(send('again')==second)
+timer()
+assert(panel.replyBox.text=='again' and panel.hint.text:find('retry',1,true))
+panel.replyBox:setText('next draft')
+receive('respond',second,{queued=true})
+assert(#panel.items.children==2 and panel.replyBox.text=='next draft')
+local third=send('identical')
+panel.reload.onClick()
+page({{author='You',time=1,text='identical',clientId='other'},{author='You',time=2,text='identical',clientId=third}})
+receive('respond',third,{queued=true})
+assert(#panel.items.children==2 and panel.primary.enabled)
+ReportInbox.offline()
+print('PASS: instant echo, acknowledgement, rejection, retry ID, late confirmation, repeated text and refresh reconciliation')

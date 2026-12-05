@@ -1,6 +1,6 @@
 local OPCODE = 119
 local CHUNK = 4000
-local window, button, draft, captureTimer, timeout, nextChunk
+local window, draft, captureTimer, timeout, nextChunk
 local categories = {
   {'Bug', 'private_bug'},
   {'Suspected bot', 'bot'}, {'Player conduct', 'player'}, {'Other - private', 'other'}
@@ -172,9 +172,7 @@ function init()
   window.cancelButton.onClick = discard
   window.sendButton.onClick = submit
   window.onEscape = discard
-  button = modules.client_topmenu.addRightGameButton('reportButton', 'My reports (Ctrl+R to report an issue)',
-    '/images/icons/show_gui_help_grey', ReportInbox.open, false, 20)
-  ReportInbox.start(button)
+  ReportInbox.start()
   ProtocolGame.registerExtendedOpcode(OPCODE, onReply)
   connect(g_app, {onReportImage=imageReady})
   connect(g_game, {onGameEnd=onGameEnd, onGameStart=onGameStart})
@@ -186,6 +184,5 @@ function terminate()
   ProtocolGame.unregisterExtendedOpcode(OPCODE)
   discard()
   ReportInbox.stop()
-  button:destroy()
   window:destroy()
 end
