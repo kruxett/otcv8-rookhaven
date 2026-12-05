@@ -12,12 +12,31 @@ ReportRow < Button
 ReportInbox < MainWindow
   text: My reports
   size: 454 392
+  padding-top: 2
+  padding-right: 4
+
+  UIButton
+    id: dismissButton
+    tooltip: Close (Esc)
+    anchors.top: parent.top
+    anchors.right: parent.right
+    size: 14 14
+    image-source: /images/ui/miniwindow_buttons
+    image-clip: 28 0 14 14
+
+    $hover:
+      image-clip: 28 14 14 14
+
+    $pressed:
+      image-clip: 28 28 14 14
 
   Label
     id: heading
     anchors.top: parent.top
+    margin-top: 23
     anchors.left: parent.left
     anchors.right: parent.right
+    margin-right: 12
     text-wrap: true
     height: 32
 
@@ -41,6 +60,7 @@ ReportInbox < MainWindow
     anchors.bottom: hint.top
     margin-bottom: 4
     anchors.right: parent.right
+    margin-right: 12
     step: 20
 
   Label
@@ -48,6 +68,7 @@ ReportInbox < MainWindow
     anchors.bottom: replyBox.top
     anchors.left: parent.left
     anchors.right: parent.right
+    margin-right: 12
     height: 25
     text-wrap: true
 
@@ -55,6 +76,7 @@ ReportInbox < MainWindow
     id: replyBox
     anchors.left: parent.left
     anchors.right: parent.right
+    margin-right: 12
     anchors.bottom: closeButton.top
     margin-bottom: 6
     height: 42
@@ -95,4 +117,5 @@ ReportInbox < MainWindow
     text: New report
     width: 89
     anchors.right: parent.right
+    margin-right: 12
     anchors.bottom: parent.bottom

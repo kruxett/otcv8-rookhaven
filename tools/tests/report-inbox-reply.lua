@@ -12,7 +12,7 @@ local function widget()
   return setmetatable(w,{__index=function() return function() end end})
 end
 local panel=widget()
-for _, id in ipairs({'items','replyBox','heading','hint','bar','closeButton','reload','newer','older','primary'}) do
+for _, id in ipairs({'items','replyBox','heading','hint','bar','dismissButton','closeButton','reload','newer','older','primary'}) do
   panel[id]=widget()
 end
 g_ui={importStyle=function() end,createWidget=function(style,parent)
@@ -66,5 +66,18 @@ panel.reload.onClick()
 page({{author='You',time=1,text='identical',clientId='other'},{author='You',time=2,text='identical',clientId=third}})
 receive('respond',third,{queued=true})
 assert(#panel.items.children==2 and panel.primary.enabled)
+panel.closeButton.onClick()
+assert(panel.visible and last.action=='inbox', 'Back should return to the inbox')
+panel.dismissButton.onClick()
+assert(not panel.visible)
+for _, dismiss in ipairs({panel.dismissButton.onClick, panel.onEscape}) do
+  ReportInbox.open()
+  receive('inbox',last.id,{rows={{ticket='a',status='Resolved',subject='Fixture'}}})
+  panel.items.children[1].onClick()
+  local loading=last.id
+  dismiss()
+  receive('thread',loading,{subject='Fixture',status='Resolved',messages={}})
+  assert(not panel.visible and last.action=='thread', 'Closing a thread must dismiss directly, even while loading')
+end
 ReportInbox.offline()
 print('PASS: instant echo, acknowledgement, rejection, retry ID, late confirmation, repeated text and refresh reconciliation')

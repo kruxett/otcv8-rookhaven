@@ -5,10 +5,10 @@ ConsolePanel
   TabButton
     id: reportsButton
     tooltip: My Reports
-    anchors.right: reportNotice.left
+    anchors.right: parent.right
     anchors.top: parent.top
     margin-top: 1
-    margin-right: 5
+    margin-right: 8
     size: 16 16
     icon: /images/game/reports/sheet
     icon-clip: 0 0 16 16
@@ -23,7 +23,7 @@ ConsolePanel
     anchors.right: parent.right
     margin-right: 4
     anchors.top: parent.top
-    width: 0
+    width: 146
     height: 19
     visible: false
     focusable: false
