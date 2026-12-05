@@ -346,6 +346,13 @@ void GraphicalApplication::run()
         g_graphs[GRAPH_GPU_CALLS].addValue(g_painter->calls());
         g_graphs[GRAPH_GPU_DRAWS].addValue(g_painter->draws());
 
+#ifdef __EMSCRIPTEN__
+        // WebGL can discard the default framebuffer after it has been presented.
+        if (!m_pendingReportDraft.empty()) {
+            readReportImage(m_pendingReportDraft);
+            m_pendingReportDraft.clear();
+        }
+#endif
         AutoStat s(STATS_RENDER, "SwapBuffers");
         g_window.swapBuffers();
         g_graphics.checkForError(__FUNCTION__, __FILE__, __LINE__);
@@ -464,6 +471,15 @@ void GraphicalApplication::captureReportImage(const std::string& draft)
         g_graphicsDispatcher.addEvent([this, draft] { captureReportImage(draft); });
         return;
     }
+#ifdef __EMSCRIPTEN__
+    m_pendingReportDraft = draft;
+#else
+    readReportImage(draft);
+#endif
+}
+
+void GraphicalApplication::readReportImage(const std::string& draft)
+{
     const auto viewport = g_graphics.getViewportSize();
     const int w = viewport.width(), h = viewport.height();
     if (w < 1 || h < 1 || static_cast<int64_t>(w) * h > 32 * 1024 * 1024) {
@@ -483,7 +499,9 @@ void GraphicalApplication::captureReportImage(const std::string& draft)
             for (int y = 0; y < height; ++y) {
                 for (int x = 0; x < width; ++x) {
                     const size_t src = (static_cast<size_t>(h - 1 - y * h / height) * w + x * w / width) * 4;
-                    std::copy_n(pixels->data() + src, 4, rgba.data() + (y * width + x) * 4);
+                    auto* dst = rgba.data() + (y * width + x) * 4;
+                    std::copy_n(pixels->data() + src, 3, dst);
+                    dst[3] = 255; // A screenshot represents the opaque, composited game window.
                 }
             }
             std::stringstream png;

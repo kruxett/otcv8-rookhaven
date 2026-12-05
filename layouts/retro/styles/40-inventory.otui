@@ -306,6 +306,7 @@ InventoryWindow < HeadlessMiniWindow
           @onClick: g_game.stop(); g_game.cancelAttackAndFollow()
 
         InventoryButton
+          id: inventoryOptionsButton
           !text: tr('Options')
           @onClick: modules.client_options.toggle()
 

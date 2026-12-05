@@ -474,7 +474,7 @@ function addTab(name, panel, icon)
 end
 
 function addButton(name, func, icon)
-  optionsTabBar:addButton(name, func, icon)
+  return optionsTabBar:addButton(name, func, icon)
 end
 
 -- hide/show

@@ -172,8 +172,11 @@ function init()
   window.cancelButton.onClick = discard
   window.sendButton.onClick = submit
   window.onEscape = discard
-  button = modules.client_topmenu.addRightGameButton('reportButton', 'My reports (Ctrl+R to report an issue)',
-    '/images/icons/show_gui_help_grey', ReportInbox.open, false, 20)
+  button = modules.client_topmenu.addLeftButton('reportButton', 'My reports (Ctrl+R to report an issue)',
+    '/images/topbuttons/reports', ReportInbox.open)
+  button.onTouchRelease = function(widget, pos)
+    if widget:containsPoint(pos) then ReportInbox.open(); return true end
+  end
   ReportInbox.start(button)
   ProtocolGame.registerExtendedOpcode(OPCODE, onReply)
   connect(g_app, {onReportImage=imageReady})

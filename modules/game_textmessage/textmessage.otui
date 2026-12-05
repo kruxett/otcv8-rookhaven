@@ -38,3 +38,12 @@ Panel
     anchors.bottom: parent.bottom
     anchors.left: parent.left
     anchors.right: parent.right
+
+  TextMessageLabel
+    id: reportUpdateLabel
+    text: You have an update in My reports.
+    color: #ffda92
+    phantom: true
+    anchors.horizontalCenter: parent.horizontalCenter
+    anchors.bottom: parent.bottom
+    margin-bottom: 24

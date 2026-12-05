@@ -71,6 +71,10 @@ protected:
     void inputEvent(InputEvent event);
 
 private:
+    void readReportImage(const std::string& draft);
+#ifdef __EMSCRIPTEN__
+    std::string m_pendingReportDraft;
+#endif
     int m_iteration = 0;
     std::atomic<float> m_scaling = 1.0;
     std::atomic<float> m_lastScaling = 1.0;
