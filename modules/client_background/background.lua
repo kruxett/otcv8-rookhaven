@@ -2,10 +2,21 @@
 local background
 local clientVersionLabel
 
+local function updateLoginArtwork()
+  local size = background:getSize()
+  local portrait = size.width > 0 and size.height / size.width >= 1.65
+  background:setImageSource(portrait and '/images/background-portrait' or '/images/background')
+end
+
 -- public functions
 function init()
   background = g_ui.displayUI('background')
   background:lower()
+
+  if BROWSER_CLIENT then
+    connect(background, { onGeometryChange = updateLoginArtwork })
+    updateLoginArtwork()
+  end
 
   clientVersionLabel = background:getChildById('clientVersionLabel')
   if BROWSER_CLIENT then

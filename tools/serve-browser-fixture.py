@@ -18,6 +18,7 @@ MAX_CONNECTIONS = 8
 IO_TIMEOUT = 30
 BUILD_FILES = {"RookhavenBrowser.js", "RookhavenBrowser.wasm", "RookhavenBrowser.data"}
 LOADING_ART = Path(__file__).with_name("browser-loading-background.jpg")
+LOADING_PORTRAIT_ART = Path(__file__).with_name("browser-loading-portrait.jpg")
 MOBILE_ICONS = {"attack.png", "chat.png", "use.png", "keypad.png", "keypad_pointer.png"}
 MOBILE_ART = Path(__file__).with_name("mobile-ui")
 if not MOBILE_ART.is_dir():
@@ -259,8 +260,9 @@ canvas:focus-visible { outline: 2px solid #9a8b61; }
 #retry { margin-top: 0.9rem; padding: 0.4rem 1rem; color: #f0dfb8; background: #35322c;
     border: 1px solid #9a8b61; font: inherit; cursor: pointer; }
 #retry:focus-visible { outline: 2px solid #e4c487; outline-offset: 3px; }
-@media (orientation: portrait) {
-    #loading { background-size: cover, auto 66%; background-position: center, center 27%; }
+@media (max-aspect-ratio: 20/33) {
+    #loading { background-image: linear-gradient(180deg, #1012170a 40%, #101217e6 100%),
+        url("loading-portrait.jpg"); background-position: center; }
 }
 """
 
@@ -954,6 +956,8 @@ def create_app(build: Path, port: int, login_port: int, game_port: int, *,
                                      content_type="application/manifest+json")
         if name == "loading-background.jpg":
             return web.FileResponse(LOADING_ART)
+        if name == "loading-portrait.jpg":
+            return web.FileResponse(LOADING_PORTRAIT_ART if LOADING_PORTRAIT_ART.is_file() else LOADING_ART)
         if request.path == "/play/mobile-ui/report-reply.png":
             return web.FileResponse(REPORT_REPLY_ART)
         if request.path.startswith("/play/mobile-ui/") and name in MOBILE_ICONS:

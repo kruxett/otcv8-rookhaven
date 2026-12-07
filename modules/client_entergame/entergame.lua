@@ -33,6 +33,14 @@ local function syncBrowserLoginFields()
   g_window.setBrowserLoginVisible(visible)
 end
 
+local function positionBrowserLogin()
+  local size = g_ui.getRootWidget():getSize()
+  local portrait = size.width > 0 and size.height / size.width >= 1.65
+  local maxOffset = math.max(0, math.floor((size.height - enterGame:getHeight()) / 2) - 16)
+  local offset = portrait and math.min(math.floor(size.height * 0.12), maxOffset) or 0
+  enterGame:setMarginTop(offset)
+end
+
 function EnterGame.setBrowserLoginText(index, value)
   local id = browserLoginFields[index]
   if BROWSER_CLIENT and enterGame and id and enterGame:isVisible() and enterGame:isFocused() then
@@ -394,6 +402,8 @@ end
   rememberPasswordBox:setChecked(#account > 0)
 
   if BROWSER_CLIENT then
+    connect(g_ui.getRootWidget(), { onGeometryChange = positionBrowserLogin })
+    positionBrowserLogin()
     connect(enterGame, { onFocusChange = syncBrowserLoginFields, onVisibilityChange = syncBrowserLoginFields })
     for _, id in ipairs(browserLoginFields) do
       connect(enterGame:getChildById(id), {
@@ -416,7 +426,10 @@ end
 
 function EnterGame.terminate()
   if not enterGame then return end
-  if BROWSER_CLIENT then g_window.setBrowserLoginVisible(false) end
+  if BROWSER_CLIENT then
+    disconnect(g_ui.getRootWidget(), { onGeometryChange = positionBrowserLogin })
+    g_window.setBrowserLoginVisible(false)
+  end
   g_keyboard.unbindKeyDown('Ctrl+G')
   
   enterGame:destroy()
