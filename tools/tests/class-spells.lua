@@ -108,7 +108,7 @@ local function inside(widget,rect)
 end
 local function uiCheck(fn)
   mod.hide()
-  assert(spells.getButton()and spells.getButton():isVisible(),'Ordinary learned-spell button missing')
+  assert(not spells.getButton(),'Duplicate learned-spell toolbar button exposed')
   assert(spells.show());local w=assert(spells.getWindow())
   for _,s in ipairs(catalog().spells)do
     local card=assert(spells.getCard(s.id));assert(inside(card,w:getRect()),'Spell card clipped')
