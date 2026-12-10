@@ -11,6 +11,36 @@ local function phoneAbilities()
   return BROWSER_CLIENT and g_window.isTouchBrowser()
 end
 
+local spellbookButton, eligible, pickerRefresh
+local lastCatalogRequest = nil
+local CATALOG_OPCODE = 109
+
+local function spellAtlas()
+  return RookhavenSpellAtlas and RookhavenSpellAtlas.enabled() and RookhavenSpellAtlas or nil
+end
+
+local function requestCatalog()
+  if not spellAtlas() or not g_game.isOnline() then return end
+  local client=g_game.getProtocolGame()
+  if not client then return end
+  local now=g_clock.millis()
+  if lastCatalogRequest and now-lastCatalogRequest<2000 then return end
+  lastCatalogRequest=now
+  client:sendExtendedOpcode(CATALOG_OPCODE,'sc|1|list')
+end
+
+local function receiveCatalog(protocol, opcode, buffer)
+  local atlas=spellAtlas()
+  if not atlas or type(buffer)~='string' or #buffer>28000 then return end
+  local ok, response=pcall(json.decode,buffer)
+  if not ok then return end
+  local proven=atlas.readEligible(response)
+  if proven then
+    eligible=proven
+    if pickerRefresh then pickerRefresh() end
+  end
+end
+
 local function cancelActionDrag()
   if cachedSettings then
     local widget = cachedSettings.widget
@@ -93,6 +123,7 @@ local function isSpell(text) -- returns bool or table (spelldata, param text)
 end
 
 function init()
+  ProtocolGame.registerExtendedOpcode(CATALOG_OPCODE, receiveCatalog)
   connect(g_game, {
     onGameStart = online,
     onGameEnd = offline,
@@ -120,6 +151,8 @@ function terminate()
     ProtocolGame.unregisterExtendedOpcode(SPELL_OPCODE)
     disconnect(Container, {onOpen=refreshTouchAbilityItems})
   end
+  ProtocolGame.unregisterExtendedOpcode(CATALOG_OPCODE)
+  if spellbookButton then spellbookButton:destroy(); spellbookButton=nil end
   disconnect(g_game, {
     onGameStart = online,
     onGameEnd = offline,
@@ -170,6 +203,8 @@ end
 function offline()
   availableSpells, abilityInput = nil, nil
   if abilityEditor then abilityEditor:destroy(); abilityEditor = nil end
+  eligible, lastCatalogRequest, pickerRefresh = nil, nil, nil
+  if spellbookButton then spellbookButton:hide() end
   -- save settings to json
   save()
 
@@ -217,6 +252,11 @@ function online()
   show()
 
   destroyAssignWindows()
+  if spellAtlas() and not spellbookButton then
+    spellbookButton=modules.client_topmenu.addRightGameButton('rookhavenSpellbook', 'Spellbook - browse and bind spells',
+      '/images/topbuttons/spelllist', function() assignSpell(nil) end, false, 8)
+  end
+  if spellbookButton then spellbookButton:setVisible(not not spellAtlas()) end
 end
 
 function show()
@@ -470,17 +510,22 @@ function setupButton(widget)
     widget.hotkeyLabel:setText(translateHotkeyDesc(widget.hotkey))
   end
   
-  if widget.spellData then
-    --image
-    if widget.spellData.source then
-      widget.text:setImageSource(widget.spellData.source)
-      if widget.spellData.clip then widget.text:setImageClip(widget.spellData.clip) end
+  local atlas=spellAtlas()
+  local mapped=atlas and (widget.spellData and atlas.byName(widget.spellData.name)
+    or widget.type==TYPE.TEXT and atlas.forText(widget.sayText))
+  widget.displaySpell=mapped or widget.spellData
+  if widget.displaySpell then
+    if widget.displaySpell.source then
+      widget.text:setText('')
+      widget.text:setImageSource(widget.displaySpell.source)
+      if widget.displaySpell.clip then widget.text:setImageClip(widget.displaySpell.clip) end
     else
-      widget.text:setText(widget.spellData.name)
+      widget.text:setImageSource('')
+      widget.text:setText(widget.displaySpell.name)
     end
 
     --param
-    local param = widget.spellData.param
+    local param = widget.spellData and widget.spellData.param
     if param and param:len() > 6 then
       param = param:sub(1,5) .. "..."
     end
@@ -505,8 +550,11 @@ function setupButton(widget)
       local menu = g_ui.createWidget('PopupMenu')
       menu:setGameMenu(true)
       menu:addOption(widget.item:getItemId() > 100 and tr('Edit Object') or tr('Assign Object'), function() assignItem(widget) end)
-      menu:addOption(widget.text:getText():len() > 0 and tr('Edit Text') or tr('Assign Text'), function() assignText(widget) end)
-      menu:addOption(widget.hotkey and tr('Edit Hotkey') or tr('Assign Hotkey'), function() assignHotkey(widget) end)
+      if spellAtlas() then
+        menu:addOption(widget.type==TYPE.SPELL and tr('Change Spell') or tr('Assign Spell'), function() assignSpell(widget) end)
+      end
+      menu:addOption(widget.type==TYPE.TEXT and tr('Edit Text') or tr('Assign Text'), function() assignText(widget) end)
+      menu:addOption(widget.hotkey and #widget.hotkey>0 and tr('Edit Hotkey') or tr('Assign Hotkey'), function() assignHotkey(widget) end)
 
       if widget.type > 0 then
         menu:addSeparator()
@@ -544,7 +592,7 @@ function setupButton(widget)
   if widget.type == TYPE.BLANK then
     actionDesc = "None"
   elseif widget.type == TYPE.TEXT then
-    actionDesc = 'Say: "'..widget.text:getText()..'"\n'
+    actionDesc = (widget.displaySpell and (widget.displaySpell.name..'\n') or '') .. 'Say: "'..(widget.sayText or '')..'"\n'
     actionDesc = actionDesc.. "Auto sent:  " .. (widget.autoSay and "Yes" or "No")
   elseif widget.type == TYPE.SPELL then
     local paramText 
@@ -555,8 +603,8 @@ function setupButton(widget)
     end
     actionDesc = "Cast " .. spellData.name .."\n"
     actionDesc = actionDesc.. "Formula:  ".. spellData.words .. paramText.."\n"
-    actionDesc = actionDesc.. "Cooldown:  "..tostring(spellData.cd or 0).."s\n"
-    actionDesc = actionDesc.. "Mana:  "..spellData.mana
+    if spellData.cd then actionDesc = actionDesc.. "Cooldown:  "..spellData.cd.."s\n" end
+    if spellData.mana then actionDesc = actionDesc.. "Mana:  "..spellData.mana end
   elseif widget.type == TYPE.ITEM then
     actionDesc = itemAction
   end
@@ -748,7 +796,7 @@ function assignText(widget)
   end
 
   -- copy settings from current widget
-  window.text:setText(widget.text:getText())
+  window.text:setText(widget.type==TYPE.TEXT and (widget.sayText or '') or '')
   if widget.type > 0 then
     window.checkPanel.tick:setChecked(widget.autoSay)
   end
@@ -794,165 +842,106 @@ function assignText(widget)
   end
 end
 
-function assignSpell(widget)
+function assignSpell(slot)
+  local atlas=spellAtlas()
+  if not atlas or not g_game.isOnline() then return end
+  if slot and slot:getParent():getParent().locked then return end
   destroyAssignWindows()
-  local radio = UIRadioGroup.create()
-
-  -- create window
-  window = g_ui.loadUI('spell', g_ui.getRootWidget())
-  window:show()
-  window:raise()
-  window:focus()
-
-  window:setText("Assign Spell to Action Button "..widget:getId())
-
-  -- old tibia does not send vocation
-  if g_game.getClientVersion() < 910 then
-    window.checkPanel:setVisible(false)
+  local picker = g_ui.loadUI('spell', g_ui.getRootWidget())
+  window=picker
+  picker:setText(slot and tr('Assign Spell') or tr('Spellbook'))
+  picker:show()
+  picker:raise()
+  local radio=UIRadioGroup.create()
+  local rows={}
+  for _, e in ipairs(atlas.getAll()) do
+    local row=g_ui.createWidget('SpellPreview',picker.spellList)
+    radio:addWidget(row)
+    row.entry=e
+    row:setText(e.name..'\n'..e.words)
+    row.image:setImageSource(e.source)
+    row.image:setImageClip(e.clip)
+    rows[#rows+1]=row
   end
-
-  local spells = modules.gamelib.SpellInfo['Default']
-  for spellName, spellData in pairs(spells) do
-    local widget = g_ui.createWidget('SpellPreview', window.spellList)
-    -- radio
-    radio:addWidget(widget)
-    local newGroup = {}
-    for groupId, duration in pairs(spellData.group) do
-      table.insert(newGroup, groupId)
+  picker.buttonClose:setText(slot and tr('Cancel') or tr('Close'))
+  picker.buttonOk:setVisible(slot~=nil)
+  picker.buttonOk:setText(tr('Assign'))
+  picker.paramLabel:setVisible(slot~=nil)
+  picker.paramText:setVisible(slot~=nil)
+  picker.checkPanel.tick:setChecked(true)
+  local function showSelected(row)
+    local e=row and row.entry
+    picker.preview:setText(e and (e.name..'\n'..e.words) or tr('No matching spells'))
+    picker.preview.image:setImageSource(e and e.source or '')
+    if e then picker.preview.image:setImageClip(e.clip) end
+    picker.paramLabel:setOn(e and e.parameter or false)
+    picker.paramText:setEnabled(slot~=nil and e~=nil and e.parameter)
+    picker.buttonOk:setEnabled(slot~=nil and e~=nil)
+    if row then picker.spellList:ensureChildVisible(row) end
+  end
+  radio.onSelectionChange=function(_,row) showSelected(row) end
+  local function refresh()
+    if picker:isDestroyed() then return end
+    picker.checkPanel.tick:setEnabled(eligible~=nil)
+    local filter=eligible and picker.checkPanel.tick:isChecked()
+    picker.filterNote:setText(not eligible and tr('Catalog preview. Availability is checked when casting.')
+      or slot and tr('Your key stays the same. Level, gear and mana still apply.')
+      or tr('Right-click an action slot to assign a spell.'))
+    local query=picker.search:getText():lower()
+    local first
+    local current=radio:getSelectedWidget()
+    for _, row in ipairs(rows) do
+      local e=row.entry
+      local visible=(not filter or eligible[e.name])
+        and (query=='' or (e.name..' '..e.words..' '..e.scope):lower():find(query,1,true)~=nil)
+      row:setVisible(visible)
+      if visible and not first then first=row end
     end
-    
-    widget:setId(spellData.id)
-    widget:setText(spellName.."\n"..spellData.words)
-    widget.voc = spellData.vocations
-    widget.param = spellData.parameter
-    widget.source = SpelllistSettings['Default'].iconFile
-    widget.clip = Spells.getImageClip(SpellIcons[spellData.icon][1], 'Default')
-    widget.image:setImageSource(widget.source)
-    widget.image:setImageClip(widget.clip)
-
-    widget.spellData = {
-      words = spellData.words,
-      cd = spellData.exhaustion/1000,
-      mana = spellData.mana,
-      source = widget.source,
-      clip = widget.clip,
-      name = spellName,
-      param = spellData.parameter,
-      group = newGroup,
-      id = spellData.id
-    }
+    if not current or not current:isVisible() then radio:selectWidget(first) end
+    showSelected(radio:getSelectedWidget())
   end
-
-  -- sort alphabetically
-  local widgets = window.spellList:getChildren()
-  table.sort(widgets, function(a, b) return a.spellData.name < b.spellData.name end)
-  for i, widget in ipairs(widgets) do
-    window.spellList:moveChildToIndex(widget, i)
+  pickerRefresh=refresh
+  picker.onDestroy=function()
+    if pickerRefresh==refresh then pickerRefresh=nil end
   end
-
-  local function filterByVocation(a, filter)
-     -- disable callback
-    window.spellList.onChildFocusChange = nil
-
-    local widgets = window.spellList:getChildren()
-    local localPlayer = g_game.getLocalPlayer()
-    local vocations = getSpellFilterVocations(localPlayer and localPlayer:getVocation())
-
-    -- visible
-    local fistVisible = nil
-    for i, widget in ipairs(widgets) do
-      local viable = not filter
-      if not viable then
-        for _, vocation in ipairs(vocations) do
-          if table.find(widget.voc, vocation) then
-            viable = true
-            break
-          end
-        end
-      end
-      widget:setVisible(viable)
-      if viable and not fistVisible then
-        fistVisible = widget
-        radio:selectWidget(fistVisible)
-      end
+  local function close()
+    if not picker:isDestroyed() then picker:destroy() end
+    if window==picker then window=nil end
+  end
+  local function apply()
+    if not slot or slot:isDestroyed() then return end
+    local row=radio:getSelectedWidget()
+    if not row or not row:isVisible() then return end
+    local e=row.entry
+    local param=picker.paramText:getText():trim()
+    if e.parameter and param~='' and (#param>30 or not param:match("^[A-Za-z][A-Za-z '%-]*$")) then
+      picker.filterNote:setText(tr('Enter a player name without quotes or commands.'))
+      return
     end
-
-    -- select current one if exist
-    local currentSpell = widget.spellData and widget.spellData.id or 0
-    if currentSpell > 0 then
-      for i, child in ipairs(radio.widgets) do
-        local childId = child.spellData.id
-
-        if childId == currentSpell then
-          child:setVisible(true)
-          window.spellList:ensureChildVisible(child)
-          radio:selectWidget(child)
-          break
-        end
-      end
+    local old=settings[slot:getId()]
+    local key=old and old.hotkey
+    if key and #key>0 and slot.callback then
+      g_keyboard.unbindKeyPress(key,slot.callback,modules.game_interface.getRootPanel())
     end
+    settings[slot:getId()]={hotkey=key,type=TYPE.SPELL,spellData=atlas.bind(e,param)}
+    close()
+    setupButton(slot)
   end
-
-  -- callback
-  radio.onSelectionChange = function(widget, selected)
-    if selected then
-      local name = selected:getText()
-      local source = selected.source
-      local clip = selected.clip
-      local param = selected.param
-
-      -- preview
-      window.preview:setText(name)
-      window.preview.image:setImageSource(source)
-      window.preview.image:setImageClip(clip)
-
-      -- param
-      window.paramLabel:setOn(param)
-      window.paramText:setEnabled(param)
-      window.spellList:ensureChildVisible(widget)
+  picker.search.onTextChange=refresh
+  picker.checkPanel.tick.onCheckChange=refresh
+  picker.buttonOk.onClick=apply
+  picker.buttonClose.onClick=close
+  picker.onEscape=close
+  picker.onEnter=apply
+  refresh()
+  if slot and slot.displaySpell then
+    for _,row in ipairs(rows) do
+      if row.entry.name==slot.displaySpell.name and row:isVisible() then radio:selectWidget(row); break end
     end
+    if slot.spellData and slot.spellData.param then picker.paramText:setText(slot.spellData.param) end
   end
-
-  window.checkPanel.tick.onCheckChange = filterByVocation
-  filterByVocation(nil, true)
-
-  local okFunc = function(destroy) 
-    local selected = radio:getSelectedWidget()
-    local paramWidgetText = window.paramText:getText()
-    if not selected then return end
-
-    selected.spellData.param = paramWidgetText
-
-    local hotkey = settings[widget:getId()] and settings[widget:getId()].hotkey   
-    if hotkey and hotkey:len() > 0 and widget.callback then
-      local gameRootPanel = modules.game_interface.getRootPanel()
-      g_keyboard.unbindKeyPress(widget.hotkey, widget.callback, gameRootPanel)
-    end
-
-    settings[widget:getId()] = {hotkey=hotkey}
-    settings[widget:getId()].spellData = selected.spellData
-    settings[widget:getId()].type = TYPE.SPELL
- 
-    if destroy then
-      window:destroy()
-    end
-    setupButton(widget)
-  end
-  local cancelFunc = function() 
-    window:destroy()
-    setupButton(widget)
-  end
-
-  window.buttonOk.onClick = function() okFunc(true) end
-  window.buttonApply.onClick = function() okFunc(false) end
-  window.buttonClose.onClick = cancelFunc
-  window.onEscape = cancelFunc
-  window.onEnter = function() okFunc(true) end
-
-  local actionbar = widget:getParent():getParent()
-  if actionbar.locked then
-    cancelFunc()
-  end
+  picker.search:focus()
+  requestCatalog()
 end
 
 function assignHotkey(widget)
@@ -1048,6 +1037,13 @@ local function renderAvailableSpells()
   for _, spell in ipairs(availableSpells or {}) do
     local row = g_ui.createWidget('TouchSpellChoice', editor.spells)
     row:setText(spell.name)
+    local atlas = spellAtlas()
+    local art = atlas and atlas.byName(spell.name)
+    if art and art.words:lower() == spell.words:lower() and art.source then
+      row.spellIcon:setImageSource(art.source)
+      if art.clip then row.spellIcon:setImageClip(art.clip) end
+      row:setTextOffset({x=40, y=0})
+    end
     row.onClick = function()
       if editor.selectedRow then editor.selectedRow:setOn(false) end
       editor.selectedRow, editor.selected = row, spell

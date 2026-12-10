@@ -6,6 +6,14 @@ TouchSpellChoice < Button
   $on:
     color: #ffda84
 
+  UIWidget
+    id: spellIcon
+    size: 32 32
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 3
+    phantom: true
+
 TouchItemChoice < TouchSpellChoice
   text-offset: 40 0
 
