@@ -67,9 +67,10 @@ MainWindow
 
   ComboBox
     id: typeFilter
-    anchors.top: search.top
-    anchors.bottom: search.bottom
+    anchors.top: preview.bottom
     anchors.right: parent.right
+    margin-top: 8
+    height: 22
     width: 106
     tooltip: Filter by spell type
 
