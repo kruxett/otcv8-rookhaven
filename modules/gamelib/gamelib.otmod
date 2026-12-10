@@ -24,6 +24,7 @@ Module
     dofile 'textmessages'
     dofile 'thing'
     dofile 'spells'
+    dofile 'rookhavenspells'
     -- dofile 'unlooted_corpses'  -- DISABLED: Using check_unlooted.lua instead
 
     dofiles 'ui'

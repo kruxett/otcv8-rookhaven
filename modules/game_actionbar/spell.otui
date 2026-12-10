@@ -31,7 +31,7 @@ SpellPreview < UICheckBox
 
 MainWindow
   id: assignSpellWindow
-  size: 275 310
+  size: 405 396
   @onEscape: self:destroy()
 
   SpellPreview
@@ -47,11 +47,14 @@ MainWindow
     $checked:
       background-color: alpha
 
-  HorizontalSeparator
-    anchors.top: prev.bottom
-    margin-top: 10
+  TextEdit
+    id: search
+    anchors.top: preview.bottom
     anchors.left: parent.left
     anchors.right: parent.right
+    margin-top: 8
+    height: 22
+    placeholder: Search by spell name, words or class
 
   TextList
     id: spellList
@@ -59,7 +62,7 @@ MainWindow
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 10
-    height: 120
+    height: 170
     padding: 1
     focusable: false
     vertical-scrollbar: listScrollBar
@@ -88,8 +91,17 @@ MainWindow
       anchors.verticalCenter: parent.verticalCenter
       anchors.right: parent.right
       margin-left: 5
-      text: Only show vocation spells
+      text: Only show my available spells
       checked: true
+
+  Label
+    id: filterNote
+    anchors.top: checkPanel.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 3
+    height: 22
+    text-wrap: true
 
   Label
     id: paramLabel
@@ -118,8 +130,8 @@ MainWindow
     enabled: false
 
   HorizontalSeparator
-    anchors.top: prev.bottom
-    margin-top: 10
+    anchors.bottom: buttonClose.top
+    margin-bottom: 6
     anchors.left: parent.left
     anchors.right: parent.right
 
@@ -127,24 +139,15 @@ MainWindow
     id: buttonClose
     anchors.right: parent.right
     anchors.bottom: parent.bottom
-    size: 45 21
+    size: 63 21
     font: cipsoftFont
     text: Close
 
   Button
-    id: buttonApply
-    anchors.right: prev.left
-    margin-right: 5
-    anchors.bottom: parent.bottom
-    size: 45 21
-    font: cipsoftFont
-    text: Apply
-
-  Button
     id: buttonOk
-    anchors.right: prev.left
-    margin-right: 5
-    anchors.bottom: parent.bottom
-    size: 45 21
+    anchors.right: buttonClose.left
+    margin-right: 6
+    anchors.bottom: buttonClose.bottom
+    size: 63 21
     font: cipsoftFont
-    text: Ok
+    text: Assign

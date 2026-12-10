@@ -112,7 +112,8 @@ local function ensureWindow()
   for index, spell in ipairs(catalog.spells) do
     local card = window:getChildById(index == 1 and 'spellOne' or 'spellTwo')
     cards[spell.id] = card
-    card:getChildById('icon'):setImageSource(spell.icon)
+    local artwork = RookhavenSpellAtlas and RookhavenSpellAtlas.enabled() and RookhavenSpellAtlas.byName(spell.name)
+    card:getChildById('icon'):setImageSource(artwork and artwork.source or spell.icon)
     card:getChildById('name'):setText(spell.name)
     card:getChildById('words'):setText(spell.words .. (spell.parameter and ' [player name]' or ''))
     local cost = 'Base mana: ' .. spell.mana .. ' | Range: ' .. spell.range .. ' | Cooldown: ' .. seconds(spell.cooldown) .. ' s'
