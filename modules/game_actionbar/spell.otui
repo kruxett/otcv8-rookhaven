@@ -1,3 +1,11 @@
+SpellTypeHeading < Label
+  height: 20
+  font: verdana-11px-rounded
+  color: #e6d7b3
+  background-color: #353535
+  text-offset: 6 0
+  phantom: true
+
 SpellPreview < UICheckBox
   height: 34
   text-wrap: true
@@ -51,14 +59,23 @@ MainWindow
     id: search
     anchors.top: preview.bottom
     anchors.left: parent.left
-    anchors.right: parent.right
+    anchors.right: typeFilter.left
+    margin-right: 8
     margin-top: 8
     height: 22
-    placeholder: Search by spell name, words or class
+    placeholder: Search spells or words
+
+  ComboBox
+    id: typeFilter
+    anchors.top: search.top
+    anchors.bottom: search.bottom
+    anchors.right: parent.right
+    width: 106
+    tooltip: Filter by spell type
 
   TextList
     id: spellList
-    anchors.top: prev.bottom
+    anchors.top: search.bottom
     anchors.left: parent.left
     anchors.right: parent.right
     margin-top: 10
@@ -91,8 +108,8 @@ MainWindow
       anchors.verticalCenter: parent.verticalCenter
       anchors.right: parent.right
       margin-left: 5
-      text: Only show my available spells
-      checked: true
+      text: Known spells only
+      checked: false
 
   Label
     id: filterNote

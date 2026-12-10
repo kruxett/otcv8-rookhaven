@@ -44,11 +44,32 @@ check(not atlas.forText('exura vita filo @"test"'),'malformed parameter resolved
 local e=atlas.byName('Mending Thread')
 local saved=atlas.bind(e,'A Friend')
 check(saved.param=='A Friend' and saved.words=='exura vita filo','spell binding payload')
-local eligibility=atlas.readEligible({v=1,spells={{name=e.name,words=e.words},{name='Wand Shock Blast',words='wrong'},{name='Unknown',words='test'}}})
-check(eligibility[e.name] and not eligibility['Wand Shock Blast'],'server availability must match identity and words')
-check(not atlas.readEligible({v=2,spells={}}),'unknown catalog version')
-check(not atlas.readEligible({v=1,spells={true}}),'malformed catalog row')
-check(type(atlas.readEligible({v=1,spells={}}))=='table','empty valid catalog')
+local marksman={v=2,discoverable={
+  {name='Sure Shot',words='exevo sagitta',learned=true},
+  {name='Volley',words='exevo gran sagitta',learned=false},
+  {name='Wand Shock Blast',words='wrong',learned=true},
+}}
+local discovery=atlas.readDiscovery(marksman)
+local function visible(name,list,known,category,query)
+  return not not atlas.isVisible(assert(atlas.byName(name)),list,known,category or 'all',query or '')
+end
+check(visible('Sure Shot',discovery,true,'ranged'),'known Marksman ability must be assignable')
+check(visible('Volley',discovery,false,'ranged'),'future Marksman ability must be discoverable')
+check(not visible('Volley',discovery,true,'all'),'unknown spell must not be bindable')
+check(not visible('Eternal Winter',discovery,false,'all','eternal'),'off-class atlas spell leaked in search')
+check(not visible('Wand Shock Blast',discovery,false),'wrong spell words must not match')
+check(not visible('Sure Shot',discovery,false,'magic'),'category filter must exclude other types')
+check(visible('Sure Shot',discovery,false,'ranged','exevo sagitta'),'cast words stay searchable')
+check(not visible('Sure Shot',nil,false),'pending list must never fall back to all atlas rows')
+check(not atlas.readDiscovery({v=1,spells={{name='Eternal Winter', words='exevo gran mas frigo'}}}),'old GM-wide catalog is not authoritative')
+check(not atlas.readDiscovery({v=2,discoverable={true}}),'malformed row')
+check(not atlas.readDiscovery({v=2,discoverable={{name=e.name,words=e.words}}}),'missing learned flag')
+check(not atlas.readDiscovery({v=2,discoverable={all=true}}),'malformed non-array catalog')
+check(type(atlas.readDiscovery({v=2,discoverable={}}))=='table','empty valid catalog')
+for name,category in pairs({['Head Splitter']='melee',['Axe Throw']='ranged',['Wand Ice Lance']='magic',
+  ['Mending Thread']='healing',['Haste']='utility',['Light Healing']='healing'}) do
+  check(atlas.byName(name).spellType==category,'wrong display type: '..name)
+end
 dofile('modules/game_actionbar/actionbar.lua')
 local testSlot={type=2,spellData=saved,hotkey=''}
 setupAction(testSlot)

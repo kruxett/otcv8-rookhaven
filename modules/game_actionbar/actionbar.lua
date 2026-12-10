@@ -4,7 +4,7 @@ local settingsFile = ""
 local cachedSettings = nil
 local window = nil
 local mouseGrabberWidget = nil
-local spellbookButton, eligible, pickerRefresh
+local spellbookButton, discovery, pickerRefresh
 local lastCatalogRequest = nil
 local CATALOG_OPCODE = 109
 
@@ -19,17 +19,17 @@ local function requestCatalog()
   local now=g_clock.millis()
   if lastCatalogRequest and now-lastCatalogRequest<2000 then return end
   lastCatalogRequest=now
-  client:sendExtendedOpcode(CATALOG_OPCODE,'sc|1|list')
+  client:sendExtendedOpcode(CATALOG_OPCODE,'sc|2|list')
 end
 
 local function receiveCatalog(protocol, opcode, buffer)
   local atlas=spellAtlas()
-  if not atlas or type(buffer)~='string' or #buffer>28000 then return end
+  if not pickerRefresh or not atlas or type(buffer)~='string' or #buffer>8192 then return end
   local ok, response=pcall(json.decode,buffer)
   if not ok then return end
-  local proven=atlas.readEligible(response)
+  local proven=atlas.readDiscovery(response)
   if proven then
-    eligible=proven
+    discovery=proven
     if pickerRefresh then pickerRefresh() end
   end
 end
@@ -186,7 +186,7 @@ function createActionBars()
 end
 
 function offline()
-  eligible, lastCatalogRequest, pickerRefresh = nil, nil, nil
+  discovery, lastCatalogRequest, pickerRefresh = nil, nil, nil
   if spellbookButton then spellbookButton:hide() end
   -- save settings to json
   save()
@@ -806,25 +806,38 @@ function assignSpell(slot)
   picker:show()
   picker:raise()
   local radio=UIRadioGroup.create()
-  local rows={}
-  for _, e in ipairs(atlas.getAll()) do
-    local row=g_ui.createWidget('SpellPreview',picker.spellList)
-    radio:addWidget(row)
-    row.entry=e
-    row:setText(e.name..'\n'..e.words)
-    row.image:setImageSource(e.source)
-    row.image:setImageClip(e.clip)
-    rows[#rows+1]=row
+  local sections = {}
+  local initialSelection=slot and slot.displaySpell and slot.displaySpell.name
+  local expired=false
+  discovery=nil
+  picker.typeFilter:addOption(tr('All types'), 'all')
+  for _, category in ipairs(atlas.getTypes()) do
+    picker.typeFilter:addOption(tr(category.label), category.id)
+    local header=g_ui.createWidget('SpellTypeHeading',picker.spellList)
+    header:setText(tr(category.label))
+    local section={header=header, rows={}}
+    sections[#sections+1]=section
+    for _, e in ipairs(atlas.getAll()) do
+      if e.spellType==category.id then
+        local row=g_ui.createWidget('SpellPreview',picker.spellList)
+        radio:addWidget(row)
+        row.entry=e
+        row:setText(e.name..'\n'..e.words)
+        row.image:setImageSource(e.source)
+        row.image:setImageClip(e.clip)
+        section.rows[#section.rows+1]=row
+      end
+    end
   end
   picker.buttonClose:setText(slot and tr('Cancel') or tr('Close'))
   picker.buttonOk:setVisible(slot~=nil)
   picker.buttonOk:setText(tr('Assign'))
   picker.paramLabel:setVisible(slot~=nil)
   picker.paramText:setVisible(slot~=nil)
-  picker.checkPanel.tick:setChecked(true)
+  picker.checkPanel.tick:setChecked(slot~=nil)
   local function showSelected(row)
     local e=row and row.entry
-    picker.preview:setText(e and (e.name..'\n'..e.words) or tr('No matching spells'))
+    picker.preview:setText(e and row:getText() or not discovery and (expired and tr('Spell list unavailable') or tr('Loading spells...')) or tr('No matching spells'))
     picker.preview.image:setImageSource(e and e.source or '')
     if e then picker.preview.image:setImageClip(e.clip) end
     picker.paramLabel:setOn(e and e.parameter or false)
@@ -835,22 +848,34 @@ function assignSpell(slot)
   radio.onSelectionChange=function(_,row) showSelected(row) end
   local function refresh()
     if picker:isDestroyed() then return end
-    picker.checkPanel.tick:setEnabled(eligible~=nil)
-    local filter=eligible and picker.checkPanel.tick:isChecked()
-    picker.filterNote:setText(not eligible and tr('Catalog preview. Availability is checked when casting.')
-      or slot and tr('Your key stays the same. Level, gear and mana still apply.')
+    picker.checkPanel.tick:setEnabled(discovery~=nil and slot==nil)
+    local knownOnly=slot~=nil or picker.checkPanel.tick:isChecked()
+    picker.filterNote:setText(not discovery and (expired and tr('Try closing and reopening the window.') or '')
+      or slot and tr('Only known spells can be assigned.')
       or tr('Right-click an action slot to assign a spell.'))
-    local query=picker.search:getText():lower()
-    local first
+    local query=picker.search:getText():lower():trim()
+    local category=picker.typeFilter:getCurrentOption().data
+    local first, preferred
     local current=radio:getSelectedWidget()
-    for _, row in ipairs(rows) do
-      local e=row.entry
-      local visible=(not filter or eligible[e.name])
-        and (query=='' or (e.name..' '..e.words..' '..e.scope):lower():find(query,1,true)~=nil)
-      row:setVisible(visible)
-      if visible and not first then first=row end
+    for _, section in ipairs(sections) do
+      local showSection=false
+      for _, row in ipairs(section.rows) do
+        local e=row.entry
+        local visible=not not atlas.isVisible(e,discovery,knownOnly,category,query)
+        row:setVisible(visible)
+        if visible then
+          local label=e.words
+          if not discovery[e.name] then label=label..'  ('..tr('Not learned')..')' end
+          row:setText(e.name..'\n'..label)
+          showSection=true
+          first=first or row
+          if e.name==initialSelection then preferred=row end
+        end
+      end
+      section.header:setVisible(showSection and category=='all')
     end
-    if not current or not current:isVisible() then radio:selectWidget(first) end
+    if discovery then initialSelection=nil end
+    if preferred or not current or not current:isVisible() then radio:selectWidget(preferred or first) end
     showSelected(radio:getSelectedWidget())
   end
   pickerRefresh=refresh
@@ -864,7 +889,7 @@ function assignSpell(slot)
   local function apply()
     if not slot or slot:isDestroyed() then return end
     local row=radio:getSelectedWidget()
-    if not row or not row:isVisible() then return end
+    if not row or not row:isVisible() or not discovery or not discovery[row.entry.name] then return end
     local e=row.entry
     local param=picker.paramText:getText():trim()
     if e.parameter and param~='' and (#param>30 or not param:match("^[A-Za-z][A-Za-z '%-]*$")) then
@@ -881,20 +906,28 @@ function assignSpell(slot)
     setupButton(slot)
   end
   picker.search.onTextChange=refresh
+  picker.typeFilter.onOptionChange=refresh
   picker.checkPanel.tick.onCheckChange=refresh
   picker.buttonOk.onClick=apply
   picker.buttonClose.onClick=close
   picker.onEscape=close
   picker.onEnter=apply
   refresh()
-  if slot and slot.displaySpell then
-    for _,row in ipairs(rows) do
-      if row.entry.name==slot.displaySpell.name and row:isVisible() then radio:selectWidget(row); break end
-    end
-    if slot.spellData and slot.spellData.param then picker.paramText:setText(slot.spellData.param) end
-  end
+  if slot and slot.spellData and slot.spellData.param then picker.paramText:setText(slot.spellData.param) end
   picker.search:focus()
-  requestCatalog()
+  local elapsed=lastCatalogRequest and g_clock.millis()-lastCatalogRequest or 2000
+  local delay=math.max(0,2000-elapsed)
+  if delay==0 then
+    requestCatalog()
+  else
+    scheduleEvent(function() if pickerRefresh==refresh then requestCatalog() end end, delay+10)
+  end
+  scheduleEvent(function()
+    if pickerRefresh==refresh and not discovery then
+      expired=true
+      refresh()
+    end
+  end,delay+5000)
 end
 
 function assignHotkey(widget)
