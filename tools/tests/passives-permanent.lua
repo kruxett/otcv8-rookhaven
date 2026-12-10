@@ -43,30 +43,26 @@ local function s()return mod.getState()end
 local function copy(t)local r={};for k,v in pairs(t or{})do r[k]=v end;return r end
 local function spent(t)local n=0;for _,v in pairs(t or{})do n=n+v end;return n end
 -- Close the chosen route from the received v2 catalog, keeping every stable ID.
-local function capstoneBuild(tree, advancedId, foundation, electiveId)
+local function capstoneBuild(tree, advancedId, foundation)
  assert(tree.schemaVersion==2 and tree.catalogVersion==2 and #tree.nodes==29,'29-node catalog required')
- local ranks,nodes,path={},{},nil
- for _,node in ipairs(tree.nodes)do ranks[node.id]=0;nodes[node.id]=node end
+ local ranks,path={},nil
+ for _,node in ipairs(tree.nodes)do ranks[node.id]=0 end
  for _,route in ipairs(tree.topology.paths)do if route.advancedId==advancedId then path=route;break end end
  assert(path,'Chosen advanced route missing')
- ranks[advancedId]=1;ranks[path.capstoneId]=1
- for _,required in ipairs(assert(nodes[advancedId].requires.all))do ranks[required.id]=required.rank end
- for _,required in ipairs(assert(nodes[path.minorId].requires.all))do ranks[required.id]=math.max(ranks[required.id],required.rank)end
- assert(ranks[path.minorId]==2 and ranks[path.ownCoreId]==2 and ranks[path.secondaryCoreId]==1,'Route gate contract changed')
+ ranks[advancedId]=2;ranks[path.capstoneId]=1
+ ranks[path.minorId]=3;ranks[path.ownCoreId]=3;ranks[path.secondaryCoreId]=2
  for _,branch in ipairs(tree.branchGroups)do if ranks[branch.majorId]>0 then
   local total=0
   for _,id in ipairs(branch.minorIds)do ranks[id]=foundation[id]or 0;total=total+ranks[id]end
   assert(total==branch.requiredMinorPoints,'Foundation allocation does not close '..branch.majorId)
  end end
- assert(nodes[electiveId].role=='foundationMinor','Elective must remain a foundation rank')
- ranks[electiveId]=ranks[electiveId]+1;assert(ranks[electiveId]<=nodes[electiveId].maxRank,'Elective exceeds rank cap')
  local total=0;for _,rank in pairs(ranks)do total=total+rank end
- assert(total==16 and not mod.validateDraft(ranks),'Chosen catalog closure is not a legal16-point build')
+ assert(total==19,'Chosen route does not cost 19 points')
  return ranks
 end
 local function bloodguardBuild()
- local ranks=capstoneBuild(s().tree,'path_blood_return',{minor_vitality=3,minor_resilience=1,minor_recovery=4},'minor_focus')
- assert(ranks.cap_bloodguard==1 and ranks.minor_vitality==3 and ranks.major_guard==1 and ranks.mid_stout_heart==2,'Saved Vitality/Bloodguard lineage changed')
+ local ranks=capstoneBuild(s().tree,'path_blood_return',{minor_vitality=3,minor_resilience=1,minor_recovery=4})
+ assert(ranks.cap_bloodguard==1 and ranks.minor_vitality==3 and ranks.major_guard==2 and ranks.mid_stout_heart==3,'Saved Vitality/Bloodguard lineage changed')
  return ranks
 end
 local function purchaseBuild(ranks)
@@ -76,7 +72,7 @@ local function purchaseBuild(ranks)
    for _=(s().draft[id]or 0)+1,ranks[id]do assert(mod.changeRank(1,id),'Legal catalog purchase rejected '..id)end
   end
  end
- assert(spent(s().draft)==16 and not mod.validateDraft(s().draft),'UI did not assemble the legal16-point closure')
+ assert(spent(s().draft)==19 and not mod.validateDraft(s().draft),'UI did not assemble the legal 19-point route')
 end
 local function fixture(op,fn)
  local before=seq;g_game.talk('/passivepermanent '..op)
@@ -192,17 +188,18 @@ end
 local function finalBuild()
  purchaseBuild(bloodguardBuild())
  uiApply(function()
-  assert(s().ranks.cap_bloodguard==1 and s().ranks.minor_vitality==3 and spent(s().ranks)==16 and s().points==17,'Final saved Bloodguard build/budget changed')
+  assert(s().ranks.cap_bloodguard==1 and s().ranks.minor_vitality==3 and spent(s().ranks)==19 and s().points==19,'Final saved Bloodguard build/budget changed')
   finish()
  end)
 end
 local function growth()
+ local earned=s().points
  fixture('lower',function(m)
-  assert(m.level==30);wait('earned points survive loss',function()return s().points==16 end,function()
+  assert(m.level==30);wait('earned points survive loss',function()return s().points==earned end,function()
    fixture('nextpoint',function(m)
-    assert(m.level==43);wait('new milestone earns once',function()return s().points==17 end,function()
+    assert(m.level==49);wait('level 49 budget',function()return s().points==19 end,function()
      fixture('state',function(m)
-      assert(m.saved.points==17 and m.saved.respecCount==2,'Earned/respec persistence wrong')
+      assert(m.saved.points==19 and m.saved.respecCount==2,'Earned/respec persistence wrong')
       print('PASSIVES_PERMANENT_LEVEL_LOSS_MILESTONE_OK')
       -- Preserve the test player's full chosen build for manual inspection.
       -- Reset here costs 2000: give the fixture that amount, then exercise UI.
@@ -216,8 +213,9 @@ local function growth()
  end)
 end
 local function tcp()
+ local earned=s().points
  fixture('armdetach',function()relog(function()
-  checkPermanent(16);assert(s().ranks.minor_vitality==5,'TCP lost saved ranks')
+  checkPermanent(earned);assert(s().ranks.minor_vitality==5,'TCP lost saved ranks')
   fixture('state',function(m)
    local o=assert(m.observed.detach);assert(o.onlineEntity and o.sameEntity and o.ip==0 and o.maxHP==735,'Detached object retained derived HP')
    assert(m.saved.maxHP==735,'TCP persisted passive maxHP');print('PASSIVES_PERMANENT_TCP_OK');growth()
@@ -225,8 +223,9 @@ local function tcp()
  end,true)end)
 end
 local function store()
+ local earned=s().points
  fixture('armstore',function()relog(function()
-  checkPermanent(16);fixture('state',function(m)
+  checkPermanent(earned);fixture('state',function(m)
    local o=assert(m.observed.store);assert(o.onlineEntity and o.sameEntity and o.ip==0 and o.maxHP==735,'Store retained derived HP')
    assert(m.saved.maxHP==735 and s().ranks.minor_vitality==5,'Store lost/contaminated persistence')
    print('PASSIVES_PERMANENT_STORE_OK');fixture('clearstore',function()tcp()end)
@@ -234,11 +233,12 @@ local function store()
  end)end)
 end
 local function death()
+ local earned=s().points
  local session=s().session;g_game.talk('/passivepermanent death')
  -- Ordinary PvE death removes the creature, even when fixture skill loss is disabled.
  wait('real death clears active build',function()return deathSeen and not s().active end,function()
   relog(function()
-   checkPermanent(16)
+   checkPermanent(earned)
    assert(s().session~=session and s().ranks.minor_vitality==5,'Death lost saved ranks/session')
    assert((s().runtime.rage or 0)==0 and (s().runtime.guardHits or 0)==0 and (s().runtime.ward or 0)==0 and (s().runtime.wardMs or 0)==0 and (s().runtime.routeReturnBudget or 0)==0,'Death retained combat/ward/return charges')
    print('PASSIVES_PERMANENT_DEATH_OK');store()
@@ -259,7 +259,8 @@ local function paid()
        assert(s().respecCost==2000 and s().tree.id==tree,'Next fee/class wrong')
        print('PASSIVES_PERMANENT_FREE_PAID_UNFUNDED_RESPEC_OK')
        for _=1,5 do assert(mod.changeRank(1,'minor_vitality'))end
-       uiApply(function()relog(function()checkPermanent(16);death()end)end)
+       local earned=s().points
+       uiApply(function()relog(function()checkPermanent(earned);death()end)end)
       end)
      end)end)
     end)
@@ -268,6 +269,7 @@ local function paid()
  end)
 end
 local function resetChecks()
+ local invested=spent(s().ranks)
  fixture('gates',function(m)
   assert(m.observed.classRejected and m.observed.startRejected and m.saved.classId==tree)
   fixture('combat',function()
@@ -275,7 +277,7 @@ local function resetChecks()
    packet('reset',nil,function(r)
     assert(not r.ok and s().revision==rev,'Combat reset accepted')
     fixture('calm',function()uiReset(false,function()
-     assert(spent(s().ranks)==16 and s().respecCount==0,'Cancel consumed free reset')
+     assert(spent(s().ranks)==invested and s().respecCount==0,'Cancel consumed free reset')
      uiReset(true,function()assert(spent(s().ranks)==0 and s().respecCount==1 and s().respecCost==1000);paid()end)
     end)end)
    end)
@@ -299,19 +301,30 @@ local function invalids()
  end)
 end
 local function capstone()
- fixture('advance',function()
-  wait('level40=16points',function()return s().points==16 end,function()
-   assert(s().ranks.minor_vitality==3,'Initial saved3Vitality must be retained')
-   purchaseBuild(bloodguardBuild())
-   assert(spent(s().draft)==16 and not mod.changeRank(-1,'minor_vitality'),'Saved rank removal allowed')
-   uiApply(function()
-    checkPermanent(16);mod.selectNode('cap_bloodguard');g_app.doScreenshot('/passives-permanent-capstone.png')
-    relog(function()
-     checkPermanent(16)
-     assert(s().ranks.cap_bloodguard==1 and s().ranks.minor_vitality==3 and s().ranks.mid_stout_heart==2,'Saved Bloodguard lineage lost on reconnect')
-     --3% Vitality +2% Guard +1% Stout Heart, all applied to base735 once.
-     assert(player:getMaxHealth()==735+math.floor(735*.06),'Bloodguard mid-Minor maxHP composition changed')
-     fixture('state',function(m)assert(m.saved.maxHP==735,'Bloodguard derived maxHP leaked into persistence');print('PASSIVES_PERMANENT_CAPSTONE_RELOGIN_OK bloodguard');invalids()end)
+ fixture('beforecapstone',function(m)
+  assert(m.level==48)
+  wait('level 48 budget',function()return s().points==18 end,function()
+   local short=bloodguardBuild();short.path_blood_return=1
+   local revision=s().revision
+   packet('apply',short,function(result)
+    assert(not result.ok and result.error:find('advanced routes',1,true) and s().revision==revision,'An incomplete Bloodguard route passed')
+    fixture('nextpoint',function(milestone)
+     assert(milestone.level==49)
+     wait('level 49 budget',function()return s().points==19 end,function()
+      purchaseBuild(bloodguardBuild())
+      assert(not mod.changeRank(-1,'minor_vitality'),'Saved rank removal allowed')
+      uiApply(function()
+       mod.selectNode('cap_bloodguard');g_app.doScreenshot('/passives-permanent-capstone.png')
+       fixture('advance',function()
+        relog(function()
+         checkPermanent(19)
+         assert(s().ranks.cap_bloodguard==1 and s().ranks.mid_stout_heart==3,'Saved Bloodguard route lost on reconnect')
+         assert(player:getMaxHealth()==735+math.floor(735*.085),'Bloodguard maxHP composition changed')
+         fixture('state',function(saved)assert(saved.saved.maxHP==735,'Derived maxHP leaked into persistence');invalids()end)
+        end)
+       end)
+      end)
+     end)
     end)
    end)
   end)
@@ -396,8 +409,10 @@ local function choose()
 end
 local function initial()
  if phase=='resume'then
-  checkPermanent(16);assert(s().ranks.cap_bloodguard==1 and s().ranks.minor_vitality==3,'Resume requires the saved29-node Bloodguard fixture')
-  relog(function()checkPermanent(16);assert(s().ranks.cap_bloodguard==1 and s().ranks.minor_vitality==3);print('PASSIVES_PERMANENT_CAPSTONE_RELOGIN_OK bloodguard');invalids()end);return
+  local earned=s().points
+  assert(earned==16 or earned==19,'Unexpected saved budget')
+  checkPermanent(earned);assert(s().ranks.cap_bloodguard==1 and s().ranks.minor_vitality==3,'Resume requires the saved29-node Bloodguard fixture')
+  relog(function()checkPermanent(earned);assert(s().ranks.cap_bloodguard==1 and s().ranks.minor_vitality==3);print('PASSIVES_PERMANENT_CAPSTONE_RELOGIN_OK bloodguard');invalids()end);return
  end
  assert(not s().active,'Fixture started with class already selected')
  fixture('state',function(m)

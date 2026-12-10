@@ -48,6 +48,7 @@ function T.validate(tree,nodes)
   for _,id in ipairs(topology.routeOrder)do if not nodes[id]or nodes[id].role~='advancedMajor'or routeOrder[id]then return false end;routeOrder[id]=true end
   for _,id in ipairs(topology.capstoneOrder)do if not nodes[id]or nodes[id].role~='capstone'or capOrder[id]then return false end;capOrder[id]=true end
   if type(topology.paths)~='table'or #topology.paths~=6 then return false end
+  local permanent=tree.mode=='permanent'
   local paths,minors={},{}
   local expectedEdges={}
   local function edge(a,b)expectedEdges[a..':'..b]=true end
@@ -63,8 +64,11 @@ function T.validate(tree,nodes)
   for _,path in ipairs(topology.paths)do
     local advanced,minor,own,secondary,cap=nodes[path.advancedId],nodes[path.minorId],nodes[path.ownCoreId],nodes[path.secondaryCoreId],nodes[path.capstoneId]
     if not advanced or not minor or not own or not secondary or not cap or paths[path.advancedId]or minors[path.minorId]or advanced.role~='advancedMajor'or minor.role~='routeMinor'or own.role~='coreMajor'or secondary.role~='coreMajor'or own==secondary or cap.role~='capstone'then return false end
-    if not exactAll((minor.requires or{}).all,{[own.id]=2})or (minor.requires or{}).any or (minor.requires or{}).spent then return false end
-    if not exactAll((advanced.requires or{}).all,{[minor.id]=2,[secondary.id]=1})or (advanced.requires or{}).any or (advanced.requires or{}).spent then return false end
+    local minorReq,advancedReq=minor.requires or{},advanced.requires or{}
+    local minorValid=exactAll(minorReq.all,{[own.id]=2})or permanent and exactAll(minorReq.all,{[own.id]=3})
+    local advancedValid=exactAll(advancedReq.all,{[minor.id]=2,[secondary.id]=1})or permanent and exactAll(advancedReq.all,{[minor.id]=3,[secondary.id]=2})
+    if not minorValid or minorReq.any or minorReq.spent then return false end
+    if not advancedValid or advancedReq.any or advancedReq.spent then return false end
     paths[path.advancedId]=path;minors[path.minorId]=true
     edge(own.id,minor.id);edge(minor.id,advanced.id);edge(secondary.id,advanced.id);edge(advanced.id,cap.id)
   end
@@ -73,8 +77,19 @@ function T.validate(tree,nodes)
   end
   for index,id in ipairs(topology.capstoneOrder)do
     local requires=nodes[id].requires or{};local pair={topology.routeOrder[index*2-1],topology.routeOrder[index*2]}
-    if requires.spent~=15 or #(requires.all or{})~=0 or type(requires.any)~='table'or #requires.any~=2 then return false end
-    local found={};for _,group in ipairs(requires.any)do if #(group.all or{})~=1 then return false end;local r=group.all[1];if (r.id~=pair[1]and r.id~=pair[2])or r.rank~=1 or found[r.id]then return false end;found[r.id]=true end
+    local completeRoute=permanent and requires.spent==nil
+    if (not completeRoute and requires.spent~=15)or #(requires.all or{})~=0 or type(requires.any)~='table'or #requires.any~=2 then return false end
+    local matched={}
+    for _,group in ipairs(requires.any)do
+      local found
+      for _,advancedId in ipairs(pair)do
+        local path=paths[advancedId]
+        local expected=completeRoute and {[advancedId]=2,[path.minorId]=3,[path.ownCoreId]=3,[path.secondaryCoreId]=2}or {[advancedId]=1}
+        if exactAll(group.all,expected)then found=advancedId;break end
+      end
+      if not found or matched[found]then return false end
+      matched[found]=true
+    end
   end
   if type(tree.edges)~='table'or #tree.edges~=36 then return false end
   for _,e in ipairs(tree.edges)do local key=e.from..':'..e.to;if not expectedEdges[key]then return false end;expectedEdges[key]=nil end
