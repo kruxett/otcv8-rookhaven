@@ -26,3 +26,13 @@ own `AGENTS.md` before cross-repository changes. Check status, branch and remote
 in each affected checkout; keep commits and releases scoped to each repository.
 Trace shared account, character, guild and database contracts across the web API
 and game server rather than assuming their implementations are compatible.
+
+## DEV client releases: Windows and web release gate
+
+Every Rookhaven DEV game-client update is a two-target release by default:
+
+- Publish the Windows build through the established DEV updater.
+- Publish the same player-facing change to the DEV browser client at https://dev.rookhaven-ot.com/play/.
+- Base each package on its currently deployed branch and carry over the same approved client change. Keep platform-specific packaging, server compatibility pins, and existing functionality intact. Do not copy one platform's package onto the other.
+- Verify both deployed targets before calling a release complete. For Windows, verify the updater offers the new version, the downloaded bytes match, and login plus the changed player flow works. For web, verify live package identity and cache refresh, login plus the same player flow. If either target cannot be verified, report that target as blocked or not yet verified.
+- A Git push alone is not a deployment. Only skip a target if the requester explicitly limits the scope. Do not deploy to production under a DEV request.
