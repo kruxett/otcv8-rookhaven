@@ -133,7 +133,7 @@ local function run()
   check(env.ClassChoice.selectLocal('reaver') and env.ClassChoice.choose(),'DEV choice handler disabled')
   check(trace.sent[#trace.sent].action=='class_choice_select' and trace.sent[#trace.sent].offer=='dev-offer','Choice did not send real offer-bound request')
   env.ClassChoice.reset()
-  check(env.ClassSpells.receive(spellCatalog(),'reaver')==true and env.ClassSpells.getButton(),'DEV learned-spell catalog disabled')
+  check(env.ClassSpells.receive(spellCatalog(),'reaver')==true and env.ClassSpells.getState().catalog and not env.ClassSpells.getButton(),'DEV learned-spell catalog missing or duplicate toolbar button registered')
   check(env.ClassSpells.cast('rend') and trace.talk[#trace.talk]=='rend words','DEV actual spell handler did not invoke words')
   -- A rejected version message must not erase a current, unsaved draft.
   local state=env.getState();state.draft={minor_power=1};local draft=state.draft
