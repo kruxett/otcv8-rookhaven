@@ -128,6 +128,33 @@ for _, name in ipairs(supportedStock) do
       parameter=not not s.parameter})
   end
 end
+-- Display type is separate from the cooldown groups used by the action bar.
+local types = {
+  {id='melee', label='Melee'}, {id='ranged', label='Ranged'},
+  {id='magic', label='Magic'}, {id='healing', label='Healing'},
+  {id='utility', label='Utility'},
+}
+local meleeScopes = {Reaver=true, Blademaster=true, Earthshaker=true}
+local meleeStock = {Berserk=true, ['Fierce Berserk']=true, Groundshaker=true}
+local rangedStock = {['Ethereal Spear']=true, ['Whirlwind Throw']=true}
+for _, e in ipairs(all) do
+  local attack, healing = false, false
+  for _, group in ipairs(e.group) do
+    attack, healing = attack or group==1, healing or group==2
+  end
+  if e.scope=='Marksman' or e.name=='Axe Throw' or rangedStock[e.name] then
+    e.spellType='ranged'
+  elseif meleeScopes[e.scope] or meleeStock[e.name] then
+    e.spellType='melee'
+  elseif healing then
+    e.spellType='healing'
+  elseif attack then
+    e.spellType='magic'
+  else
+    e.spellType='utility'
+  end
+end
+function A.getTypes() return types end
 table.sort(all,function(a,b) return a.name:lower()<b.name:lower() end)
 table.sort(paramEntries,function(a,b) return #a.words>#b.words end)
 function A.enabled()
@@ -151,13 +178,47 @@ function A.bind(e,param)
   return {name=e.name,words=e.words,id=e.id,source=e.source,clip=e.clip,group=e.group,
     param=e.parameter and (param or '') or ''}
 end
-function A.readEligible(payload)
-  if type(payload)~='table' or payload.v~=1 or type(payload.spells)~='table' or #payload.spells>256 then return end
-  local result={}
-  for _, item in ipairs(payload.spells) do
-    if type(item)~='table' or type(item.name)~='string' or type(item.words)~='string' then return end
-    local e=names[item.name]
-    if e and e.words==item.words then result[e.name]=true end
+-- The atlas knows about artwork for every class; only the server knows whether
+-- a spell belongs in this character's book. Never use the atlas as a fallback.
+function A.readDiscovery(payload)
+  if type(payload)~='table' or payload.v~=2 or type(payload.discoverable)~='table' then return end
+  local list=payload.discoverable
+  if #list>256 then return end
+  for i in pairs(list) do
+    if type(i)~='number' or i%1~=0 or i<1 or i>#list then return end
   end
-  return result
+  local result, entries, seen={}, {}, {}
+  for i=1,#list do
+    local item=list[i]
+    if type(item)~='table' or type(item.name)~='string' or type(item.words)~='string'
+      or #item.name==0 or #item.name>80 or item.name:find('%c')
+      or #item.words==0 or #item.words>96 or item.words:find('%c')
+      or type(item.learned)~='boolean' or seen[item.name]
+      or (item.p~=nil and item.p~=true)
+      or (item.t~='magic' and item.t~='healing' and item.t~='utility') then return end
+    seen[item.name]=true
+    local e=names[item.name]
+    if not e then
+      -- A real spell without approved artwork remains browsable and bindable
+      -- by name, without substituting a misleading icon from another spell.
+      e={name=item.name, words=item.words, scope='', spellType=item.t,
+        parameter=item.p==true, group={}}
+    end
+    if e.words==item.words then
+      result[e.name]=item.learned
+      entries[#entries+1]=e
+    end
+  end
+  table.sort(entries,function(a,b)
+    if a.name:lower()==b.name:lower() then return a.name<b.name end
+    return a.name:lower()<b.name:lower()
+  end)
+  return result, entries
+end
+
+function A.isVisible(e, discovery, knownOnly, category, query)
+  local known=discovery and discovery[e.name]
+  return known~=nil and (not knownOnly or known)
+    and (category=='all' or e.spellType==category)
+    and (query=='' or (e.name..' '..e.words..' '..e.scope):lower():find(query,1,true)~=nil)
 end
