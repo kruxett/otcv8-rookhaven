@@ -1,6 +1,6 @@
 -- The server publishes learned class spells. Existing text hotkeys remain usable.
 ClassSpells = {}
-local window, button, tickEvent, featureEnabled
+local window, tickEvent, featureEnabled
 local catalog, cards = nil, {}
 local cooldowns, shared = {}, {}
 local classes = {
@@ -43,7 +43,6 @@ function ClassSpells.clamp()
 end
 function ClassSpells.hide()
   if window then window:hide() end
-  if button then button:setOn(false) end
 end
 local function knownObstacle(spell)
   local player=g_game.getLocalPlayer()
@@ -133,23 +132,11 @@ function ClassSpells.show()
   if not enabled() or not catalog then return false end
   ensureWindow(); window:show(); window:raise(); window:focus()
   updateCooldowns()
-  if button then button:setOn(true) end
   return true
-end
-local function ensureButton()
-  if button or not catalog then return end
-  button = modules.client_topmenu.addRightGameToggleButton('classSpellsButton', 'Learned class spells',
-    '/images/topbuttons/spelllist', function()
-      if window and window:isVisible() then ClassSpells.hide() else ClassSpells.show() end
-    end, false, 8)
 end
 function ClassSpells.reset()
   if tickEvent then removeEvent(tickEvent); tickEvent = nil end
   if window then window:destroy(); window = nil end
-  if button then
-    button:destroy(); button = nil
-    if modules.game_buttons and modules.game_buttons.updateOrder then modules.game_buttons.updateOrder() end
-  end
   catalog, cards, cooldowns, shared = nil, {}, {}, {}
 end
 function ClassSpells.receive(data, expectedClass)
@@ -177,7 +164,6 @@ function ClassSpells.receive(data, expectedClass)
     if catalog and catalog.classId ~= data.classId then ClassSpells.reset()
     elseif window then window:destroy(); window = nil; cards = {} end
     catalog = {classId = data.classId, className = data.className, spells = spells}
-    ensureButton()
     if wasVisible then ClassSpells.show() end
     updateCooldowns()
     return true
@@ -200,5 +186,5 @@ end
 -- Inspection hooks for the native, ordinary-player spell probes.
 function ClassSpells.getState() return {catalog = catalog, cooldowns = cooldowns, shared = shared} end
 function ClassSpells.getWindow() return window end
-function ClassSpells.getButton() return button end
+function ClassSpells.getButton() return nil end
 function ClassSpells.getCard(id) return cards[id] end
