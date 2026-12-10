@@ -4,7 +4,7 @@ local settingsFile = ""
 local cachedSettings = nil
 local window = nil
 local mouseGrabberWidget = nil
-local spellbookButton, discovery, pickerRefresh
+local spellbookButton, discovery, spellEntries, pickerRefresh
 local lastCatalogRequest = nil
 local CATALOG_OPCODE = 109
 
@@ -27,9 +27,9 @@ local function receiveCatalog(protocol, opcode, buffer)
   if not pickerRefresh or not atlas or type(buffer)~='string' or #buffer>8192 then return end
   local ok, response=pcall(json.decode,buffer)
   if not ok then return end
-  local proven=atlas.readDiscovery(response)
+  local proven, entries=atlas.readDiscovery(response)
   if proven then
-    discovery=proven
+    discovery, spellEntries=proven, entries
     if pickerRefresh then pickerRefresh() end
   end
 end
@@ -186,7 +186,7 @@ function createActionBars()
 end
 
 function offline()
-  discovery, lastCatalogRequest, pickerRefresh = nil, nil, nil
+  discovery, spellEntries, lastCatalogRequest, pickerRefresh = nil, nil, nil, nil
   if spellbookButton then spellbookButton:hide() end
   -- save settings to json
   save()
@@ -476,9 +476,9 @@ function setupButton(widget)
     or widget.type==TYPE.TEXT and atlas.forText(widget.sayText))
   widget.displaySpell=mapped or widget.spellData
   if widget.displaySpell then
-    widget.text:setText('')
-    widget.text:setImageSource(widget.displaySpell.source)
-    widget.text:setImageClip(widget.displaySpell.clip)
+    widget.text:setText(widget.displaySpell.source and '' or widget.displaySpell.name)
+    widget.text:setImageSource(widget.displaySpell.source or '')
+    if widget.displaySpell.clip then widget.text:setImageClip(widget.displaySpell.clip) end
 
     --param
     local param = widget.spellData and widget.spellData.param
@@ -805,29 +805,14 @@ function assignSpell(slot)
   picker:setText(slot and tr('Assign Spell') or tr('Spellbook'))
   picker:show()
   picker:raise()
-  local radio=UIRadioGroup.create()
-  local sections = {}
+  local radio
+  local sections, shownEntries={}
   local initialSelection=slot and slot.displaySpell and slot.displaySpell.name
   local expired=false
-  discovery=nil
+  discovery, spellEntries=nil, nil
   picker.typeFilter:addOption(tr('All types'), 'all')
   for _, category in ipairs(atlas.getTypes()) do
     picker.typeFilter:addOption(tr(category.label), category.id)
-    local header=g_ui.createWidget('SpellTypeHeading',picker.spellList)
-    header:setText(tr(category.label))
-    local section={header=header, rows={}}
-    sections[#sections+1]=section
-    for _, e in ipairs(atlas.getAll()) do
-      if e.spellType==category.id then
-        local row=g_ui.createWidget('SpellPreview',picker.spellList)
-        radio:addWidget(row)
-        row.entry=e
-        row:setText(e.name..'\n'..e.words)
-        row.image:setImageSource(e.source)
-        row.image:setImageClip(e.clip)
-        section.rows[#section.rows+1]=row
-      end
-    end
   end
   picker.buttonClose:setText(slot and tr('Cancel') or tr('Close'))
   picker.buttonOk:setVisible(slot~=nil)
@@ -839,15 +824,52 @@ function assignSpell(slot)
     local e=row and row.entry
     picker.preview:setText(e and row:getText() or not discovery and (expired and tr('Spell list unavailable') or tr('Loading spells...')) or tr('No matching spells'))
     picker.preview.image:setImageSource(e and e.source or '')
-    if e then picker.preview.image:setImageClip(e.clip) end
+    if e and e.clip then picker.preview.image:setImageClip(e.clip) end
     picker.paramLabel:setOn(e and e.parameter or false)
     picker.paramText:setEnabled(slot~=nil and e~=nil and e.parameter)
     picker.buttonOk:setEnabled(slot~=nil and e~=nil)
     if row then picker.spellList:ensureChildVisible(row) end
   end
-  radio.onSelectionChange=function(_,row) showSelected(row) end
+  local function rebuildRows()
+    if radio then
+      local selected=radio:getSelectedWidget()
+      if selected then initialSelection=selected.entry.name end
+      radio:destroy()
+    end
+    radio=UIRadioGroup.create()
+    radio.onSelectionChange=function(_,row) showSelected(row) end
+    picker.spellList:destroyChildren()
+    sections={}
+    shownEntries=spellEntries
+    if not spellEntries then return end
+    local sectionByType={}
+    for _, category in ipairs(atlas.getTypes()) do
+      local section={category=category, entries={}, rows={}}
+      sectionByType[category.id]=section
+      sections[#sections+1]=section
+    end
+    for _, e in ipairs(spellEntries) do
+      local entries=sectionByType[e.spellType].entries
+      entries[#entries+1]=e
+    end
+    for _, section in ipairs(sections) do
+      section.header=g_ui.createWidget('SpellTypeHeading',picker.spellList)
+      section.header:setText(tr(section.category.label))
+      for _, e in ipairs(section.entries) do
+        local row=g_ui.createWidget('SpellPreview',picker.spellList)
+        radio:addWidget(row)
+        row.entry=e
+        if e.source then
+          row.image:setImageSource(e.source)
+          row.image:setImageClip(e.clip)
+        end
+        section.rows[#section.rows+1]=row
+      end
+    end
+  end
   local function refresh()
     if picker:isDestroyed() then return end
+    if not radio or shownEntries~=spellEntries then rebuildRows() end
     picker.checkPanel.tick:setEnabled(discovery~=nil and slot==nil)
     local knownOnly=slot~=nil or picker.checkPanel.tick:isChecked()
     picker.filterNote:setText(not discovery and (expired and tr('Try closing and reopening the window.') or '')

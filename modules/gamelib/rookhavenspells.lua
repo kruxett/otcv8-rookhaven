@@ -187,18 +187,33 @@ function A.readDiscovery(payload)
   for i in pairs(list) do
     if type(i)~='number' or i%1~=0 or i<1 or i>#list then return end
   end
-  local result={}
+  local result, entries, seen={}, {}, {}
   for i=1,#list do
     local item=list[i]
     if type(item)~='table' or type(item.name)~='string' or type(item.words)~='string'
-      or type(item.learned)~='boolean' then return end
+      or #item.name==0 or #item.name>80 or item.name:find('%c')
+      or #item.words==0 or #item.words>96 or item.words:find('%c')
+      or type(item.learned)~='boolean' or seen[item.name]
+      or (item.p~=nil and item.p~=true)
+      or (item.t~='magic' and item.t~='healing' and item.t~='utility') then return end
+    seen[item.name]=true
     local e=names[item.name]
-    if e and e.words==item.words then
-      if result[e.name]~=nil then return end
+    if not e then
+      -- A real spell without approved artwork remains browsable and bindable
+      -- by name, without substituting a misleading icon from another spell.
+      e={name=item.name, words=item.words, scope='', spellType=item.t,
+        parameter=item.p==true, group={}}
+    end
+    if e.words==item.words then
       result[e.name]=item.learned
+      entries[#entries+1]=e
     end
   end
-  return result
+  table.sort(entries,function(a,b)
+    if a.name:lower()==b.name:lower() then return a.name<b.name end
+    return a.name:lower()<b.name:lower()
+  end)
+  return result, entries
 end
 
 function A.isVisible(e, discovery, knownOnly, category, query)

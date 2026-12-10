@@ -45,11 +45,15 @@ local e=atlas.byName('Mending Thread')
 local saved=atlas.bind(e,'A Friend')
 check(saved.param=='A Friend' and saved.words=='exura vita filo','spell binding payload')
 local marksman={v=2,discoverable={
-  {name='Sure Shot',words='exevo sagitta',learned=true},
-  {name='Volley',words='exevo gran sagitta',learned=false},
-  {name='Wand Shock Blast',words='wrong',learned=true},
+  {name='Sure Shot',words='exevo sagitta',learned=true,t='magic'},
+  {name='Volley',words='exevo gran sagitta',learned=false,t='magic'},
+  {name='Wand Shock Blast',words='wrong',learned=true,t='magic'},
 }}
-local discovery=atlas.readDiscovery(marksman)
+marksman.discoverable[#marksman.discoverable+1]={name='Web Buster',words='exura web',learned=true,t='utility',p=true}
+local discovery,entries=atlas.readDiscovery(marksman)
+check(#entries==3 and entries[3].name=='Web Buster' and entries[3].parameter and not entries[3].source,
+  'legitimate spells without artwork must appear and use their real parameters')
+check(entries[1].spellType=='ranged','server generic type must not override hand-classified icon entry')
 local function visible(name,list,known,category,query)
   return not not atlas.isVisible(assert(atlas.byName(name)),list,known,category or 'all',query or '')
 end
