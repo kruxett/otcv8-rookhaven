@@ -125,6 +125,9 @@ function submit()
   edit(false)
   window:hide()
   modules.game_interface.getRootPanel():focus()
+  if #image > 0 then
+    modules.game_textmessage.displayGameMessage('Sending report in the background. You can keep playing.')
+  end
   armTimeout()
   send({action='begin', kind=window.kind:getCurrentOption().data, subject=subject, details=details,
     size=#image, build=tostring(APP_VERSION), renderer=g_graphics.getRenderer():sub(1,96),
@@ -165,7 +168,13 @@ function init()
   window.audience:setText('Private. Only authorized staff can read this report.')
   window.subject:setMaxLength(80)
   window.details:setMaxLength(1200)
+  ReportInbox.bindText(window.subject)
+  ReportInbox.bindText(window.details)
   window.attach.onCheckChange = function(_, checked)
+    if draft and draft.image then
+      status(checked and 'Screenshots take a little longer. You can keep playing after you send.' or
+        'Screenshot available. Tick the box to include it.')
+    end
     window.preview:setVisible(checked)
     window.preview:setImageSourceBase64(checked and draft and draft.image or '')
   end

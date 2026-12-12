@@ -1,6 +1,29 @@
 ReportInbox = {}
 local panel, poll, deadline, request, ticket, page, listPage
-local replies, thread = {}, nil
+local replies, drafts, thread = {}, {}, nil
+
+-- Discord and stored messages are UTF-8. The game font indexes single bytes.
+local function glyphs(value)
+  return (value:gsub('[\194-\244][\128-\191]+', function(bytes)
+    local first, second = bytes:byte(1,2)
+    if first <= 195 and #bytes == 2 then
+      return string.char((first-194)*64 + second)
+    end
+    return '?'
+  end))
+end
+
+function ReportInbox.bindText(widget)
+  if not BROWSER_CLIENT then return end
+  -- SDL delivers UTF-8 while Windows already delivers single-byte text.
+  widget.onTextChange = function(field, value)
+    local converted = glyphs(value)
+    if converted == value then return end
+    local pos = field:getCursorPos()
+    field:setText(converted)
+    field:setCursorPos(#glyphs(value:sub(1,pos)))
+  end
+end
 local badgeRequest, unreadTicket, openingTicket
 local hasUnread = false
 local function uid() return g_crypt.genUUID():gsub('-', '') end
@@ -48,9 +71,15 @@ local function checkBadge()
   poll = scheduleEvent(checkBadge,60000)
 end
 
+local function saveDraft()
+  if ticket then drafts[ticket] = panel.replyBox:getText() end
+end
+
 local function close()
+  saveDraft()
   finishOpening()
   panel:hide()
+  ticket, thread = nil, nil
   request = nil
   removeEvent(deadline)
 end
@@ -59,8 +88,11 @@ local function ask(packet)
   removeEvent(deadline)
   request = send(packet)
   panel.primary:setEnabled(false)
+  panel.newer:setEnabled(false)
+  panel.older:setEnabled(false)
   panel.hint:setText('Loading...')
   deadline = scheduleEvent(function()
+    request = nil
     finishOpening()
     panel.hint:setText('No response. Refresh to try again.')
     panel.primary:setEnabled(true)
@@ -80,13 +112,13 @@ local function renderThread()
   local status = thread.status
   if sending and status == 'Awaiting reply' then status = 'In review' end
   panel.items:destroyChildren()
-  panel.heading:setText(thread.subject .. '  |  ' .. (status == 'Awaiting reply' and 'Your turn to reply' or status))
+  panel.heading:setText(glyphs(thread.subject) .. '  |  ' .. (status == 'Awaiting reply' and 'Your turn to reply' or status))
   local function line(author, stamp, body)
     local label = g_ui.createWidget('ReportMessage',panel.items)
     label:setText(author .. '  -  ' .. os.date('%d %b %H:%M',stamp) .. '\n' .. body)
   end
   for _, message in ipairs(thread.messages or {}) do
-    line(message.author, message.time, message.text)
+    line(glyphs(message.author), message.time, glyphs(message.text))
   end
   if sending and page == 0 then line('You', pending.time, pending.body) end
   local writable = status ~= 'Resolved' and page == 0 and not sending
@@ -103,16 +135,29 @@ end
 local function finishReply(entry, errorText)
   removeEvent(entry.timer)
   entry.timer = nil
+  if replies[entry.ticket] ~= entry then return end
   local previousError = entry.error
   entry.error = errorText
   local visible = ticket == entry.ticket and panel:isVisible() and page == 0
-  if not errorText then
+  if errorText then
+    if not previousError or drafts[entry.ticket] == nil then drafts[entry.ticket] = entry.body end
+    if not visible and not previousError and modules.game_textmessage then
+      modules.game_textmessage.displayGameMessage('Reply not confirmed. Open My Reports to retry.')
+    end
+  else
     replies[entry.ticket] = nil
+    if drafts[entry.ticket] == entry.body then drafts[entry.ticket] = nil end
     if visible and previousError and panel.replyBox:getText() == entry.body then panel.replyBox:setText('') end
     if visible and thread then
       thread.messages[#thread.messages+1] = {author='You',time=entry.time,text=entry.body,clientId=entry.id}
       if thread.status == 'Awaiting reply' then thread.status = 'In review' end
     end
+  end
+  if not ticket and panel:isVisible() and errorText and not previousError then load() end
+  if visible and not errorText and request then
+    -- A page requested before the acknowledgement may omit the accepted reply.
+    load()
+    return
   end
   if visible then
     if errorText and (not previousError or panel.replyBox:getText() == '') then panel.replyBox:setText(entry.body) end
@@ -121,9 +166,10 @@ local function finishReply(entry, errorText)
 end
 
 local function selectTicket(key)
+  saveDraft()
   if ticket ~= key then
     local previous = key and replies[key]
-    panel.replyBox:setText(previous and previous.error and previous.body or '')
+    panel.replyBox:setText(drafts[key] or (previous and previous.error and previous.body or ''))
   end
   thread = nil
   ticket,page = key,key and 0 or listPage
@@ -172,6 +218,7 @@ function ReportInbox.receive(r)
     return
   end
   if not panel:isVisible() or r.id ~= request then return end
+  request = nil
   removeEvent(deadline)
   panel.primary:setEnabled(true)
   if r.error then finishOpening(); panel.hint:setText(r.error); return end
@@ -197,6 +244,7 @@ function ReportInbox.receive(r)
         if message.clientId == entry.id then
           removeEvent(entry.timer)
           if panel.replyBox:getText() == entry.body then panel.replyBox:setText('') end
+          if drafts[ticket] == entry.body then drafts[ticket] = nil end
           replies[ticket] = nil
           break
         end
@@ -206,9 +254,12 @@ function ReportInbox.receive(r)
   else
     for _, row in ipairs(r.rows or {}) do
       local entry = g_ui.createWidget('ReportRow',panel.items)
-      entry:setText((row.unread and 'New  |  ' or '') .. (row.status == 'Awaiting reply' and 'Your turn to reply' or row.status) .. '  |  ' .. row.subject)
+      local reply = replies[row.ticket]
+      local prefix = reply and reply.error and 'Retry  |  ' or
+        (drafts[row.ticket] or '') ~= '' and 'Draft  |  ' or ''
+      entry:setText(prefix .. (row.unread and 'New  |  ' or '') .. (row.status == 'Awaiting reply' and 'Your turn to reply' or row.status) .. '  |  ' .. glyphs(row.subject))
       if row.unread then entry:setColor('#ffda92') end
-      entry:setTooltip(row.subject)
+      entry:setTooltip(glyphs(row.subject))
       entry.onClick = function() selectTicket(row.ticket) end
     end
     panel.hint:setText(#(r.rows or {}) == 0 and 'No reports yet. Use New report to contact the team.' or 'Select a report to read the conversation.')
@@ -220,6 +271,7 @@ function ReportInbox.start()
   panel = g_ui.createWidget('ReportInbox',rootWidget)
   panel:hide()
   panel.replyBox:setMaxLength(800)
+  ReportInbox.bindText(panel.replyBox)
   panel.closeButton.onClick = function() if ticket then selectTicket(nil) else close() end end
   panel.dismissButton.onClick = close
   panel.onEscape = close
@@ -235,13 +287,14 @@ function ReportInbox.start()
     if not ticket then close(); show(); return end
     local body = panel.replyBox:getText():trim()
     if body == '' then panel.hint:setText('Write a reply first.'); panel.replyBox:focus(); return end
-    if not thread or page ~= 0 or thread.status == 'Resolved' then return end
+    if request or not thread or page ~= 0 or thread.status == 'Resolved' then return end
     local entry = replies[ticket]
     if entry and not entry.error then return end
     if not entry or entry.body ~= body then
       entry = {id=uid(),ticket=ticket,body=body,time=os.time()}
       replies[ticket] = entry
     end
+    drafts[ticket] = nil
     entry.error = nil
     panel.replyBox:setText('')
     renderThread()
@@ -265,7 +318,7 @@ function ReportInbox.offline()
   panel.items:destroyChildren()
   panel.replyBox:setText('')
   for _, entry in pairs(replies) do removeEvent(entry.timer) end
-  ticket,thread,replies = nil,nil,{}
+  ticket,thread,replies,drafts = nil,nil,{},{}
   badge(false)
 end
 
