@@ -214,6 +214,7 @@ local function loadModules()
 
   -- mods 1000-9999
   g_modules.autoLoadModules(9999)
+  if BROWSER_CLIENT then g_modules.ensureModuleLoaded("game_client_settings") end
 end
 
 -- report crash

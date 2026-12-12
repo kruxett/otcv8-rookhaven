@@ -119,6 +119,13 @@ local function findOffer(id)
 		end
 	end
 end
+local fresh = player("New shopper")
+fresh.storage = {}
+shop.handleClientOpcode(fresh, {action = "init"})
+check(fresh.replies[1].status.points == 0 and next(fresh.storage) == nil, "First visit must not grant test points")
+local premiumCategory, premiumOffer = findOffer(5001)
+buy(fresh, premiumCategory, premiumOffer)
+check(#fresh.deliveries == 0 and shop.getPoints(fresh) == 0, "A new shopper cannot buy premium without points")
 check(#config.catalog == 3 and config.catalog[3].name == "Outfits", "Premium, Utility and Outfits categories expected")
 local totalOffers, seenIds = 0, {}
 for _, category in ipairs(config.catalog) do

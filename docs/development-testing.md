@@ -4,6 +4,9 @@ This is the shared test-selection policy for client, game server and website wor
 tests from the current change and its actual dependencies. The passive system
 is one subsystem; its complete suite is not a default gate for Rookhaven work.
 
+Use English for development work across all Rookhaven repositories, including
+new UI copy, staff tools, code comments, changelog entries, and test documentation.
+
 ## From change to verification
 
 1. Establish the intended behavior and acceptance criteria. Inspect the diff,

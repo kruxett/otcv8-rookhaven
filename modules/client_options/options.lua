@@ -225,9 +225,34 @@ function toggle()
   end
 end
 
+local movementBeforeOptions
+
+function confirmSettings()
+  g_settings.save()
+  local sync = modules.game_client_settings
+  if sync and movementBeforeOptions then
+    local data = sync.getMovement()
+    if data.wsadWalking ~= movementBeforeOptions.wsadWalking or data.smartWalk ~= movementBeforeOptions.smartWalk then
+      sync.commit('movement', data)
+    end
+  end
+  hide()
+end
+
+function applyAccountMovement(data)
+  setOption('wsadWalking', data.wsadWalking)
+  setOption('smartWalk', data.smartWalk)
+  if optionsWindow:isVisible() then
+    movementBeforeOptions = modules.game_client_settings.getMovement()
+  end
+end
+
 function show()
   if modules.game_interface then
     modules.game_interface.watchTouchDialog(optionsWindow, 490, 500)
+  end
+  if modules.game_client_settings then
+    movementBeforeOptions = modules.game_client_settings.getMovement()
   end
   optionsWindow:show()
   optionsWindow:raise()
@@ -445,7 +470,10 @@ function setOption(key, value, force)
     end
   end
   
-  g_settings.set(key, value)
+  local sync = modules.game_client_settings
+  if not sync or not sync.overridesMovement(key) then
+    g_settings.set(key, value)
+  end
   options[key] = value
 
   if key == "profile" then

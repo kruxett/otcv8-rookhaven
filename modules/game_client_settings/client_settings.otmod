@@ -1,0 +1,7 @@
+Module
+  name: game_client_settings
+  description: Browser account settings
+  sandboxed: true
+  scripts: [ client_settings ]
+  @onLoad: init()
+  @onUnload: terminate()

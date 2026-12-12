@@ -1,5 +1,7 @@
 local actionBars = {}
 local settings = {}
+local localSettings = {}
+local accountBars = {}
 local settingsFile = ""
 local cachedSettings = nil
 local window = nil
@@ -200,6 +202,76 @@ function createActionBars()
   end
 end
 
+function getAccountBar(index)
+  local slots = {}
+  for slot = 1, 50 do
+    local entry = settings[index..'.'..slot]
+    if entry and next(entry) then
+      local spell = entry.spellData
+      slots[tostring(slot)] = {
+        hotkey=entry.hotkey, type=entry.type, itemId=entry.itemId, action=entry.action,
+        sayText=entry.sayText, autoSay=entry.autoSay,
+        spell=spell and {name=spell.name,param=type(spell.param)=='string' and spell.param or nil}
+      }
+    end
+  end
+  return slots
+end
+
+local function accountSlot(entry)
+  if not entry then return nil end
+  local hotkey = entry.hotkey
+  if hotkey and retranslateKeyComboDesc(hotkey) ~= hotkey then hotkey = nil end
+  local slot = {
+    hotkey=hotkey, type=entry.type, itemId=entry.itemId, action=entry.action,
+    sayText=entry.sayText, autoSay=entry.autoSay
+  }
+  if slot.type == TYPE.SPELL then
+    local name = entry.spell and entry.spell.name
+    local atlas = spellAtlas()
+    local known = atlas and name and atlas.byName(name)
+    if known then
+      slot.spellData = atlas.bind(known, entry.spell.param or '')
+      return slot
+    end
+    local spell = name and modules.gamelib.SpellInfo.Default[name]
+    if not spell or not SpellIcons[spell.icon] then return {hotkey=hotkey} end
+    local groups = {}
+    for group in pairs(spell.group) do groups[#groups + 1] = group end
+    slot.spellData = {
+      words=spell.words, cd=spell.exhaustion/1000, mana=spell.mana,
+      source=SpelllistSettings.Default.iconFile,
+      clip=Spells.getImageClip(SpellIcons[spell.icon][1], 'Default'),
+      name=name,param=entry.spell.param,group=groups,id=spell.id
+    }
+  end
+  return slot
+end
+
+function applyAccountBar(index, slots)
+  accountBars[index] = true
+  local bar = actionBars[index]
+  for slot = 1, 50 do settings[index..'.'..slot] = accountSlot(slots[tostring(slot)]) end
+  if not bar then return end
+  local root = modules.game_interface.getRootPanel()
+  for _, widget in ipairs(bar.tabBar:getChildren()) do
+    if widget.callback and widget.hotkey and #widget.hotkey > 0 then
+      g_keyboard.unbindKeyPress(widget.hotkey, widget.callback, root)
+    end
+    setupButton(widget)
+  end
+end
+
+local function commitAccountBar(widget)
+  local sync = modules.game_client_settings
+  if not sync then return end
+  local index = tonumber(widget:getId():match('^(%d+)%.'))
+  if index then
+    save()
+    sync.commit('bar'..index, {slots=getAccountBar(index)})
+  end
+end
+
 function offline()
   availableSpells, abilityInput = nil, nil
   if abilityEditor then abilityEditor:destroy(); abilityEditor = nil end
@@ -238,6 +310,7 @@ function offline()
     panel:destroy()
   end
   actionBars = {}
+  accountBars = {}
 end
 
 function online()
@@ -408,6 +481,10 @@ function onDropActionButton(self, mousePosition, mouseButton)
         updateCooldown(cachedSettings.widget)
         setupButton(cachedSettings.widget)
         setupButton(clickedWidget)
+        commitAccountBar(cachedSettings.widget)
+        if cachedSettings.widget:getId():sub(1,1) ~= clickedWidget:getId():sub(1,1) then
+          commitAccountBar(clickedWidget)
+        end
       end
     end
   end
@@ -632,6 +709,7 @@ function resetSlot(widget)
 
   setupButton(widget)
   if phoneAbilities() then save() end
+  commitAccountBar(widget)
 end
 
 function assignItem(widget)
@@ -760,6 +838,7 @@ function assignItem(widget)
     end
     setupButton(widget)
     if phoneAbilities() then save() end
+    commitAccountBar(widget)
   end
 
   local cancelFunc = function()
@@ -823,6 +902,7 @@ function assignText(widget)
     end
     setupButton(widget)
     if phoneAbilities() then save() end
+    commitAccountBar(widget)
   end
   local cancelFunc = function()
     window:destroy()
@@ -973,6 +1053,7 @@ function assignSpell(slot)
     settings[slot:getId()]={hotkey=key,type=TYPE.SPELL,spellData=atlas.bind(e,param)}
     close()
     setupButton(slot)
+    commitAccountBar(slot)
   end
   picker.search.onTextChange=refresh
   picker.typeFilter.onOptionChange=refresh
@@ -1044,6 +1125,7 @@ function assignHotkey(widget)
   
     window:destroy()
     setupButton(widget)
+    commitAccountBar(widget)
   end
   local clearFunc = function() 
     window.display:setText('')
@@ -1058,6 +1140,7 @@ function assignHotkey(widget)
   
     window:destroy()
     setupButton(widget)
+    commitAccountBar(widget)
   end
   local closeFunc = function() 
     window:destroy()
@@ -1194,6 +1277,7 @@ local function saveTouchAbility(widget, entry)
   closeAbilityEditor()
   setupButton(widget)
   save()
+  commitAccountBar(widget)
 end
 
 function touchAbility(index, editing)
@@ -1490,7 +1574,20 @@ function updateCooldown(action)
 end
 
 function save()
-  local status, result = pcall(function() return json.encode(settings, 2) end)
+  if settingsFile == '' then return end
+  local deviceSettings = settings
+  if next(accountBars) then
+    deviceSettings = {}
+    for key, entry in pairs(settings) do
+      local bar = tonumber(key:match('^(%d+)%.'))
+      if not accountBars[bar] then deviceSettings[key] = entry end
+    end
+    for key, entry in pairs(localSettings) do
+      local bar = tonumber(key:match('^(%d+)%.'))
+      if accountBars[bar] then deviceSettings[key] = entry end
+    end
+  end
+  local status, result = pcall(function() return json.encode(deviceSettings, 2) end)
   if not status then
       return g_logger.error(
                  "Error while saving top bar settings. Data won't be saved. Details: " ..
@@ -1515,8 +1612,23 @@ function load()
                      "Error while reading top bar settings file. To fix this problem you can delete storage.json. Details: " ..
                          result)
       end
-      settings = result
+      localSettings = result
   else
-      settings = {}
+      localSettings = {}
   end
+  if not BROWSER_CLIENT then
+    settings = localSettings
+    return
+  end
+  local nextSettings = {}
+  for key, entry in pairs(localSettings) do
+    local bar = tonumber(key:match('^(%d+)%.'))
+    if not accountBars[bar] then nextSettings[key] = entry end
+  end
+  for key, entry in pairs(settings) do
+    local bar = tonumber(key:match('^(%d+)%.'))
+    if accountBars[bar] then nextSettings[key] = entry end
+  end
+  -- Keep the underlying device settings independent of in-memory slot edits.
+  settings = json.decode(json.encode(nextSettings))
 end

@@ -15,6 +15,9 @@ Paths describe this workstation. Discover the actual roots on other hosts.
 Read each affected checkout's `AGENTS.md` and current Git status before editing.
 Do not assume the three repositories use the same default or development branch.
 
+Maintain the [shared changelog](changelog.md) for all three repositories. It
+tracks changes, release status and which updates have been communicated.
+
 ## Where to start
 
 | Area | Client / game server | Website |

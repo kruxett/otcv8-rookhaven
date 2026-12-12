@@ -146,7 +146,7 @@ Costs follow the recipe family:
 | Dwarven swords/axes | 400 | 80 | 50 | 20 |
 | Barbarian clubs | 120 | 800 | 50 | 20 |
 | Dragon bow/crossbow | 120 | 80 | 200 | 20 |
-| Lava wand/rod | 120 | 80 | 50 | 120 |
+| Lava wand/rod | 120 | 80 | 50 | 40 |
 
 Every craft also consumes 100 Light Blue Fragments, 100 Red Fragments, one
 Pristine Forging Shard and 20,000 carried gold. Each of four personal activity
@@ -166,12 +166,13 @@ The four origin pools match the active map's authored spawn XML: 7 dwarven,
 ordinary eligible kills without star loot multipliers. Materials and pages are
 tradeable; mould ownership and personal activity are character-bound.
 
-The common lava catalyst falls from 200 to 20 for non-lava recipes. Authored
-timer/RNG-only source bounds make this roughly 1.39 optimistic global lava hours,
-compared with 13.89 previously. Across one of each ten weapons, 400 Cinder Glass
-replaces 2,000. These are world production bounds, not measured hunting times:
-native respawn checks, fighting, travel and competition add time. Family-specific
-primary materials distribute demand without bypassing the four personal cores.
+Stonewake and Ashen Requiem each cost 40 Cinder Glass. The other eight weapons
+cost 20 each, for 240 across the ten recipes. Six of eight eligible Lava spawns
+are inside Mini Annihilator. On an isolated server at rateRespawn 1, the two
+ordinary 60-second spawns each returned after about 120 seconds. At 60 combined
+kills per hour and a 3% material chance, the expected collection time is
+22.2 hours for 40 glass and 11.1 hours for 20. These are ideal solo estimates.
+Combat, travel, spawn blocking, competition and trading affect actual times.
 
 Material amounts and drop chances are provisional. Fifteen effective hours is
 the configured personal gate, not a measured total farm time or a guaranteed

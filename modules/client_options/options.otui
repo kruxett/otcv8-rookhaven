@@ -45,5 +45,4 @@ MainWindow
     anchors.right: parent.right
     anchors.bottom: parent.bottom
     @onClick: |
-      g_settings.save()
-      modules.client_options.hide()
+      modules.client_options.confirmSettings()

@@ -102,6 +102,28 @@ returns after closing them. NPC offers use shorter cards so the price and item
 remain visible on short screens. Options keeps its tabs and settings scrollable,
 with the confirmation button below both columns.
 
+## Account settings sync
+
+Once the game authenticates the player, the web client loads WASD and smart
+walking for the account, and the active hotkey bindings and action-bar
+assignments for the character. The first compatible session in a browser can
+import its current setup into sections that have no saved account data. To
+switch hotkeys, select a preset in the Hotkeys window and confirm it. The
+account keeps the resulting active bindings. The other local presets stay in
+that browser profile.
+
+Confirm movement changes with **OK** in Options and hotkey edits with **OK** in
+Hotkeys. The action bar saves as assignments are confirmed. The client reports
+when the game server acknowledges a save. If another session saved a newer
+version of the same section first, the server keeps that version and the client
+loads it. Layout, graphics, minimap data, and credentials continue to use the
+device profile.
+
+The game server owns the settings and database migration 39 → 40. Publish a
+server binary that requires schema 40, its Lua changes and the migration, then
+publish the matching browser build and integrity pin. The sync uses the normal
+authenticated game connection and requires no new `config.lua` setting.
+
 ## Prepare DEV
 
 Build and stage the same source revision with the DEV public RSA modulus and

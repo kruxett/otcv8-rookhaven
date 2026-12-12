@@ -12,6 +12,10 @@ dependency. Select affected probes; the complete passive suite is not a default
 gate for a build, new item or DEV release.
 Keep the user's retro layout requirement for client work.
 
+Record relevant Rookhaven changes and release status in the shared
+[changelog](docs/changelog.md) as work progresses. Follow its workflow when
+preparing website posts, Discord updates or patch notes.
+
 ## Rookhaven project
 
 This is the primary folder of the shared Rookhaven project. Work across its

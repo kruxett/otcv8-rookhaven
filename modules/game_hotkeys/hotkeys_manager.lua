@@ -38,6 +38,8 @@ currentHotkeys = nil
 boundCombosCallback = {}
 hotkeysList = {}
 hotkeyConfigs = {}
+local accountBindings
+local localPresetPreview = false
 currentConfig = 1
 configValueChanged = false
 
@@ -118,6 +120,8 @@ function online()
 end
 
 function offline()
+  accountBindings = nil
+  localPresetPreview = false
   unload()
   hide()
 end
@@ -149,6 +153,7 @@ function ok()
 end
 
 function cancel()
+  localPresetPreview = false
   reload()
   hide()
 end
@@ -165,23 +170,24 @@ function load(forceDefaults)
   
   configSelector:setCurrentIndex(currentConfig, true)
 
-  local hotkeySettings = hotkeyConfigs[currentConfig]:getNode('hotkeys')
+  local activeAccountBindings = not localPresetPreview and accountBindings
+  local hotkeySettings = activeAccountBindings or hotkeyConfigs[currentConfig]:getNode('hotkeys')
   local hotkeys = {}
 
   if not table.empty(hotkeySettings) then hotkeys = hotkeySettings end
 
   hotkeyList = {}
   if not forceDefaults then
-    if not table.empty(hotkeys) then
-      for keyCombo, setting in pairs(hotkeys) do
-        keyCombo = tostring(keyCombo)
+    for keyCombo, setting in pairs(hotkeys) do
+      keyCombo = tostring(keyCombo)
+      if not activeAccountBindings or retranslateKeyComboDesc(keyCombo) == keyCombo then
         addKeyCombo(keyCombo, setting)
         hotkeyList[keyCombo] = setting
       end
     end
   end
 
-  if currentHotkeys:getChildCount() == 0 then
+  if currentHotkeys:getChildCount() == 0 and not (activeAccountBindings and not forceDefaults) then
     loadDefautComboKeys()
   end
   
@@ -211,17 +217,10 @@ function reload()
   load()
 end
 
-function save()
-  if not configValueChanged then
-    return
-  end
-  
-  local hotkeySettings = hotkeyConfigs[currentConfig]:getNode('hotkeys') or {}  
-  
-  table.clear(hotkeySettings)
-
-  for _,child in pairs(currentHotkeys:getChildren()) do
-    hotkeySettings[child.keyCombo] = {
+function getAccountBindings()
+  local bindings = {}
+  for _, child in ipairs(currentHotkeys:getChildren()) do
+    bindings[child.keyCombo] = {
       autoSend = child.autoSend,
       itemId = child.itemId,
       subType = child.subType,
@@ -230,11 +229,29 @@ function save()
       action = child.action
     }
   end
+  return bindings
+end
 
+function applyAccountBindings(bindings)
+  accountBindings = bindings
+  localPresetPreview = false
+  reload()
+end
+
+function save()
+  if not configValueChanged and not localPresetPreview then return end
+  local hotkeySettings = getAccountBindings()
+  local sync = modules.game_client_settings
+  if sync then sync.commit('hotkeys', {bindings=hotkeySettings}) end
   hotkeyList = hotkeySettings
-  hotkeyConfigs[currentConfig]:setNode('hotkeys', hotkeySettings)
-  hotkeyConfigs[currentConfig]:save()
-  
+  if accountBindings then
+    accountBindings = hotkeySettings
+  else
+    hotkeyConfigs[currentConfig]:setNode('hotkeys', hotkeySettings)
+    hotkeyConfigs[currentConfig]:save()
+  end
+  localPresetPreview = false
+
   local index = g_game.getCharacterName() .. "_" .. g_game.getClientVersion()
   local hotkeysNode = g_settings.getNode('hotkeys') or {}
   hotkeysNode[index] = currentConfig
@@ -247,8 +264,9 @@ function onConfigChange()
   local index = g_game.getCharacterName() .. "_" .. g_game.getClientVersion()
   local hotkeysNode = g_settings.getNode('hotkeys') or {}
   hotkeysNode[index] = configSelector.currentIndex
-  g_settings.setNode('hotkeys', hotkeysNode)  
-  reload()  
+  g_settings.setNode('hotkeys', hotkeysNode)
+  localPresetPreview = accountBindings ~= nil
+  reload()
 end
 
 function loadDefautComboKeys()

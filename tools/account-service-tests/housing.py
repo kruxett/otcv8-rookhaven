@@ -77,6 +77,33 @@ def run(pem,sql,check,boot,create,stop,runtime,ui_only=False,rent_only=False):
         stop();boot(flags+'\nhouseRentPeriod = "daily"\n')
         check(sql('SELECT balance FROM players WHERE id='+str(people['homeseller']))=='10000','second restart never repeats rent-eviction refund')
         check(sql('SELECT balance FROM players WHERE id='+str(people['homerival']))==str(10000-other_rent),'funded owner is not charged rent twice for same period')
+        # A prepaid owner can lose premium independently of the rent pass.
+        clients=[]
+        try:
+            rival=connect('homerival','Home Rival')
+            seller=connect('homeseller','Home Seller')
+            check(action(rival,'listSale',detail(rival,auction),saleType='auction',amount=100,durationHours=1)['success'],'prepaid owner starts auction')
+            check(action(seller,'bid',detail(seller,auction),amount=1000,automatic=True)['success'],'bidder reserves maximum before owner premium expires')
+        finally:
+            for w in clients:w.close()
+        stop()
+        sql("UPDATE accounts SET premium_ends_at=UNIX_TIMESTAMP()-1 WHERE name='homerival'")
+        boot(flags+'\nfreePremium = true\n')
+        check(sql('SELECT owner FROM houses WHERE id='+str(auction))==str(people['homerival']),'free premium protects expired owner')
+        check(sql('SELECT balance FROM players WHERE id='+str(people['homeseller']))=='9000','free premium preserves active bid')
+        stop()
+        sql("UPDATE accounts SET premium_ends_at=UNIX_TIMESTAMP()+86400 WHERE name='homerival'")
+        boot(flags)
+        check(sql('SELECT owner FROM houses WHERE id='+str(auction))==str(people['homerival']),'renewal before restart preserves ownership')
+        stop()
+        sql("UPDATE accounts SET premium_ends_at=0 WHERE name='homerival'")
+        boot(flags)
+        check(sql('SELECT owner FROM houses WHERE id='+str(auction))=='0','premium expiry returns prepaid house even with rent disabled')
+        check(sql('SELECT balance FROM players WHERE id='+str(people['homeseller']))=='10000','premium expiry refunds the full proxy bid')
+        check(sql('SELECT COUNT(*) FROM web_house_auto_bids WHERE house_id='+str(auction))=='0' and sql("SELECT COUNT(*) FROM web_house_sale_listings WHERE house_id="+str(auction)+" AND status='active'")=='0','premium expiry clears auction and reservation')
+        stop()
+        boot(flags)
+        check(sql('SELECT balance FROM players WHERE id='+str(people['homeseller']))=='10000','premium expiry refund is not repeated')
         return
     try:
         seller=connect('homeseller','Home Seller');buyer=connect('homebuyer','Home Buyer');rival=connect('homerival','Home Rival')
