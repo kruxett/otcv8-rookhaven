@@ -231,7 +231,7 @@ local function applyPreview(data)
   ui.forgottenRule:setText('Personal forge activity\n' .. table.concat(lines, '\n'))
   if text(data.activityHelp) ~= '' then activityDetails[#activityDetails + 1] = '\n' .. text(data.activityHelp, 1600) end
   detailMessages.activity = table.concat(activityDetails, '\n')
-  ui.forgottenRule:setTooltip('Each forge consumes activity from all four regions.\nSelect Forge activity for banked time and earning rules.')
+  ui.forgottenRule:setTooltip('Each forge consumes activity from all four monster groups.\nSelect Forge activity for banked time and earning rules.')
   ui.forgottenActivityDetailsButton:setEnabled(detailMessages.activity ~= '')
   local readiness = data.canCraft == true and 'Ready to forge. Review the costs before confirming.'
     or (selected and 'Requirements incomplete. Check costs and forge activity.' or 'Add the matching Epic weapon to preview its rolls.')
@@ -292,12 +292,12 @@ function ForgottenWorks.init(window, sender)
     showDetails('Unlock designs', '1. Complete The Ascent and ask Bolgrim about forgotten works.\n'
       .. '2. Defeat Dwarf Guards or Dwarf Geomancers and loot your Old Forging Mould from the corpse. Return it to Bolgrim.\n'
       .. '3. Use a Forging Page to permanently learn that family of designs.\n\n'
-      .. 'Page sources in their normal hunting regions:\n'
+      .. 'Hunt natural spawns outside excluded quest rooms:\n'
       .. 'Dwarf: Dwarf Guard, Dwarf Geomancer.\n'
       .. 'Barbarian: Bloodwalker, Brutetamer, Headsplitter, Skullhunter.\n'
       .. 'Dragon: Dragon, Dragon Hatchling.\n'
       .. 'Lava: Fire Devil, Fire Elemental.\n\n'
-      .. 'Pages have a 2% chance per eligible regional kill. Keep more than 14 hours of stamina remaining and take part in the fight.\n'
+      .. 'Pages have a 2% chance per eligible kill. Keep more than 14 hours of stamina remaining and take part in the fight.\n'
       .. 'Designs stay learned. Crafting costs and personal forge activity are separate requirements.')
   end
   local function selectTab(forgotten)
