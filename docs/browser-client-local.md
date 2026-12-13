@@ -119,6 +119,14 @@ version of the same section first, the server keeps that version and the client
 loads it. Layout, graphics, minimap data, and credentials continue to use the
 device profile.
 
+The browser waits for outstanding edits on normal logout. Wait for the save
+confirmation before closing a tab. Moving a shortcut across bars uses one
+transaction for both bars. A lost reply can be retried without advancing the
+same revisions twice. If a timeout persists after three attempts, another edit
+retries the queue. After a conflict check the reloaded settings before leaving.
+Run `luajit tools/tests/browser-settings-queue.lua` from the client root to test
+delayed loads, duplicate replies and logout ordering.
+
 The game server owns the settings and database migration 39 → 40. Publish a
 server binary that requires schema 40, its Lua changes and the migration, then
 publish the matching browser build and integrity pin. The sync uses the normal

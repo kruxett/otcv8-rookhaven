@@ -29,6 +29,9 @@ Område beskriver **var ändringen gjordes**. Målgrupp beskriver **vem som påv
 
 | Datum | Område | Målgrupp | Ändring | Leverans | Kommunikation |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 | Klient (Webbklient), Spelserver | Spelare | Moving shortcuts between bars now saves both bars together. Normal logout waits for queued edits. Slow requests retry and report failures. | Candidate 10142. Two isolated runs of 40 rounds passed, including lost replies and conflicts. | Öppen |
+| 2026-12-13 | Klient (Webbklient) | Spelare | Reset All and the first preset choice persist after OK. Editing a character's bindings leaves the shared browser preset intact. | Candidate 10142. Repeated reset, cancel and preset tests passed. | Öppen |
+| 2026-12-13 | Spelserver | Spelare | The Minohell sword stays claimable if inventory is full. Free a slot and try again. | Candidate c6b7db3a. Two isolated native runs passed, including the nearby fishing rod chest. | Öppen |
 | 2026-12-12 | Klient (Webbklient), Spelserver | Spelare | The web client saves WASD and smart walking per account and active hotkeys and action bars per character. | Deployed to DEV web 10141 (8cb484a8) with server 82a69bee. Verified public artifacts, login screen and both gateways. Chrome to Edge passed on two DEV QA characters. Reset All reverted on both after login. Isolated tests found lost queued edits, partial bar swaps on logout, timeout and local preset issues. | Öppen |
 | 2026-12-12 | Backend | Internt | Native migration 39 to 40 adds account and character settings tables. Deploy the matching server before the web client. | Applied on DEV. Verified schema version 40 and both tables after backup. | Internt |
 | 2026-12-12 | Hemsida | Besökare | Latest news appears first on the homepage with a compact mobile layout. Browser tabs use the new site icon. | Already present on DEV. Verified news placement and all three icon hashes against 8132083. | Öppen |
