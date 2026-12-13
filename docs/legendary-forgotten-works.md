@@ -58,7 +58,7 @@ To unlock designs through ordinary play:
    if you are not already carrying it. Loot it, return to Bolgrim and say `forgotten works` or
    `mould`. Another character's mould does not count.
 3. **Use** a Forging Page to learn that family's designs permanently. Each page
-   has a 2% chance per eligible kill in its authored hunting region:
+   has a 2% chance per eligible kill from the listed monster types:
 
 | Page | Eligible monsters | Designs learned |
 | --- | --- | --- |
@@ -68,8 +68,7 @@ To unlock designs through ordinary play:
 | Lava | Fire Devil, Fire Elemental | Stonewake, Ashen Requiem |
 
 Learning a new family consumes one page. An already learned page or a page used
-before the quest unlock is retained. Spawn location and combat participation
-matter; an artificially spawned monster of the same name is insufficient.
+before the quest unlock is retained. Only natural world spawns count. Both the spawn and death positions must be outside excluded quest rooms.
 Pages can be traded. Materials, tempering and forge activity are separate
 crafting requirements and do not unlock designs.
 
@@ -150,19 +149,25 @@ Costs follow the recipe family:
 
 Every craft also consumes 100 Light Blue Fragments, 100 Red Fragments, one
 Pristine Forging Shard and 20,000 carried gold. Each of four personal activity
-counters consumes 225 effective minutes. Same-region/current-login continuity
+counters consumes 225 effective minutes. Hunting one monster group during the same login
 allows at most five minutes between genuine eligible kills, earning at most
 60 seconds per receipt. A first kill establishes a baseline. A solo hunter must
 have a positive native damage receipt no older than 60 seconds; shared-XP
 members use native recent damage/healing eligibility. Only unlocked, online,
 alive ordinary participants within range and above 14 hours stamina divide
-personal activity. Offline time, long idle gaps, region changes, artificial
+personal activity. Offline time, long idle gaps, monster group changes, artificial
 spawns and excluded quest areas do not accrue it. **Forge activity** explains these rules;
 Bolgrim explains tempering in-world. Eligible accepted party members receive
 their own named mould, including healers whose damage dealer owns the corpse.
 
-The four origin pools match the active map's authored spawn XML: 7 dwarven,
-36 barbarian, 18 dragon and 8 lava spawn positions. Material/page RNG uses
+Assign each monster type to one group in `ForgottenWorksConfig.regions`.
+New and moved natural spawns of those types automatically qualify for materials,
+pages, the dwarven mould and activity under their respective rules. Existing
+storage keys and earned time are unchanged. Material chances are 10% for Iron Echo,
+5% for Warbrand, 2% for Scale Ash and 3% for Cinder Glass.
+The DEV XML on 2026-12-13 contained 11 dwarf, 36 barbarian, 18 dragon and 8 fire
+entries. Run `activity_contract.py --spawn-file data/world/Untitled-1-spawn.xml`
+for a current count before exclusions. Material/page RNG uses
 ordinary eligible kills without star loot multipliers. Materials and pages are
 tradeable; mould ownership and personal activity are character-bound.
 

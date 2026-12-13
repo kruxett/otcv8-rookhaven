@@ -112,7 +112,7 @@ for index, key in ipairs(keys) do
     donorName='templar scytheblade'}
 end
 local core = {requiredMs=13500000,regions={}}
-for _, label in ipairs({'Dwarven Depths','Barbarian Camps','Dragon Lairs','Lava Depths'}) do
+for _, label in ipairs({'Dwarves','Barbarians','Dragons','Fire creatures'}) do
   core.regions[#core.regions+1] = {label=label,earnedMs=13500000,neededMs=13500000}
 end
 local preview = {action='forgotten_preview',success=true,recipeKey='deepwarden',name='Deepwarden',clientId=11868,
@@ -123,7 +123,7 @@ local preview = {action='forgotten_preview',success=true,recipeKey='deepwarden',
     inheritedAffixes={'Attack: +5','Sword skill: +2'}},
   signature={name='Swordguard',text='Normal attacks have a 12% chance to ready Swordguard for 4 seconds. Your next ordinary melee physical hit taken is reduced by 50%, up to 16 damage against creatures or 8 against players. Cooldown: 12 seconds.'},
   signatureRule='Only paid normal weapon attacks trigger a signature. Cooldown is shared across Legendary weapons and survives swapping or logging out. Extra damage does not trigger another signature.',
-  activityHelp='Effective personal forge activity. Hunt eligible creatures in each region. A real kill credits at most one minute, with up to five minutes between kills. More than 14 hours of stamina is required. Eligible unlocked party members share the credit; offline time does not count.',
+  activityHelp='Effective personal forge activity. Hunt natural spawns from each monster group. A real kill credits at most one minute, with up to five minutes between kills. More than 14 hours of stamina is required. Eligible unlocked party members share the credit; offline time does not count.',
   requirements={{clientId=11878,name='Iron Echo',owned=300,required=300},{clientId=11879,name='Warbrand',owned=200,required=200},
     {clientId=11880,name='Scale Ash',owned=100,required=100},{clientId=11881,name='Cinder Glass',owned=200,required=200},
     {clientId=11831,name='light blue crystal fragment',owned=100,required=100},
@@ -347,7 +347,7 @@ step('signature detail disclosure',function(done)
   detailsCheck('forgottenEffectDetailsButton','Signature details',{'12%','50%','shared across Legendary weapons','survives swapping'},'forgotten-works-signature-details',done)
 end)
 step('activity detail disclosure',function(done)
-  detailsCheck('forgottenActivityDetailsButton','Forge activity',{'Dwarven Depths','14 hours','offline time does not count'},'forgotten-works-activity-details',done)
+  detailsCheck('forgottenActivityDetailsButton','Forge activity',{'Dwarves','14 hours','offline time does not count'},'forgotten-works-activity-details',done)
 end)
 step('longest real signature paragraphs and disclosures',function(done)
   local index=1
