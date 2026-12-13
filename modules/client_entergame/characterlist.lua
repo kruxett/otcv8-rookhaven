@@ -28,7 +28,7 @@ local function tryLogin(charInfo, tries)
 
   if g_game.isOnline() then
     if tries == 1 then
-      g_game.safeLogout()
+      if modules.game_client_settings then modules.game_client_settings.logout() else g_game.safeLogout() end
     end
     loginEvent = scheduleEvent(function() tryLogin(charInfo, tries+1) end, 100)
     return

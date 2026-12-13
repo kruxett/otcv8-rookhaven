@@ -73,7 +73,7 @@ function openWindow(deathType, penalty)
     deathWindow = nil
   end
   local cancelFunc = function()
-    g_game.safeLogout()
+    if modules.game_client_settings then modules.game_client_settings.logout() else g_game.safeLogout() end
     cancelButton:getParent():destroy()
     deathWindow = nil
   end

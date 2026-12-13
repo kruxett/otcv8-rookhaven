@@ -41,37 +41,94 @@ local function send(packet)
   packet.v, packet.requestId = 1, nextRequest
   local wire = json.encode(packet)
   if #wire > 7400 then
-    status('This settings section is too large to save to your account.')
+    status('Settings too large. Reduce the number or length of bindings.')
     return nil
   end
   protocol:sendExtendedOpcode(OPCODE, wire)
   return nextRequest
 end
 
-local function flush()
-  nextSave = nil
-  if not ready or saving then return end
-  local scope, data = next(pending)
-  if not scope then return end
-  pending[scope] = nil
-  local id = send({action='save', scope=scope, revision=revisions[scope] or 0, data=data})
+local queue, logoutRequested, attempts = {}, false, 0
+local loadSettings, flush
+
+local function cancelTimer()
+  if timeout then removeEvent(timeout); timeout = nil end
+end
+
+local function failed(message)
+  cancelTimer()
+  loading, saving, ready, logoutRequested = nil, nil, nil, false
+  status(message)
+end
+
+local function transmit()
+  local id = send(saving)
   if not id then
-    if next(pending) then nextSave = scheduleEvent(flush, 230) end
+    failed('Settings not saved. Check the size of your bindings and try again.')
     return
   end
-  saving = {id=id, scope=scope, data=data}
+  attempts = attempts + 1
   timeout = scheduleEvent(function()
-    timeout, saving = nil, nil
-    ready = nil
-    status('Account settings save could not be confirmed. Reconnect before saving again.')
+    if not saving or saving.requestId ~= id then return end
+    timeout = nil
+    if attempts < 3 then
+      status('Still waiting for the server. Retrying settings save.')
+      transmit()
+    else
+      failed('Settings save unconfirmed. Edit again to retry or log out to discard changes.')
+    end
   end, 10000)
 end
 
-function commit(scope, data)
-  if not BROWSER_CLIENT or not (ready or loading) then return end
-  -- Freeze a confirmed edit before the widget or its backing table changes again.
-  pending[scope] = json.decode(json.encode(data))
+flush = function()
+  nextSave = nil
+  if not ready or saving then return end
+  saving = queue[1]
+  if not saving then
+    if logoutRequested then
+      logoutRequested = false
+      g_game.safeLogout()
+    end
+    return
+  end
+  attempts = 0
+  saving.revision = revisions[saving.scope] or 0
+  if saving.otherScope then saving.otherRevision = revisions[saving.otherScope] or 0 end
+  transmit()
+end
+
+function logout()
+  if not BROWSER_CLIENT or not queue[1] or not (ready or loading) then
+    g_game.safeLogout()
+    return
+  end
+  logoutRequested = true
+  status('Saving settings before logout...')
   if not nextSave then flush() end
+end
+
+function commit(scope, data, otherScope, otherData)
+  if not BROWSER_CLIENT or not g_game.isOnline() then return end
+  local edit = json.decode(json.encode({
+    action=otherScope and 'swap' or 'save', scope=scope, data=data,
+    otherScope=otherScope, otherData=otherData
+  }))
+  -- Reject oversized changes before they can block unrelated saves.
+  if #json.encode(edit) + 100 > 7400 then
+    status('Settings too large. Reduce the number or length of bindings. Change not synced.')
+    return
+  end
+  local tail = queue[#queue]
+  -- A swap is an ordering barrier for edits on either side.
+  if tail and tail ~= saving and not otherScope and not tail.otherScope and tail.scope == scope then
+    queue[#queue] = edit
+  else
+    queue[#queue+1] = edit
+  end
+  pending[scope] = edit.data
+  if otherScope then pending[otherScope] = edit.otherData end
+  if not ready and not loading then loadSettings(1)
+  elseif not nextSave then flush() end
 end
 
 local function offerImport()
@@ -121,50 +178,80 @@ local function onOpcode(protocol, _, wire)
     if action == 'state' then
       revisions[scope], loaded[scope] = response.revision, response.data
     elseif action == 'ready' then
+      cancelTimer()
       ready, loading = true, nil
       for key, data in pairs(loaded) do apply(key, pending[key] or data) end
       loaded = {}
-      offerImport()
+      if not importBox and not logoutRequested then offerImport() end
       flush()
     elseif action == 'error' then
-      loading, pending, loaded = nil, {}, {}
-      status('Account settings could not be loaded.')
+      failed('Settings load failed. Edit to retry or reconnect.')
     end
     return
   end
-  if not saving or response.requestId ~= saving.id or scope ~= saving.scope then return end
-  removeEvent(timeout)
-  timeout = nil
-  local savedData = saving.data
+  if not saving or response.requestId ~= saving.requestId or scope ~= saving.scope then return end
+  cancelTimer()
+  local edit = saving
   saving = nil
   if action == 'saved' then
-    local wasLocal = not revisions[scope]
-    revisions[scope] = response.revision
-    if wasLocal then apply(scope, pending[scope] or savedData) end
-    status('Settings saved to your account.')
+    table.remove(queue, 1)
+    local function confirm(key, revision, value)
+      local first = not revisions[key]
+      revisions[key] = revision
+      if pending[key] == value then pending[key] = nil end
+      if first then apply(key, pending[key] or value) end
+    end
+    confirm(scope, response.revision, edit.data)
+    if edit.otherScope then confirm(edit.otherScope, response.otherRevision, edit.otherData) end
+    if not queue[1] then status('Settings saved to your account.') end
+    nextSave = scheduleEvent(flush, 230)
   elseif action == 'conflict' then
-    revisions[scope] = response.revision
-    pending[scope] = nil
-    apply(scope, response.data)
-    status('Settings changed in another session. The account version was loaded.')
+    -- Drop only stale edits that depend on the conflicted sections.
+    local stale = {[scope]=true}
+    if edit.otherScope then stale[edit.otherScope] = true end
+    local kept = {}
+    for _, item in ipairs(queue) do
+      if stale[item.scope] or stale[item.otherScope] then
+        stale[item.scope] = true
+        if item.otherScope then stale[item.otherScope] = true end
+      else
+        kept[#kept+1] = item
+      end
+    end
+    queue, logoutRequested = kept, false
+    for key in pairs(stale) do pending[key] = nil end
+    status('Settings changed on the server. Reloading. Check recent edits.')
+    loadSettings(1)
   else
-    status('Account settings could not be saved.')
+    failed('Settings not saved. Edit to retry or reconnect.')
   end
-  nextSave = scheduleEvent(flush, 230)
+end
+
+loadSettings = function(attempt)
+  cancelTimer()
+  if nextSave then removeEvent(nextSave); nextSave = nil end
+  ready, revisions, loaded = nil, {}, {}
+  loading = send({action='load'})
+  local request = loading
+  if not request then failed('Could not connect to account settings.'); return end
+  timeout = scheduleEvent(function()
+    if loading ~= request then return end
+    timeout = nil
+    if attempt < 3 then
+      status('Settings are slow to load. Retrying.')
+      loadSettings(attempt+1)
+    else
+      failed('Settings unavailable. Edit to retry or reconnect.')
+    end
+  end, 10000)
 end
 
 local function online()
-  loading = send({action='load'})
-  local request = loading
-  if request then
-    scheduleEvent(function()
-      if loading ~= request then return end
-      loading, pending, loaded = nil, {}, {}
-    end, 10000)
-  end
+  loadSettings(1)
 end
 
 local function offline()
+  queue, logoutRequested = {}, false
   if nextSave then removeEvent(nextSave); nextSave = nil end
   if timeout then removeEvent(timeout); timeout = nil end
   if importBox then importBox:destroy(); importBox = nil end

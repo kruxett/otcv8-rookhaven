@@ -262,13 +262,18 @@ function applyAccountBar(index, slots)
   end
 end
 
-local function commitAccountBar(widget)
+local function commitAccountBar(widget, other)
   local sync = modules.game_client_settings
   if not sync then return end
   local index = tonumber(widget:getId():match('^(%d+)%.'))
   if index then
     save()
-    sync.commit('bar'..index, {slots=getAccountBar(index)})
+    local second = other and tonumber(other:getId():match('^(%d+)%.'))
+    if second and second ~= index then
+      sync.commit('bar'..index, {slots=getAccountBar(index)}, 'bar'..second, {slots=getAccountBar(second)})
+    else
+      sync.commit('bar'..index, {slots=getAccountBar(index)})
+    end
   end
 end
 
@@ -481,10 +486,7 @@ function onDropActionButton(self, mousePosition, mouseButton)
         updateCooldown(cachedSettings.widget)
         setupButton(cachedSettings.widget)
         setupButton(clickedWidget)
-        commitAccountBar(cachedSettings.widget)
-        if cachedSettings.widget:getId():sub(1,1) ~= clickedWidget:getId():sub(1,1) then
-          commitAccountBar(clickedWidget)
-        end
+        commitAccountBar(cachedSettings.widget, clickedWidget)
       end
     end
   end

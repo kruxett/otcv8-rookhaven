@@ -792,13 +792,21 @@ function forceExit()
   return true
 end
 
+local function logoutAfterSave()
+  if modules.game_client_settings then
+    modules.game_client_settings.logout()
+  else
+    g_game.safeLogout()
+  end
+end
+
 function tryExit()
   if exitWindow then
     return true
   end
 
   local exitFunc = function() scheduleEvent(exit, 10) end
-  local logoutFunc = function() g_game.safeLogout() exitWindow:destroy() exitWindow = nil end
+  local logoutFunc = function() logoutAfterSave() exitWindow:destroy() exitWindow = nil end
   local cancelFunc = function() exitWindow:destroy() exitWindow = nil end
 
   exitWindow = displayGeneralBox(tr('Exit'), tr("If you shut down the program, your character might stay in the game.\nClick on 'Logout' to ensure that you character leaves the game properly.\nClick on 'Exit' if you want to exit the program without logging out your character."),
@@ -838,7 +846,7 @@ function tryLogout(prompt)
     msg = 'Are you sure you want to logout?'
 
     yesCallback = function()
-      g_game.safeLogout()
+      logoutAfterSave()
       if logoutWindow then
         logoutWindow:destroy()
         logoutWindow=nil

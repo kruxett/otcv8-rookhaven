@@ -39,7 +39,7 @@ boundCombosCallback = {}
 hotkeysList = {}
 hotkeyConfigs = {}
 local accountBindings
-local localPresetPreview = false
+local localPresetPreview = nil
 currentConfig = 1
 configValueChanged = false
 
@@ -121,7 +121,7 @@ end
 
 function offline()
   accountBindings = nil
-  localPresetPreview = false
+  localPresetPreview = nil
   unload()
   hide()
 end
@@ -143,7 +143,7 @@ function toggle()
   if not hotkeysWindow:isVisible() then
     show()
   else
-    hide()
+    cancel()
   end
 end
 
@@ -153,7 +153,7 @@ function ok()
 end
 
 function cancel()
-  localPresetPreview = false
+  localPresetPreview = nil
   reload()
   hide()
 end
@@ -168,6 +168,7 @@ function load(forceDefaults)
     currentConfig = hotkeysNode[index]
   end  
   
+  currentConfig = localPresetPreview or currentConfig
   configSelector:setCurrentIndex(currentConfig, true)
 
   local activeAccountBindings = not localPresetPreview and accountBindings
@@ -210,6 +211,7 @@ end
 function reset()
   unload()
   load(true)
+  configValueChanged = true
 end
 
 function reload()
@@ -234,7 +236,7 @@ end
 
 function applyAccountBindings(bindings)
   accountBindings = bindings
-  localPresetPreview = false
+  localPresetPreview = nil
   reload()
 end
 
@@ -244,13 +246,15 @@ function save()
   local sync = modules.game_client_settings
   if sync then sync.commit('hotkeys', {bindings=hotkeySettings}) end
   hotkeyList = hotkeySettings
-  if accountBindings then
+  -- Even the first browser edit belongs to this character, not the shared device preset.
+  if BROWSER_CLIENT or sync or accountBindings then
     accountBindings = hotkeySettings
   else
     hotkeyConfigs[currentConfig]:setNode('hotkeys', hotkeySettings)
     hotkeyConfigs[currentConfig]:save()
   end
-  localPresetPreview = false
+  localPresetPreview = nil
+  configValueChanged = false
 
   local index = g_game.getCharacterName() .. "_" .. g_game.getClientVersion()
   local hotkeysNode = g_settings.getNode('hotkeys') or {}
@@ -260,12 +264,9 @@ function save()
 end
 
 function onConfigChange()
-  if not configSelector then return end
-  local index = g_game.getCharacterName() .. "_" .. g_game.getClientVersion()
-  local hotkeysNode = g_settings.getNode('hotkeys') or {}
-  hotkeysNode[index] = configSelector.currentIndex
-  g_settings.setNode('hotkeys', hotkeysNode)
-  localPresetPreview = accountBindings ~= nil
+  if not configSelector or not hotkeysManagerLoaded then return end
+  -- Keep the previous selection until OK so Cancel can restore it.
+  localPresetPreview = configSelector.currentIndex
   reload()
 end
 
