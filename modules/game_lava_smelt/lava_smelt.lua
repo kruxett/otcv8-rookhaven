@@ -7,6 +7,7 @@ local slotData = {}
 local ui = {}
 local pendingRerollMaterial = nil
 local smeltSession, smeltToken = nil, nil
+local materialSerial = 0
 local rerollItemIds = {
   [12805] = true,
   [12807] = true,
@@ -159,6 +160,7 @@ local function refreshSlots()
 end
 
 local function requestPreview()
+  setResult('')
   smeltToken = nil
   if ui.smeltButton then ui.smeltButton:setEnabled(false) end
   protocolSend({ action = 'preview', session = smeltSession, positions = collectPositions() })
@@ -286,6 +288,83 @@ local function handleDrop(index, droppedWidget)
   requestPreview()
 end
 
+local function titleCase(name)
+  return (name:gsub('(%a)([%w]*)', function(a, b) return a:upper() .. b end))
+end
+
+local function materialRequest(token, recipe)
+  if not smeltSession then return end
+  materialSerial = materialSerial + 1
+  ui.orderButton:setEnabled(false)
+  ui.orderStatus:setText(token and 'Smelting...' or 'Checking materials...')
+  ui.orderStatus:setColor('#d9d2bf')
+  protocolSend({action = token and 'material_smelt' or 'material_preview',
+    session = smeltSession, recipe = recipe, token = token, requestId = materialSerial})
+end
+
+local function loadMaterials()
+  materialRequest(nil, ui.recipe or 'rareStone')
+end
+
+local function showMaterials(data)
+  if not window or data.session ~= smeltSession or data.requestId ~= materialSerial then return end
+  ui.orderButton:setEnabled(false)
+  if not data.recipes then
+    ui.orderStatus:setText(data.message or 'Refresh to check your materials.')
+    ui.orderStatus:setColor('#ff9980')
+    return
+  end
+  ui.recipe = data.recipe
+  ui.materialList:destroyChildren()
+  ui.materialCosts:destroyChildren()
+  local function addCost(id, name, owned, required)
+    local row = g_ui.createWidget('ForgottenMaterialRow', ui.materialCosts)
+    row:setHeight(31)
+    local icon = row:getChildById('item')
+    icon:setSize({width=30, height=30})
+    icon:setItemId(id)
+    row:getChildById('nameLabel'):setText(name)
+    local amount = row:getChildById('amountLabel')
+    amount:setWidth(125)
+    amount:setText(string.format('%d / %d', owned, required))
+    amount:setColor(owned >= required and '#a3de99' or '#ff9980')
+  end
+  for _, r in ipairs(data.recipes) do
+    local key = r.key
+    local row = g_ui.createWidget('ForgottenRecipeButton', ui.materialList)
+    row:setHeight(54)
+    row:setId(key)
+    row:setOn(key == data.recipe)
+    row:getChildById('item'):setItemId(r.clientId)
+    local name = row:getChildById('nameLabel')
+    name:setMarginTop(10)
+    name:setText(titleCase(r.name))
+    name:setColor(key == data.recipe and '#ffdc89' or '#eeeeee')
+    local state = row:getChildById('stateLabel')
+    state:setText(r.tier .. '  |  ' .. (r.available and 'Ready' or 'Missing supplies'))
+    state:setColor(r.available and '#a3de99' or '#dab59d')
+    row.onClick = function() materialRequest(nil, key) end
+    if key == data.recipe then
+      ui.outputIcon:setItemId(r.clientId)
+      ui.outputName:setText('1x ' .. titleCase(r.name))
+      ui.outputEffect:setText(r.effect .. ' on ' .. (r.tier == 'Epic' and 'an Epic' or 'a Rare') .. ' item.')
+      for _, cost in ipairs(r.costs) do addCost(cost.clientId, titleCase(cost.name), cost.have, cost.need) end
+      addCost(3031, 'Gold', data.gold, r.gold)
+    end
+  end
+  if data.completed then
+    ui.orderStatus:setText('Received 1x ' .. titleCase(data.received) .. '.')
+    ui.orderStatus:setColor('#a3de99')
+  else
+    ui.orderStatus:setText(data.token and 'Guaranteed result. No bonus rolls.' or 'Gather the missing supplies, then refresh.')
+    ui.orderStatus:setColor(data.token and '#d9d2bf' or '#ff9980')
+  end
+  ui.orderButton:setEnabled(data.token ~= nil)
+  ui.orderButton.onClick = function()
+    if data.token then materialRequest(data.token) end
+  end
+end
+
 local function bindWindow()
   ui.selectedCountLabel = findWidgetById(window, 'selectedCountLabel')
   ui.goldCostLabel = findWidgetById(window, 'goldCostLabel')
@@ -345,7 +424,11 @@ local function bindWindow()
   end
 
   refreshSlots()
-  ForgottenWorks.init(window, protocolSend)
+  for _, id in ipairs({'orderRefresh','orderClose','orderButton','orderStatus','materialList',
+    'materialCosts','outputIcon','outputName','outputEffect'}) do ui[id] = findWidgetById(window, id) end
+  ui.orderRefresh.onClick = loadMaterials
+  ui.orderClose.onClick = modules.game_lava_smelt.close
+  ForgottenWorks.init(window, protocolSend, loadMaterials)
 end
 
 local function ensureWindow()
@@ -457,6 +540,7 @@ local function onLavaSmeltOpcode(protocol, opcode, buffer)
     return
   end
 
+  if data.action == 'material_offer' then showMaterials(data) return end
   if ForgottenWorks.handles(data.action) then
     ForgottenWorks.handle(data)
     return

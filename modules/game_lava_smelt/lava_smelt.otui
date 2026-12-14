@@ -132,15 +132,22 @@ MainWindow
       id: smeltTab
       anchors.top: parent.top
       anchors.left: parent.left
-      size: 138 23
-      text: Smelting
+      size: 184 23
+      text: Equipment Smelting
       on: true
     TabButton
-      id: forgottenTab
+      id: materialTab
       anchors.top: parent.top
       anchors.left: smeltTab.right
       margin-left: 3
-      size: 150 23
+      size: 184 23
+      text: Material Smelting
+    TabButton
+      id: forgottenTab
+      anchors.top: parent.top
+      anchors.left: materialTab.right
+      margin-left: 3
+      size: 174 23
       text: Forgotten Works
 
   Panel
@@ -299,6 +306,155 @@ MainWindow
       margin-bottom: 10
       size: 100 24
       text: Close
+
+  Panel
+    id: materialPanel
+    anchors.fill: smeltPanel
+    visible: false
+
+    Label
+      id: how
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 14
+      margin-left: 10
+      height: 18
+      color: #e1d3a1
+      text: Choose a recipe. Only the listed materials and gold are consumed. No equipment is needed.
+
+    Label
+      id: recipesHeading
+      anchors.top: how.bottom
+      anchors.left: how.left
+      margin-top: 16
+      height: 18
+      text: Recipes
+      color: #efcb82
+
+    Panel
+      id: materialList
+      anchors.top: recipesHeading.bottom
+      anchors.left: how.left
+      margin-top: 6
+      width: 222
+      height: 268
+      layout:
+        type: verticalBox
+        spacing: 6
+
+    Panel
+      id: receipt
+      anchors.top: recipesHeading.top
+      anchors.left: materialList.right
+      anchors.right: parent.right
+      margin-left: 12
+      margin-right: 10
+      height: 360
+      image-source: /images/ui/panel_content
+      image-border: 3
+      Label
+        id: yieldHeading
+        anchors.left: parent.left
+        anchors.top: parent.top
+        margin-left: 12
+        margin-top: 10
+        color: #ebc786
+        height: 16
+        text: You will receive
+      UIItem
+        id: outputIcon
+        anchors.left: yieldHeading.left
+        anchors.top: yieldHeading.bottom
+        margin-top: 6
+        size: 38 38
+        virtual: true
+        draggable: false
+      Label
+        id: outputName
+        anchors.left: outputIcon.right
+        anchors.right: parent.right
+        anchors.verticalCenter: outputIcon.verticalCenter
+        margin-left: 8
+        height: 18
+        color: #fff0c8
+      Label
+        id: outputEffect
+        anchors.top: outputIcon.bottom
+        anchors.left: yieldHeading.left
+        anchors.right: parent.right
+        margin-top: 6
+        margin-right: 10
+        height: 36
+        text-wrap: true
+        text-align: left
+      HorizontalSeparator
+        id: line
+        anchors.top: outputEffect.bottom
+        anchors.left: yieldHeading.left
+        anchors.right: parent.right
+        margin-right: 12
+        margin-top: 8
+      Label
+        id: required
+        anchors.left: yieldHeading.left
+        anchors.top: line.bottom
+        margin-top: 12
+        height: 16
+        color: #ebc786
+        text: Cost
+      Label
+        anchors.right: line.right
+        anchors.top: required.top
+        height: 16
+        color: #ebc786
+        text: Owned / Required
+      Panel
+        id: materialCosts
+        anchors.top: required.bottom
+        anchors.left: yieldHeading.left
+        anchors.right: line.right
+        margin-top: 8
+        height: 180
+        layout:
+          type: verticalBox
+          spacing: 4
+
+    HorizontalSeparator
+      id: orderLine
+      anchors.left: how.left
+      anchors.right: receipt.right
+      anchors.bottom: orderButton.top
+      margin-bottom: 12
+    Label
+      id: orderStatus
+      anchors.bottom: orderLine.top
+      anchors.left: how.left
+      anchors.right: receipt.right
+      height: 32
+      text-wrap: true
+      margin-bottom: 5
+    Button
+      id: orderRefresh
+      anchors.left: how.left
+      anchors.bottom: parent.bottom
+      margin-bottom: 10
+      size: 100 24
+      text: Refresh
+    Button
+      id: orderClose
+      anchors.right: receipt.right
+      anchors.bottom: orderRefresh.bottom
+      size: 90 24
+      text: Close
+    Button
+      id: orderButton
+      anchors.right: orderClose.left
+      anchors.bottom: orderRefresh.bottom
+      margin-right: 6
+      size: 126 24
+      text: Smelt 1
+      enabled: false
 
   Panel
     id: forgottenPanel

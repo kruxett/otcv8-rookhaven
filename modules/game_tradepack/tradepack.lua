@@ -223,7 +223,15 @@ local function updateDetails()
 
   local c = lbl('detailCost')
   if c then
-    c:setText('Cost: ' .. (tierEntry.cost or ''))
+    if tierEntry.materials and #tierEntry.materials > 1 then
+      local lines = {}
+      for _, m in ipairs(tierEntry.materials) do
+        lines[#lines + 1] = string.format('%s  %d / %d', m.name, m.have, m.need)
+      end
+      c:setText('Materials (owned / required)\n' .. table.concat(lines, '\n'))
+    else
+      c:setText('Cost: ' .. (tierEntry.cost or ''))
+    end
     c:setColor((tierEntry.can_afford == false or tierEntry.can_carry == false) and '#e07070' or '#d0d0d0')
   end
 
@@ -304,6 +312,7 @@ local function highlightTierRow(listPanel, selectedId)
 end
 
 local CATEGORY_LABELS = {
+  foundry = 'Foundry',
   green = 'Green Crystals',
   blue  = 'Blue Crystals',
   azure = 'Azure Crystals',
@@ -477,7 +486,7 @@ local function onTradepackOpcode(protocol, opcode, buffer)
     destroyWindow()
     tradepackWindow = g_ui.displayUI('tradepack_confirm', rootWidget)
     if not tradepackWindow then return end
-    confirmWeightOz = tonumber(data.weight_oz) or 0
+    confirmWeightOz = tonumber(data.required_free_oz or data.weight_oz) or 0
     riskModelData = data.risk_model or riskModelData
     onlinePlayersNow = tonumber(data.online_players) or tonumber(data.risk_model and data.risk_model.current_players) or onlinePlayersNow
     currentRiskFactor = tonumber(data.current_risk_factor) or tonumber(data.risk_model and data.risk_model.current_factor) or currentRiskFactor
@@ -495,9 +504,15 @@ local function onTradepackOpcode(protocol, opcode, buffer)
     local factor = getCurrentRiskFactor()
     rewardLines = getRiskSummaryLines(baseReward, confirmRoutes, model, players, factor)
 
-    setLabel('sizeLabel',   'Size: '           .. (data.tier_label or ''))
+    setLabel('sizeLabel',   'Order: '           .. (data.tier_label or ''))
     setLabel('destLabel',   'Delivery points:\n' .. (data.delivery_text or getRouteText()))
-    setLabel('costLabel',   'Cost: '           .. (data.cost       or '') .. ' (materials)')
+    local cost = data.cost or ''
+    if cost:find(', ', 1, true) then
+      cost = cost:gsub(', ', '\n')
+      setLabel('costLabel', 'Materials:\n' .. cost)
+    else
+      setLabel('costLabel', 'Cost: ' .. cost)
+    end
     setLabel('rewardLabel', 'Reward on delivery:\n' .. table.concat(rewardLines, '\n'))
     setLabel('slowLabel',   'Speed penalty: -' .. tostring(data.slowdown or '') .. '%')
 

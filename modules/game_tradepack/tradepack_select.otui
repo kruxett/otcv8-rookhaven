@@ -64,7 +64,7 @@ TradepackTierRow < Panel
 MainWindow
   id: tradepackSelectWindow
   !text: tr('Tradepack Order')
-  size: 540 340
+  size: 560 392
   movable: false
   @onEscape: modules.game_tradepack.cancel()
 

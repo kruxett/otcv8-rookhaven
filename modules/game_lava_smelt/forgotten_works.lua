@@ -273,14 +273,14 @@ local function showQuote(data)
     clearQuote(); status('The forge offer expired. Inspect the design again.'); requestPreview()
   end, math.min(30, math.max(1, number(data.expiresIn))) * 1000)
 end
-function ForgottenWorks.init(window, sender)
+function ForgottenWorks.init(window, sender, onMaterials)
   ForgottenWorks.destroy()
   ui, send, recipes = {}, sender, {}
   windowSerial = windowSerial + 1
   clientSession = tostring(g_clock.millis()) .. '-' .. tostring(windowSerial)
   completionMessage = nil
   questStage, detailMessages = 0, {}
-  for _, id in ipairs({'smeltPanel','forgottenPanel','smeltTab','forgottenTab','forgottenRecipes','forgottenName',
+  for _, id in ipairs({'materialTab','materialPanel','smeltPanel','forgottenPanel','smeltTab','forgottenTab','forgottenRecipes','forgottenName',
     'forgottenDescription','forgottenStats','forgottenSignature','forgottenRule','forgottenMaterials',
     'forgottenMaterialsLabel','forgottenDonor','forgottenStatus',
     'forgottenCraftButton','forgottenRefreshButton','forgottenEffect','forgottenDetails','forgottenDetailsScrollbar','forgottenDesignsLabel',
@@ -300,17 +300,22 @@ function ForgottenWorks.init(window, sender)
       .. 'Pages have a 2% chance per eligible kill. Keep more than 14 hours of stamina remaining and take part in the fight.\n'
       .. 'Designs stay learned. Crafting costs and personal forge activity are separate requirements.')
   end
-  local function selectTab(forgotten)
+  local function selectTab(forgotten, materials)
     clearQuote()
     closeDetails()
-    ui.smeltPanel:setVisible(not forgotten); ui.forgottenPanel:setVisible(forgotten)
-    ui.smeltTab:setOn(not forgotten); ui.forgottenTab:setOn(forgotten)
+    ui.smeltPanel:setVisible(not forgotten and not materials)
+    ui.forgottenPanel:setVisible(forgotten)
+    ui.materialPanel:setVisible(materials == true)
+    ui.materialTab:setOn(materials == true)
+    if materials then onMaterials() end
+    ui.smeltTab:setOn(not forgotten and not materials); ui.forgottenTab:setOn(forgotten)
     if forgotten then
       ui.forgottenCraftButton:setEnabled(false)
       status('Inspecting your discovered works...')
       request({action = 'forgotten_open'})
     end
   end
+  ui.materialTab.onClick = function() selectTab(false, true) end
   ui.smeltTab.onClick = function() selectTab(false) end
   ui.forgottenTab.onClick = function() selectTab(true) end
   ui.forgottenRefreshButton.onClick = function()

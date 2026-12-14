@@ -36,10 +36,23 @@ void LightView::addLight(const Point& pos, uint8_t color, uint8_t intensity)
     m_lights.push_back(Light{ pos, color, intensity });
 }
 
+void LightView::addVein(const Rect& dest, const TexturePtr& texture, const Rect& source)
+{
+    const Point center = dest.center();
+    const int x = center.x / g_sprites.spriteSize();
+    const int y = center.y / g_sprites.spriteSize();
+    if (center.x >= 0 && center.y >= 0 && x < m_mapSize.width() && y < m_mapSize.height())
+        m_veins.push_back({dest, texture, source, y * m_mapSize.width() + x});
+}
+
 void LightView::setFieldBrightness(const Point& pos, size_t start, uint8_t color)
 {
     size_t index = (pos.y / g_sprites.spriteSize()) * m_mapSize.width() + (pos.x / g_sprites.spriteSize());
     if (index >= m_tiles.size()) return;
+    // A solid floor drawn over an earlier floor hides its deposits too.
+    for (auto& vein : m_veins)
+        if (vein.tile == static_cast<int>(index))
+            vein.tile = -1;
     m_tiles[index].start = start;
     m_tiles[index].color = color;
 }
@@ -91,4 +104,33 @@ void LightView::draw() // render thread
     g_painter->setCompositionMode(Painter::CompositionMode_Multiply);
     g_painter->drawTextureCoords(coords, m_lightTexture);
     g_painter->resetCompositionMode();
+
+    // Blend the original transparent sprite back only in low light. No
+    // contribution to the light map, neighbouring stone or walkable floor.
+    if (m_veins.empty() || !m_src.isValid() || !m_dest.isValid())
+        return;
+    const Rect clip = g_painter->getClipRect();
+    const Rect bounds = clip.isValid() ? clip.intersection(m_dest) : m_dest;
+    if (!bounds.isValid())
+        return;
+    g_painter->setClipRect(bounds);
+    auto project = [&](const Point& p) {
+        return m_dest.topLeft() + Point(
+            std::lround((p.x - m_src.left()) * double(m_dest.width()) / m_src.width()),
+            std::lround((p.y - m_src.top()) * double(m_dest.height()) / m_src.height()));
+    };
+    for (const auto& vein : m_veins) {
+        if (vein.tile < 0 || !vein.dest.intersects(m_src))
+            continue;
+        const auto* rgb = buffer.data() + 4 * vein.tile;
+        const float brightness = (rgb[0] + rgb[1] + rgb[2]) / 765.f;
+        if (brightness >= 0.55f)
+            continue;
+        const Point start = project(vein.dest.topLeft());
+        const Point end = project(vein.dest.bottomRight() + Point(1, 1));
+        g_painter->setColor(Color(1.f, 1.f, 1.f, (0.55f - brightness) / (1.f - brightness)));
+        g_painter->drawTexturedRect(Rect(start, Size(end.x - start.x, end.y - start.y)), vein.texture, vein.source);
+    }
+    g_painter->resetColor();
+    g_painter->setClipRect(clip);
 }
