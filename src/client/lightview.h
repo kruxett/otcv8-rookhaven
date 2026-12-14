@@ -48,12 +48,20 @@ public:
         return addLight(pos, light.color, light.intensity);
     }
     void addLight(const Point& pos, uint8_t color, uint8_t intensity);
+    void addVein(const Rect& dest, const TexturePtr& texture, const Rect& source);
     void setFieldBrightness(const Point& pos, size_t start, uint8_t color);
     size_t size() { return m_lights.size(); }
 
     void draw() override;
 
 private:
+    struct Vein {
+        Rect dest;
+        TexturePtr texture;
+        Rect source;
+        int tile;
+    };
+    std::vector<Vein> m_veins;
     TexturePtr m_lightTexture;
     Size m_mapSize;
     Rect m_dest, m_src;

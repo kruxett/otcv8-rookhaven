@@ -530,8 +530,13 @@ DrawQueueItem* ThingType::draw(const Point& dest, int layer, int xPattern, int y
     if (useOpacity)
         color.setAlpha(m_opacity);
 
-    if (lightView && hasLight())
-        lightView->addLight(screenRect.center(), getLight());
+    if (lightView && hasLight()) {
+        // Active wall deposits only. Excludes mined variants and inventory materials.
+        if (m_category == ThingCategoryItem && ((m_id >= 11916 && m_id <= 11930) || m_id == 11936))
+            lightView->addVein(screenRect, texture, textureRect);
+        else
+            lightView->addLight(screenRect.center(), getLight());
+    }
 
     return g_drawQueue->addTexturedRect(screenRect, texture, textureRect, color);
 }

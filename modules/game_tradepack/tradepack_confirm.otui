@@ -5,7 +5,7 @@
 MainWindow
   id: tradepackConfirmWindow
   !text: tr('Confirm Tradepack')
-  size: 300 230
+  size: 344 318
   movable: false
   @onEscape: modules.game_tradepack.cancel()
 
