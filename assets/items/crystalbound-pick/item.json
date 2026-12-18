@@ -1,0 +1,11 @@
+{
+  "name": "Crystalbound Pick",
+  "article": "a",
+  "server_id": 12903,
+  "prototype_dat_server_id": 2553,
+  "prototype_otb_server_id": 2553,
+  "attributes": {
+    "weight": "2500",
+    "description": "Requires Excavation 85. Yields 3 extra per 25 successful non-critical strikes on the same material."
+  }
+}
