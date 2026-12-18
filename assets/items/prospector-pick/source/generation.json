@@ -1,0 +1,16 @@
+{
+  "name": "Prospector's Pick",
+  "skill": 35,
+  "id": "prospector",
+  "frame": 7,
+  "file": "prospector/07",
+  "model": "PixelLab Pro",
+  "asset": "f8fb57a4-8df9-59ad-9ee1-7022c6ca6294",
+  "job": "e0668cbe-db71-4d53-bbec-6b9ec91421bc",
+  "seed": 235831,
+  "prompt": "One original 32x32 transparent old school fantasy RPG inventory sprite, a miner's pick, straight upright like the reference. Direct front view. One thin straight vertical handle centered, one gently arching symmetrical two-pointed pick head on top, long tapered ends curve downwards. Same scale as the reference: about 25 pixels wide, 26 pixels tall with clear margins. Crisp near-black one pixel contour, tiny sharp glints from upper left, rich shaded metal, realistic restrained antique craftsmanship. Prospector's Pick, first crafted upgrade: well-worn light silver iron tips and a clearly visible warm hammered copper saddle wrapping the central third of the head, one little brass rivet. Honey-brown oak handle, leather grip with copper end ferrule. Humble and practical. No tilt, no diagonally posed handle, no axe blades, no hammer end, no writing, no frame, no particles, no ground or shadow.",
+  "style": "Rookhaven 10146, SID 2553",
+  "references": [
+    2553
+  ]
+}

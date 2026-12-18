@@ -1,0 +1,11 @@
+{
+  "name": "Prospector's Pick",
+  "article": "a",
+  "server_id": 12901,
+  "prototype_dat_server_id": 2553,
+  "prototype_otb_server_id": 2553,
+  "attributes": {
+    "weight": "3500",
+    "description": "Requires Excavation 35. Yields 1 extra per 25 successful non-critical strikes on the same material."
+  }
+}
