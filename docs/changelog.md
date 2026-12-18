@@ -29,8 +29,8 @@ Område beskriver **var ändringen gjordes**. Målgrupp beskriver **vem som påv
 
 | Datum | Område | Målgrupp | Ändring | Leverans | Kommunikation |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 | Spelserver | Spelare | Follow a prospector's trail from Troll Hill to unlock The Broken Pick. Foreman Varr accepts materials in batches for three tools at Excavation 35, 60 and 85. Successful non-critical strikes earn extra materials. | Verified locally including restart. Not deployed. | Öppen |
-| 2026-12-18 | Klient | Spelare | Added the Prospector's, Reinforced and Crystalbound Pick sprites. | Local Windows fixture only. | Öppen |
+| 2026-12-18 | Spelserver | Spelare | Follow a prospector's trail from Troll Hill to unlock The Broken Pick. Foreman Varr accepts materials in batches for three tools at Excavation 35, 60 and 85. Successful non-critical strikes earn extra materials. | DEV 10147 deployed, including quest and mining checks in local fixtures. | Öppen |
+| 2026-12-18 | Klient | Spelare | Added the Prospector's, Reinforced and Crystalbound Pick sprites. | DEV 10147 published. Verified Windows update, native protocol login and browser login and logout. | Öppen |
 | 2026-12-18 | Spelserver | Spelare | Added The Stolen Inheritance, a Thornwood side quest for Silas and Kronus with a journal puzzle, 250 XP and An Honest Return. | DEV 0e47bba4. Quest tested locally on both clients. Map and release verified on DEV. | Öppen |
 | 2026-12-18 | Klient | Spelare | Added the Thornwood Field Pack sprite with a rolled green blanket. | DEV 10146 Windows and web. Updater files, native login protocol and Chrome login verified. | Öppen |
 | 2026-12-17 | Spelserver | Spelare | Restored a blocked stretch of stone pavement at a Sulfur Imp spawn and moved a spider and a rabbit off shallow water. | Verified all three spawns on isolated startup and walked the passage both ways in the Windows client. Deployed to DEV (b032eb0d). Map and spawn file hashes verified. | Öppen |
