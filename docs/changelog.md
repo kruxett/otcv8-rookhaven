@@ -29,6 +29,7 @@ Område beskriver **var ändringen gjordes**. Målgrupp beskriver **vem som påv
 
 | Datum | Område | Målgrupp | Ändring | Leverans | Kommunikation |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 | Spelserver | Internt | Integrated the Pirate Cove docks and Northern Wilds terrain. Restored 41 wildlife spawns and moved three blocked placements to nearby open ground. | Deployed to DEV (014b384d). Verified map and spawn hashes, stable restart and QA login/logout. | Internt |
 | 2026-12-19 | Hemsida | Internt | Restored the deployed Northmarch map, responsive backgrounds and public artwork to version control. | Already on DEV. Verified frontend build and assets against DEV. GitHub ab42686. | Internt |
 | 2026-12-19 | Spelserver | Spelare | Moved a dead tree to clear the pit and ladder on the way to Mini-Annihilator and the Minotaur Chronicle in The Ascent. | Deployed to DEV (11d5e8ce). Verified both routes and the return climb locally, then the map hash, server startup, login and logout on DEV. | Öppen |
 | 2026-12-19 | Spelserver | Spelare | Restored the first Ascension confirmation, corrected phase gate cleanup in The Ascent and restored the sixth word in The Demon’s Language. | Deployed to DEV (936ed376). Full Ascension chain verified locally. DEV startup, login and logout verified. | Öppen |
