@@ -29,6 +29,7 @@ Område beskriver **var ändringen gjordes**. Målgrupp beskriver **vem som påv
 
 | Datum | Område | Målgrupp | Ändring | Leverans | Kommunikation |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 | Hemsida | Internt | Restored the deployed Northmarch map, responsive backgrounds and public artwork to version control. | Already on DEV. Verified frontend build and assets against DEV. GitHub ab42686. | Internt |
 | 2026-12-19 | Spelserver | Spelare | Moved a dead tree to clear the pit and ladder on the way to Mini-Annihilator and the Minotaur Chronicle in The Ascent. | Deployed to DEV (11d5e8ce). Verified both routes and the return climb locally, then the map hash, server startup, login and logout on DEV. | Öppen |
 | 2026-12-19 | Spelserver | Spelare | Restored the first Ascension confirmation, corrected phase gate cleanup in The Ascent and restored the sixth word in The Demon’s Language. | Deployed to DEV (936ed376). Full Ascension chain verified locally. DEV startup, login and logout verified. | Öppen |
 | 2026-12-19 | Spelserver | Spelare | Corrected the endings of The Shaman's Secret, Thornwood Heirloom and The Ascent. Plipus clarifies the time ring requirement, and The Backpack of Holding now finishes when the rite succeeds. Captain Voss explains the sailing closure and Lysa Cole answers questions about wildlife. | Deployed to DEV (14e12058). Verified startup and native protocol and browser login and logout. | Öppen |
