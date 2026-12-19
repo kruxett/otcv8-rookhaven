@@ -29,6 +29,7 @@ Område beskriver **var ändringen gjordes**. Målgrupp beskriver **vem som påv
 
 | Datum | Område | Målgrupp | Ändring | Leverans | Kommunikation |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 | Spelserver | Spelare | Moved a dead tree to clear the pit and ladder on the way to Mini-Annihilator and the Minotaur Chronicle in The Ascent. | Deployed to DEV (11d5e8ce). Verified both routes and the return climb locally, then the map hash, server startup, login and logout on DEV. | Öppen |
 | 2026-12-19 | Spelserver | Spelare | Restored the first Ascension confirmation, corrected phase gate cleanup in The Ascent and restored the sixth word in The Demon’s Language. | Deployed to DEV (936ed376). Full Ascension chain verified locally. DEV startup, login and logout verified. | Öppen |
 | 2026-12-19 | Spelserver | Spelare | Corrected the endings of The Shaman's Secret, Thornwood Heirloom and The Ascent. Plipus clarifies the time ring requirement, and The Backpack of Holding now finishes when the rite succeeds. Captain Voss explains the sailing closure and Lysa Cole answers questions about wildlife. | Deployed to DEV (14e12058). Verified startup and native protocol and browser login and logout. | Öppen |
 | 2026-12-18 | Spelserver | Spelare | Restored local hints from 17 villagers, corrected hunting board directions and rank thresholds, and revised dialogue for merchants, hunters, guildmasters and guides. | Deployed to DEV (2b162b6c). Verified startup and native protocol and browser login and logout. | Öppen |
